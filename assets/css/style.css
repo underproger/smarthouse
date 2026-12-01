@@ -1157,32 +1157,21 @@ html.lenis, html.lenis body { height: auto; }
 
 .gp { padding: 40px 0 100px; background: var(--c-bg); }
 .gp__map {
-  --st-built: #1f8a5b; --st-building: #e9862f; --st-soon: var(--c-accent); --st-infra: #5b7f88;
+  --st-built: #5fae78; --st-building: #ee9a45; --st-soon: #43b3e0; --st-infra: #5b7f88;
   position: relative; height: clamp(440px, 38vw, 580px); overflow: hidden;
   border-radius: var(--radius); background: var(--c-white); box-shadow: 0 16px 40px rgba(0, 24, 29, .08);
 }
 .gp__map:fullscreen { height: 100%; border-radius: 0; }
-.gp__viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: pan-y; outline: none; -webkit-user-select: none; user-select: none; }
+.gp__viewport { position: absolute; inset: 0; overflow: hidden; outline: none; -webkit-user-select: none; user-select: none; background: #eef1ec; }
+.gp__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; }
+.gp__gl:active { cursor: grabbing; }
+.gp__state { position: absolute; left: 50%; top: 50%; z-index: 2; max-width: calc(100% - 48px); transform: translate(-50%, -50%); font-size: 15px; line-height: 21px; color: var(--c-muted); text-align: center; }
+.gp__state--nogl, .gp__map.is-ready .gp__state--loading, .gp__map.is-nogl .gp__state--loading { display: none; }
+.gp__map.is-nogl .gp__state--nogl { display: block; }
+.gp__map:not(.is-ready) .gp__pins, .gp__map:not(.is-ready) .gp__legend { opacity: 0; }
 .gp__viewport:focus-visible { box-shadow: inset 0 0 0 3px var(--c-accent); }
-.gp__viewport.is-grabbing { cursor: grabbing; }
-.gp__canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-.gp__map.is-animating .gp__canvas { transition: transform .7s var(--ease); }
-.gp__map.is-animating .gp-pin { transition: transform .7s var(--ease), opacity .3s, visibility .3s; }
-.gp__plan { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
-.gp__zones { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
-/* Зони обʼєктів: колір — статус */
-.gp-zone { --c: var(--st-infra); fill: var(--c); fill-opacity: .2; stroke: var(--c); stroke-opacity: .55; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity .25s, stroke-opacity .25s, stroke-width .25s, opacity .3s; }
-.gp-zone--built { --c: var(--st-built); }
-.gp-zone--building { --c: var(--st-building); }
-.gp-zone--soon { --c: var(--st-soon); }
-.gp-zone--infra { fill-opacity: 0; stroke-opacity: 0; stroke-dasharray: 5 4; }
-.gp__map.is-detail .gp-zone--infra { fill-opacity: .1; stroke-opacity: .5; }
-.gp-zone.is-hover, .gp-zone.is-active { fill-opacity: .42; stroke-opacity: 1; stroke-width: 2.5; }
-.gp-zone--infra.is-hover, .gp-zone--infra.is-active { --c: var(--c-accent); fill-opacity: .3; stroke-opacity: 1; }
-.gp-zone.is-dim { opacity: .12; pointer-events: none; }
-
-/* Мітки: однаковий розмір за будь-якого масштабу (--inv = 1 / масштаб) */
+/* Мітки: позиція — проєкція 3D-точки на екран (JS), розмір сталий */
 .gp__pins { position: absolute; inset: 0; pointer-events: none; }
 .gp-pin {
   --c: var(--st-infra);
@@ -1191,9 +1180,10 @@ html.lenis, html.lenis body { height: auto; }
   border: 2px solid var(--c); border-radius: 17px; background: var(--c-white); color: var(--c-dark);
   font-size: 15px; line-height: 1; font-weight: 600; white-space: nowrap;
   box-shadow: 0 6px 16px rgba(0, 24, 29, .2); pointer-events: auto; cursor: pointer;
-  transform: translate(-50%, -50%) scale(var(--inv, 1)); transform-origin: 50% 50%;
+  transform: translate(-50%, -50%); will-change: transform;
   transition: background-color .2s, color .2s, opacity .3s, visibility .3s;
 }
+.gp-pin.is-off { visibility: hidden; opacity: 0; transition: none; }
 .gp-pin--built { --c: var(--st-built); }
 .gp-pin--building { --c: var(--st-building); }
 .gp-pin--soon { --c: var(--st-soon); }
