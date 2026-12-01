@@ -774,6 +774,90 @@ svg use { fill: currentColor; }
 .house-card__text { margin-top: 12px; font-size: 18px; line-height: 24px; color: var(--c-text); }
 
 /* ==========================================================================
+   Сторінка «Планування»
+   ========================================================================== */
+.hero--planning .hero__content { padding-top: 221px; }
+.hero--planning .hero__text { max-width: 720px; }
+.hero--planning .hero__actions { margin-top: 55px; }
+.hero--planning .hero__actions .btn { min-width: 0; padding: 0 28px; }
+.hero--planning .hero__dots { bottom: 63px; }
+.hero__img--duplex { object-position: 50% 70%; }
+.hero__img--smart { object-position: 50% 60%; }
+
+.layouts-intro { position: relative; overflow: hidden; padding: 91px 0 92px; background: var(--c-bg); }
+.layouts-intro__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; pointer-events: none; }
+.layouts-intro__inner { position: relative; }
+.layouts-intro__text { max-width: 660px; margin-top: 26px; font-size: 20px; line-height: 30px; color: var(--c-text); }
+
+.layouts { padding: 47px 0 104px; }
+.layout { scroll-margin-top: calc(var(--header-h) + 24px); }
+.layout + .layout { margin-top: 92px; }
+.layout__title { font-size: clamp(28px, 3.13vw, 45px); line-height: 1; font-weight: 600; color: var(--c-dark); }
+.layout__tag { margin-left: .9em; font-size: clamp(20px, 2.08vw, 30px); line-height: 1; color: var(--c-accent); white-space: nowrap; }
+.layout__grid { display: grid; grid-template-columns: minmax(0, 629px) minmax(0, 588px); justify-content: space-between; gap: 40px; margin-top: 28px; }
+.plan-card { position: relative; height: 480px; overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
+.plan-card__link { position: relative; display: block; height: 100%; cursor: zoom-in; }
+.plan-card__link img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.plan-card__link::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(100, 110, 116, 0) 64%, rgba(100, 110, 116, .85) 100%); pointer-events: none; }
+.plan-card__link:hover img { transform: scale(1.03); }
+.plan-card__zoom {
+  position: absolute; top: 50%; left: 50%; z-index: 2; width: 60px; height: 60px; margin: -30px 0 0 -30px;
+  border-radius: 50%; background: var(--c-accent); opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s var(--ease);
+}
+.plan-card__zoom::before, .plan-card__zoom::after { content: ""; position: absolute; top: 29px; left: 20px; width: 20px; height: 2px; background: var(--c-white); }
+.plan-card__zoom::after { transform: rotate(90deg); }
+.plan-card__link:hover .plan-card__zoom, .plan-card__link:focus-visible .plan-card__zoom { opacity: 1; transform: none; }
+.plan-card__badge { position: absolute; top: 18px; left: 17px; z-index: 2; display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 20px; background: #c51932; font-size: 16px; line-height: 1; color: var(--c-white); pointer-events: none; }
+.layout__info { display: flex; flex-direction: column; align-items: flex-start; min-height: 480px; }
+.layout__specs { display: grid; grid-template-columns: 152fr 189fr 247fr; align-self: stretch; padding: 6px 0 21px; border-bottom: 2px solid var(--c-light); color: var(--c-dark); }
+.layout__specs dt { font-size: 16px; line-height: 20px; }
+.layout__specs dd { margin-top: 2px; font-size: 20px; line-height: 24px; font-weight: 600; }
+.layout__text { margin-top: 11px; font-size: 18px; line-height: 24px; color: var(--c-text); text-align: justify; }
+.layout__for { margin-top: 16px; font-size: 20px; line-height: 24px; font-weight: 600; color: var(--c-dark); }
+.layout__chips { gap: 13px 15px; margin-top: 11px; }
+.layout__chips { margin-bottom: 24px; }
+.layout__btn { margin-top: auto; }
+
+.lightbox { padding: 56px 16px 16px; }
+.lightbox__box { position: relative; }
+.lightbox__img { display: block; width: auto; height: auto; max-width: min(1400px, 94vw); max-height: calc(100vh - 96px); border-radius: 12px; background: var(--c-white); cursor: zoom-out; }
+.lightbox .modal__close { top: -48px; right: 0; color: var(--c-white); }
+
+.delivery { padding: 88px 0 82px; background: var(--c-bg); }
+.delivery__head { align-items: flex-start; }
+.delivery__intro { flex-basis: 322px; margin-top: 28px; font-size: 18px; line-height: 24px; }
+.delivery__wrap { margin-top: 49px; }
+.delivery__table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 18px; line-height: 24px; color: var(--c-text); }
+.delivery__table thead th { height: 64px; padding: 0 30px; background: var(--c-dark); font-weight: 400; text-align: left; color: var(--c-white); border-left: 1px solid var(--c-light); }
+.delivery__table thead th:first-child { width: 34%; border-left: 0; border-top-left-radius: var(--radius); }
+.delivery__table thead th:nth-child(2) { width: 41.6%; }
+.delivery__table thead th:last-child { border-top-right-radius: var(--radius); }
+.delivery__table tbody th, .delivery__table tbody td { padding: 27px 30px 32px; background: var(--c-white); vertical-align: top; text-align: left; font-weight: 400; border-left: 1px solid var(--c-light); border-bottom: 1px solid var(--c-light); }
+.delivery__table tbody tr > :first-child { border-left: 1px solid var(--c-light); }
+.delivery__table tbody tr > :last-child { border-right: 1px solid var(--c-light); }
+.delivery__table tbody tr:last-child > :first-child { border-bottom-left-radius: var(--radius); }
+.delivery__table tbody tr:last-child > :last-child { border-bottom-right-radius: var(--radius); }
+.delivery__name { position: relative; overflow: hidden; }
+.delivery__table tbody th.delivery__name { padding: 30px 29px; }
+.delivery__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+.delivery__title { position: relative; display: block; font-size: 24px; line-height: 24px; font-weight: 600; color: var(--c-dark); }
+.delivery__btn { position: relative; height: 60px; margin-top: 19px; padding: 0 30px; }
+.delivery__price { font-size: 24px; line-height: 24px; font-weight: 600; color: var(--c-dark); }
+.delivery__table tbody td.delivery__price { padding-top: 30px; font-weight: 600; }
+.checklist li { display: flex; align-items: flex-start; gap: 9px; color: var(--c-text); }
+.checklist li + li { margin-top: 11px; }
+.checklist svg { flex-shrink: 0; margin-top: 0; color: var(--c-accent); }
+.delivery__note { margin-top: 27px; max-width: 1040px; font-size: 16px; line-height: 24px; color: var(--c-muted); }
+
+.questions { padding: 92px 0 104px; }
+.questions__grid { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 770px); justify-content: space-between; align-items: start; gap: 40px; }
+.questions__list { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, auto); gap: 28px 40px; margin-top: 6px; counter-reset: q; }
+.question { display: flex; gap: 30px; }
+.question__num { flex-shrink: 0; width: 26px; font-size: 24px; line-height: 28px; font-weight: 600; color: var(--c-accent); }
+.question__text { font-size: 22px; line-height: 28px; color: var(--c-dark); }
+@media (min-width: 1360px) { .question__text { white-space: nowrap; } } /* рядки розбиті <br> як у макеті */
+
+/* ==========================================================================
    Модальні вікна (<dialog>)
    ========================================================================== */
 .modal { max-width: none; max-height: none; margin: auto; padding: 16px; border: 0; background: transparent; color: var(--c-white); overflow: visible; }
@@ -807,6 +891,7 @@ svg use { fill: currentColor; }
    ≤1399 / ≤1279 — стискаємо меню; ≤1179 — бургер; ≤1023 — планшет; ≤767 — телефон; ≤420
    ========================================================================== */
 @media (max-width: 1399px) {
+  .hero--planning .hero__actions .btn { padding: 0 22px; }
   .nav { margin-left: 32px; }
   .nav__list { gap: 16px; }
   .nav__link { font-size: 15px; }
@@ -833,6 +918,16 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 1179px) {
+  .layout__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .plan-card { height: auto; aspect-ratio: 629 / 480; }
+  .layout__info { min-height: 0; }
+  .layout__text { font-size: 16px; line-height: 23px; text-align: left; }
+  .layout__specs { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+  .layout__specs dd { font-size: 18px; }
+  .questions__grid { grid-template-columns: minmax(0, 1fr); }
+  .delivery__table { font-size: 16px; line-height: 22px; }
+  .delivery__table tbody th, .delivery__table tbody td, .delivery__table thead th { padding-left: 20px; padding-right: 20px; }
+  .delivery__title, .delivery__price { font-size: 20px; }
   .stats__card--house .stats__item { padding-left: 24px; }
   .stats__card--house .stats__item--first { padding-left: 24px; }
   .stats__big { font-size: 24px; line-height: 26px; }
@@ -888,6 +983,29 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 1023px) {
+  .hero--planning .hero__content { padding-top: 150px; }
+  .layouts-intro { padding: 56px 0; }
+  .layouts-intro__bg { opacity: .5; }
+  .layouts-intro__text { font-size: 18px; line-height: 27px; }
+  .layouts { padding: 48px 0 72px; }
+  .layout + .layout { margin-top: 64px; }
+  .layout__grid { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 20px; }
+  .layout__chips { margin-bottom: 0; }
+  .layout__btn { margin-top: 24px; }
+  .delivery { padding: 64px 0; }
+  .delivery__head { flex-direction: column; }
+  .delivery__intro { flex: none; margin-top: 0; }
+  .delivery__wrap { margin-top: 28px; }
+  .delivery__table, .delivery__table tbody, .delivery__table tr, .delivery__table th, .delivery__table td { display: block; width: auto !important; }
+  .delivery__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .delivery__table tbody { display: grid; gap: 16px; }
+  .delivery__table tbody tr { overflow: hidden; border: 1px solid var(--c-light); border-radius: 16px; background: var(--c-white); }
+  .delivery__table tbody th, .delivery__table tbody td, .delivery__table tbody tr > :first-child, .delivery__table tbody tr > :last-child { border: 0; border-radius: 0 !important; padding: 18px 20px; }
+  .delivery__table tbody th.delivery__name { min-height: 180px; padding: 22px 20px; }
+  .delivery__table td::before { content: attr(data-label); display: block; margin-bottom: 10px; font-size: 13px; line-height: 16px; font-weight: 400; color: var(--c-muted); }
+  .delivery__table tbody td.delivery__price { padding-top: 0; }
+  .questions { padding: 64px 0 80px; }
+  .questions__list { margin-top: 12px; }
   .stats__card--house .stats__item { padding: 16px 20px; }
   .view { padding: 56px 0 64px; }
   .view__slider { margin-top: 24px; }
@@ -991,6 +1109,20 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 767px) {
+  .hero--planning .hero__actions .btn { width: 100%; }
+  .layout__tag { display: block; margin: 8px 0 0; white-space: normal; }
+  .plan-card { border-radius: 14px; }
+  .plan-card__badge { top: 10px; left: 10px; height: 32px; padding: 0 14px; font-size: 13px; }
+  .layout__specs { grid-template-columns: 1fr 1fr; padding-bottom: 16px; }
+  .layout__specs dt { font-size: 13px; line-height: 17px; }
+  .layout__specs dd { font-size: 17px; line-height: 22px; }
+  .layout__for { font-size: 18px; }
+  .layout__chips { gap: 8px; }
+  .layout__chips .chip { min-height: 36px; padding: 0 14px; font-size: 14px; }
+  .layout__btn { width: 100%; height: 56px; white-space: normal; text-align: center; }
+  .questions__list { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; gap: 18px; }
+  .question { gap: 18px; }
+  .question__text { font-size: 18px; line-height: 24px; }
   .hero__complex { font-size: 17px; line-height: 21px; }
   .badge { height: 34px; padding: 0 16px; font-size: 14px; gap: 8px; }
   .stats__caption { font-size: 13px; line-height: 17px; }

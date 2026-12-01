@@ -357,6 +357,33 @@
     });
   })();
 
+  /* ---------- Лайтбокс для планувань ----------
+     Посилання [data-lightbox] веде на велике зображення; без JS воно просто відкривається. */
+  (function () {
+    var links = $$('[data-lightbox]');
+    if (!links.length) return;
+    var dlg = document.createElement('dialog');
+    dlg.className = 'modal lightbox';
+    dlg.setAttribute('aria-label', 'Перегляд планування');
+    dlg.innerHTML = '<div class="lightbox__box"><button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button><img class="lightbox__img" alt=""></div>';
+    document.body.appendChild(dlg);
+    var img = $('img', dlg);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === img) dlg.close(); });
+    $('[data-modal-close]', dlg).addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('close', function () { lockScroll(false); img.removeAttribute('src'); });
+    links.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (typeof dlg.showModal !== 'function') return;
+        e.preventDefault();
+        var thumb = $('img', a);
+        img.src = a.getAttribute('href');
+        img.alt = thumb ? thumb.alt : '';
+        dlg.showModal();
+        lockScroll(true);
+      });
+    });
+  })();
+
   /* ---------- Модальні вікна ---------- */
   function openModal(dialog) {
     if (!dialog || dialog.open) return;
@@ -498,6 +525,7 @@
       ['.advantages__head', 0], ['.adv-card', 0.08], ['.formats__head', 0], ['.formats__card', 0.1],
       ['.build__content', 0], ['.build__photo', 0.1], ['.pills--6', 0], ['.team__photo', 0], ['.person', 0.08],
       ['.docs__title', 0], ['.doc', 0.06],
+      ['.layout__grid', 0], ['.delivery__wrap', 0], ['.question', 0.06],
       ['.view__slider', 0], ['.rest__content', 0], ['.specs', 0.1], ['.format-card', 0.08], ['.stage', 0.03], ['.on-plan__img', 0.1], ['.house-card', 0.08],
       ['.location .section-head', 0], ['.map', 0], ['.choose__title', 0], ['.choose-card', 0.08],
       ['.objects-intro .section-head', 0], ['.object__media', 0], ['.object__body', 0.1], ['.compare__title', 0], ['.compare__wrap', 0.1],
