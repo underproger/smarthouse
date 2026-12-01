@@ -23,12 +23,12 @@
   var W = +canvas.getAttribute('data-w'), H = +canvas.getAttribute('data-h');
   var isPhone = window.matchMedia('(max-width: 767px)');
   var isCompact = window.matchMedia('(max-width: 1023px)');
-  var s = 1, tx = 0, ty = 0, minS = 0.1, MAX = isPhone.matches ? 2.6 : 3.2;
+  var s = 1, tx = 0, ty = 0, minS = 0.1, MAX = isPhone.matches ? 2.6 : 4;
   var activeId = null, filter = 'all', hintTimer, tween = null;
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   var pinPos = pins.map(function (p) { return [+p.getAttribute('data-x'), +p.getAttribute('data-y')]; });
-  // детальніші версії фото (2× і 3×) — підвантажуються лише при наближенні; на телефоні не більше 2× (обмеження памʼяті)
+  // детальніші версії фото (2×, 3×, 4×) — підвантажуються лише при наближенні з урахуванням щільності екрана; на телефоні не більше 2× (обмеження памʼяті)
   var tiers = (photo.getAttribute('data-hires') || '').split(',').map(function (t) {
     var p = t.trim().split(/\s+/); return { url: p[0], f: +p[1] };
   }).filter(function (t) { return t.url && t.f && (t.f <= 2 || !isPhone.matches); });
@@ -60,8 +60,19 @@
     v.ty = ch <= vh() ? (vh() - ch) / 2 : Math.min(0, Math.max(vh() - ch, v.ty));
     return v;
   }
+  // Під час руху — окремий шар (translate3d + will-change), плавно; через 200 мс після зупинки — звичайний 2D-transform без will-change:
+  // браузер перемальовує фото в поточному масштабі з найдетальнішої версії, без розмиття від розтягнутого шару.
+  var moving = false, idleTimer;
+  function settle() { moving = false; canvas.classList.remove('is-moving'); paint(); }
+  function touch() {
+    if (!moving) { moving = true; canvas.classList.add('is-moving'); }
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(settle, 200);
+  }
   function paint() {
-    canvas.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')';
+    canvas.style.transform = moving
+      ? 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')'
+      : 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
     for (var i = 0; i < pins.length; i++) {
       var x = tx + pinPos[i][0] * s, y = ty + pinPos[i][1] * s;
       pins[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-50%)';
@@ -75,6 +86,7 @@
   function set(v, animate) {
     v = clampView(v);
     if (tween) { cancelAnimationFrame(tween.raf); tween = null; }
+    touch();
     if (!animate || reduceMotion) { s = v.s; tx = v.tx; ty = v.ty; paint(); return; }
     var from = { s: s, tx: tx, ty: ty }, t0 = performance.now(), D = 650;
     tween = {};
@@ -82,6 +94,7 @@
       var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
       s = from.s + (v.s - from.s) * e; tx = from.tx + (v.tx - from.tx) * e; ty = from.ty + (v.ty - from.ty) * e;
       paint();
+      touch();
       if (k < 1) tween.raf = requestAnimationFrame(step); else tween = null;
     })(t0);
   }

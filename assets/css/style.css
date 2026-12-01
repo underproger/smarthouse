@@ -1213,7 +1213,9 @@ html.lenis, html.lenis body { height: auto; }
 .gp__map--photo .gp__viewport.is-grabbing { cursor: grabbing; }
 /* коли фото зсунуте з-під картки обʼєкта, по краях видно розмиту копію рендера, а не порожній фон */
 .gp__map--photo .gp__viewport::before { content: ""; position: absolute; inset: -60px; background: url("../img/genplan/render-map.webp") center / cover; filter: blur(28px) brightness(.8) saturate(1.1); pointer-events: none; }
-.gp__canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+/* will-change лише під час руху (.is-moving): з ним Chrome не перемальовує фото при зміні масштабу — у спокої воно малюється в повній роздільності */
+.gp__canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.gp__canvas.is-moving { will-change: transform; }
 .gp__photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
 .gp__zones { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .55)); }
 .gp-zone {
