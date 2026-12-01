@@ -1,0 +1,382 @@
+/* Smart House — головна сторінка. Без залежностей. */
+(function () {
+  'use strict';
+
+  var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
+  var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Рік у футері ---------- */
+  $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+  /* ---------- Шапка: фон після прокрутки ---------- */
+  var header = $('[data-header]');
+  function onScroll() { if (header) header.classList.toggle('is-scrolled', window.scrollY > 20); }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------- Блокування прокрутки ---------- */
+  var locks = 0;
+  function lockScroll(on) {
+    locks = Math.max(0, locks + (on ? 1 : -1));
+    document.body.classList.toggle('is-locked', locks > 0);
+  }
+
+  /* ---------- Бургер / мобільне меню ---------- */
+  var burger = $('[data-burger]');
+  var drawer = $('[data-drawer]');
+  var drawerTimer;
+  function setDrawer(open) {
+    if (!drawer || !burger) return;
+    if (open === (burger.getAttribute('aria-expanded') === 'true')) return;
+    clearTimeout(drawerTimer);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+    header.classList.toggle('is-menu', open);
+    if (open) {
+      drawer.hidden = false;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { drawer.classList.add('is-open'); }); });
+      header.classList.add('is-scrolled');
+    } else {
+      drawer.classList.remove('is-open');
+      drawerTimer = setTimeout(function () { drawer.hidden = true; }, 300);
+      onScroll();
+    }
+    lockScroll(open);
+  }
+  if (burger) burger.addEventListener('click', function () { setDrawer(burger.getAttribute('aria-expanded') !== 'true'); });
+  if (drawer) drawer.addEventListener('click', function (e) { if (e.target.closest('a')) setDrawer(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+  window.matchMedia('(min-width: 1180px)').addEventListener('change', function (mq) { if (mq.matches) setDrawer(false); });
+
+  /* ---------- Свайп (спільний для слайдерів) ----------
+     onMove(dx) — під час перетягування, onEnd(dx) — після. Вертикальна прокрутка сторінки не блокується. */
+  function swipe(el, onMove, onEnd) {
+    var x0 = null, y0 = 0, dx = 0, locked = null, id = null;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.target.closest('button, a, input')) return;
+      x0 = e.clientX; y0 = e.clientY; dx = 0; locked = null; id = e.pointerId;
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (x0 === null || e.pointerId !== id) return;
+      var mx = e.clientX - x0, my = e.clientY - y0;
+      if (locked === null && (Math.abs(mx) > 6 || Math.abs(my) > 6)) {
+        locked = Math.abs(mx) > Math.abs(my);
+        if (locked) { try { el.setPointerCapture(id); } catch (err) { /* noop */ } }
+      }
+      if (locked) { dx = mx; if (onMove) onMove(dx); }
+    });
+    function end(e) {
+      if (x0 === null || (e && e.pointerId !== id)) return;
+      if (locked && onEnd) onEnd(dx);
+      x0 = null; locked = null;
+    }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+    el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
+
+  /* ---------- Hero: зміна фону з автопрокруткою ---------- */
+  (function () {
+    var hero = $('[data-hero]');
+    if (!hero) return;
+    var slides = $$('[data-hero-slide]', hero);
+    var dots = $$('.dots__btn', $('[data-hero-dots]', hero));
+    var current = 0, timer = null, DELAY = 6500;
+
+    function go(i) {
+      i = (i + slides.length) % slides.length;
+      if (i === current) return;
+      var img = $('img', slides[i]);
+      if (img && img.loading === 'lazy') img.loading = 'eager';
+      slides[current].classList.remove('is-active');
+      slides[i].classList.add('is-active');
+      dots[current].classList.remove('is-active');
+      dots[current].removeAttribute('aria-current');
+      dots[i].classList.add('is-active');
+      dots[i].setAttribute('aria-current', 'true');
+      current = i;
+    }
+    function play() { stop(); if (!reduceMotion) timer = setInterval(function () { go(current + 1); }, DELAY); }
+    function stop() { clearInterval(timer); timer = null; }
+
+    dots.forEach(function (dot, i) { dot.addEventListener('click', function () { go(i); play(); }); });
+    dots[0].setAttribute('aria-current', 'true');
+    swipe(hero, null, function (dx) { if (Math.abs(dx) > 50) { go(current + (dx < 0 ? 1 : -1)); play(); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else play(); });
+    // Решта слайдів підвантажується після завантаження сторінки
+    window.addEventListener('load', function () {
+      slides.forEach(function (s) { var img = $('img', s); if (img) img.loading = 'eager'; });
+    });
+    play();
+  })();
+
+  /* ---------- Слайдери фото (про комплекс, формати) ---------- */
+  function initSlider(root) {
+    var track = $('[data-slider-track]', root);
+    var viewport = $('.slider__viewport', root);
+    var slides = $$('.slider__slide', track);
+    var dotsWrap = $('[data-slider-dots]', root);
+    var count = slides.length, current = 0, dots = [];
+
+    if (count < 2) { root.classList.add('is-single'); return; }
+
+    slides.forEach(function (s, i) {
+      s.setAttribute('role', 'group');
+      s.setAttribute('aria-roledescription', 'slide');
+      s.setAttribute('aria-label', (i + 1) + ' з ' + count);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dots__btn' + (i === 0 ? ' is-active' : '');
+      b.setAttribute('aria-label', 'Фото ' + (i + 1));
+      b.addEventListener('click', function () { go(i); });
+      dotsWrap.appendChild(b);
+      dots.push(b);
+    });
+
+    function render(offset) {
+      track.style.transform = 'translate3d(calc(' + (-current * 100) + '% + ' + (offset || 0) + 'px), 0, 0)';
+    }
+    function go(i) {
+      current = (i + count) % count;
+      dots.forEach(function (d, k) { d.classList.toggle('is-active', k === current); });
+      slides.forEach(function (s, k) {
+        s.setAttribute('aria-hidden', String(k !== current));
+        var img = $('img', s);
+        if (img && Math.abs(k - current) <= 1) img.loading = 'eager';
+      });
+      render(0);
+    }
+    $('[data-slider-prev]', root).addEventListener('click', function () { go(current - 1); });
+    $('[data-slider-next]', root).addEventListener('click', function () { go(current + 1); });
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { go(current - 1); }
+      if (e.key === 'ArrowRight') { go(current + 1); }
+    });
+    swipe(viewport, function (dx) {
+      root.classList.add('is-dragging');
+      // на крайніх слайдах — опір
+      render(dx * 0.9);
+    }, function (dx) {
+      root.classList.remove('is-dragging');
+      if (Math.abs(dx) > viewport.offsetWidth * 0.15) go(current + (dx < 0 ? 1 : -1));
+      else render(0);
+    });
+    go(0);
+  }
+  $$('[data-slider]').forEach(initSlider);
+
+  /* ---------- Вкладки «Оберіть свій формат життя» ---------- */
+  (function () {
+    var root = $('[data-tabs]');
+    if (!root) return;
+    var list = $('[data-tabs-list]', root);
+    var tabs = $$('[role="tab"]', list);
+    var bar = $('[data-tabs-bar]', list);
+
+    function moveBar() {
+      var active = $('.is-active', list);
+      if (!active || !bar) return;
+      bar.style.width = active.offsetWidth + 'px';
+      bar.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    }
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (!panel) return;
+        if (on && panel.hidden) {
+          panel.hidden = false;
+          panel.classList.remove('is-entering');
+          void panel.offsetWidth;
+          panel.classList.add('is-entering');
+          $$('img', panel).slice(0, 2).forEach(function (img) { img.loading = 'eager'; });
+        } else if (!on) {
+          panel.hidden = true;
+        }
+      });
+      if (focus) tab.focus();
+      moveBar();
+      // на мобільних — докручуємо стрічку вкладок до активної
+      if (list.scrollWidth > list.clientWidth) {
+        list.scrollTo({ left: tab.offsetLeft - 20, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') next = tabs[0];
+        if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); select(next, true); }
+      });
+    });
+    moveBar();
+    window.addEventListener('resize', moveBar);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveBar);
+  })();
+
+  /* ---------- Модальні вікна ---------- */
+  function openModal(dialog) {
+    if (!dialog || dialog.open) return;
+    setDrawer(false);
+    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+    lockScroll(true);
+  }
+  function closeModal(dialog) {
+    if (!dialog || !dialog.open) return;
+    if (typeof dialog.close === 'function') dialog.close(); else { dialog.removeAttribute('open'); dialog.dispatchEvent(new Event('close')); }
+  }
+  $$('dialog.modal').forEach(function (dialog) {
+    dialog.addEventListener('close', function () { lockScroll(false); });
+    // клік по затемненню
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) closeModal(dialog); });
+    $$('[data-modal-close]', dialog).forEach(function (btn) { btn.addEventListener('click', function () { closeModal(dialog); }); });
+  });
+
+  /* «Замовити дзвінок» / «Залишити заявку» */
+  var callback = $('[data-callback]');
+  $$('[data-callback-open]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!callback) return;
+      var isRequest = btn.getAttribute('data-callback-open') === 'request';
+      var formatEl = btn.closest('[data-format]');
+      var format = formatEl ? formatEl.getAttribute('data-format') : '';
+      $('[data-callback-title]', callback).textContent = isRequest ? 'Залишити заявку' : 'Замовити дзвінок';
+      $('[data-callback-sub]', callback).textContent = isRequest && format
+        ? 'Формат: ' + format + '. Залиште контакти — менеджер розповість про вільні апартаменти та умови.'
+        : 'Залиште номер — перетелефонуємо протягом 15 хвилин.';
+      $('[data-callback-btn]', callback).textContent = isRequest ? 'Залишити заявку' : 'Замовити дзвінок';
+      $('[data-callback-source]', callback).value = isRequest ? 'Залишити заявку' : 'Замовити дзвінок';
+      $('[data-callback-format]', callback).value = format;
+      resetForm($('form', callback));
+      openModal(callback);
+    });
+  });
+
+  /* Відео: YouTube / Vimeo / файл .mp4 у data-video */
+  var videoModal = $('[data-video-modal]');
+  var videoFrame = $('[data-video-frame]');
+  function videoEmbed(url) {
+    var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
+    if (m) return '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '?autoplay=1&rel=0" title="Відео про комплекс Smart House" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (m) return '<iframe src="https://player.vimeo.com/video/' + m[1] + '?autoplay=1" title="Відео про комплекс Smart House" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    return '<video src="' + url.replace(/"/g, '&quot;') + '" controls autoplay playsinline></video>';
+  }
+  $$('[data-video]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var url = (btn.getAttribute('data-video') || '').trim();
+      if (!url || !videoModal) return; // TODO: вказати посилання на відео в data-video
+      videoFrame.innerHTML = videoEmbed(url);
+      openModal(videoModal);
+    });
+  });
+  if (videoModal) videoModal.addEventListener('close', function () { videoFrame.innerHTML = ''; });
+
+  /* ---------- Форми заявок ---------- */
+  // Маска телефону: +38 (0XX) XXX-XX-XX
+  function formatPhone(value) {
+    var d = value.replace(/\D/g, '');
+    if (d.indexOf('380') === 0) d = d.slice(3);
+    else if (d.indexOf('38') === 0) d = d.slice(2);
+    if (d.charAt(0) === '0') d = d.slice(1);
+    d = d.slice(0, 9);
+    var out = '+38 (0';
+    out += d.slice(0, 2);
+    if (d.length >= 2) out += ') ';
+    if (d.length > 2) out += d.slice(2, 5);
+    if (d.length > 5) out += '-' + d.slice(5, 7);
+    if (d.length > 7) out += '-' + d.slice(7, 9);
+    return { text: out, digits: d };
+  }
+  $$('[data-phone]').forEach(function (input) {
+    input.addEventListener('focus', function () { if (!input.value) input.value = '+38 (0'; });
+    input.addEventListener('blur', function () { if (formatPhone(input.value).digits.length === 0) input.value = ''; });
+    input.addEventListener('input', function () {
+      var r = formatPhone(input.value);
+      input.value = r.text;
+      input.setSelectionRange(input.value.length, input.value.length);
+      if (r.digits.length === 9) input.classList.remove('is-invalid');
+    });
+    input.addEventListener('keydown', function (e) {
+      // Backspace одразу за ")" або "-" стирає цифру, а не роздільник
+      if (e.key === 'Backspace' && input.selectionStart === input.value.length && /[)\-\s]$/.test(input.value)) {
+        e.preventDefault();
+        var r = formatPhone(input.value);
+        input.value = formatPhone(r.digits.slice(0, -1)).text;
+      }
+    });
+  });
+
+  function validate(form) {
+    var ok = true;
+    var name = form.elements.name;
+    var phone = form.elements.phone;
+    if (name && name.value.trim().length < 2) { name.classList.add('is-invalid'); ok = false; }
+    if (phone && formatPhone(phone.value).digits.length !== 9) { phone.classList.add('is-invalid'); ok = false; }
+    var firstBad = $('.is-invalid', form);
+    if (firstBad) firstBad.focus();
+    return ok;
+  }
+  function resetForm(form) {
+    if (!form) return;
+    form.reset();
+    form.classList.remove('is-sending');
+    $$('.is-invalid', form).forEach(function (el) { el.classList.remove('is-invalid'); });
+    var ok = $('.lead-form__success', form);
+    if (ok) ok.hidden = true;
+  }
+  $$('[data-lead-form]').forEach(function (form) {
+    form.addEventListener('input', function (e) {
+      if (e.target.name === 'name' && e.target.value.trim().length >= 2) e.target.classList.remove('is-invalid');
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      $$('.is-invalid', form).forEach(function (el) { el.classList.remove('is-invalid'); });
+      if (!validate(form)) return;
+      form.classList.add('is-sending');
+      var data = new FormData(form);
+      // TODO: відправка на сервер (CRM / пошта / Telegram-бот), наприклад:
+      // fetch('/api/lead', { method: 'POST', body: data }).then(...)
+      void data;
+      setTimeout(function () {
+        form.classList.remove('is-sending');
+        $('.lead-form__success', form).hidden = false;
+        form.reset();
+      }, 500);
+    });
+  });
+
+  /* ---------- Поява блоків при прокрутці ---------- */
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    var groups = [
+      ['.feature', 0.08], ['.about__content', 0], ['.about__media', 0.1], ['.video__poster', 0],
+      ['.advantages__head', 0], ['.adv-card', 0.08], ['.formats__head', 0], ['.formats__card', 0.1],
+      ['.cta__content', 0], ['.cta .lead-form', 0.1], ['.footer__top > *', 0.06]
+    ];
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
+        setTimeout(function () { en.target.classList.remove('rv', 'is-in'); en.target.style.removeProperty('--rv-delay'); }, 1600);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    var vh = window.innerHeight;
+    groups.forEach(function (g) {
+      $$(g[0]).forEach(function (el, i) {
+        if (el.getBoundingClientRect().top < vh) return; // перший екран не ховаємо
+        el.classList.add('rv');
+        if (g[1]) el.style.setProperty('--rv-delay', (i * g[1]).toFixed(2) + 's');
+        io.observe(el);
+      });
+    });
+  }
+})();
