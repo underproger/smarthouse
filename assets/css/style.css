@@ -776,10 +776,10 @@ svg use { fill: currentColor; }
 /* ==========================================================================
    Сторінка «Планування»
    ========================================================================== */
-.hero--planning .hero__content { padding-top: 221px; }
-.hero--planning .hero__text { max-width: 720px; }
-.hero--planning .hero__actions { margin-top: 55px; }
-.hero--planning .hero__actions .btn { min-width: 0; padding: 0 28px; }
+.hero--planning .hero__content, .hero--commercial .hero__content { padding-top: 221px; }
+.hero--planning .hero__text, .hero--commercial .hero__text { max-width: 720px; }
+.hero--planning .hero__actions, .hero--commercial .hero__actions { margin-top: 55px; }
+.hero--planning .hero__actions .btn, .hero--commercial .hero__actions .btn { min-width: 0; padding: 0 28px; }
 .hero--planning .hero__dots { bottom: 63px; }
 .hero__img--duplex { object-position: 50% 70%; }
 .hero__img--smart { object-position: 50% 60%; }
@@ -862,6 +862,48 @@ svg use { fill: currentColor; }
 @media (min-width: 1360px) { .question__text { white-space: nowrap; } } /* рядки розбиті <br> як у макеті */
 
 /* ==========================================================================
+   Сторінка «Комерційна нерухомість»
+   ========================================================================== */
+.hero--commercial .hero__actions .btn { padding: 0 35px; }
+.hero--commercial .hero__actions .icon[width="10"] { margin-left: 4px; }
+.hero--commercial .hero__img { object-position: 50% 100%; }
+
+.biz { position: relative; overflow: hidden; padding: 91px 0 82px; background: var(--c-bg); }
+.biz__sketch { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; pointer-events: none; }
+.biz .container { position: relative; }
+.biz__grid { align-items: start; }
+.biz .build__text { margin-top: 26px; }
+
+.faces { padding: 91px 0 100px; }
+.faces__text { flex-basis: 280px; margin-top: 20px; }
+.faces__carousel { margin-top: 39px; }
+.carousel--3 .carousel__track { gap: 31px; }
+.carousel--3 .carousel__track > * { flex-basis: calc((100% - 62px) / 3); }
+.carousel__progress { position: relative; height: 4px; margin-top: 34px; overflow: hidden; border-radius: 2px; background: var(--c-light); }
+.carousel__thumb { position: absolute; top: 0; left: 0; height: 100%; width: 25%; border-radius: 2px; background: var(--c-accent); transition: transform .15s linear; }
+.carousel.is-static .carousel__progress { display: none; }
+.biz-card { position: relative; height: 257px; overflow: hidden; border: 1px solid var(--c-light); border-radius: var(--radius); background: var(--c-deep); color: var(--c-white); }
+.biz-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: transform 1s var(--ease); }
+.biz-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 24, 29, 0) 55%, rgba(0, 24, 29, .85) 100%); pointer-events: none; }
+.biz-card:hover .biz-card__img { transform: scale(1.04); }
+.biz-card__body { position: absolute; left: 20px; right: 16px; bottom: 19px; z-index: 1; }
+.biz-card__title { font-size: 20px; line-height: 24px; font-weight: 600; }
+.biz-card__text { margin-top: 3px; font-size: 14px; line-height: 18px; }
+
+.advantages--biz { padding-bottom: 93px; }
+.advantages__subtitle--wide { max-width: 760px; }
+.adv-card--biz { min-height: 345px; }
+
+.terms { padding: 87px 0 91px; background: var(--c-bg); }
+.terms__card { display: grid; grid-template-columns: 317fr 326fr 211fr 436fr; margin-top: 39px; border-radius: var(--radius); background: var(--c-white); }
+.terms__item { padding: 39px 20px 44px 48px; border-left: 1px solid var(--c-light); color: var(--c-dark); }
+.terms__item:first-child { padding-left: 50px; border-left: 0; }
+.terms__item dt { font-size: 16px; line-height: 20px; }
+.terms__item dd { margin-top: 2px; font-size: 30px; line-height: 38px; font-weight: 600; }
+.terms__muted { color: var(--c-muted); }
+.terms__note { max-width: 1000px; margin-top: 23px; font-size: 16px; line-height: 24px; color: var(--c-muted); }
+
+/* ==========================================================================
    Модальні вікна (<dialog>)
    ========================================================================== */
 .modal { max-width: none; max-height: none; margin: auto; padding: 16px; border: 0; background: transparent; color: var(--c-white); overflow: visible; }
@@ -895,7 +937,7 @@ svg use { fill: currentColor; }
    ≤1399 / ≤1279 — стискаємо меню; ≤1179 — бургер; ≤1023 — планшет; ≤767 — телефон; ≤420
    ========================================================================== */
 @media (max-width: 1399px) {
-  .hero--planning .hero__actions .btn { padding: 0 22px; }
+  .hero--planning .hero__actions .btn, .hero--commercial .hero__actions .btn { padding: 0 22px; }
   .nav { margin-left: 32px; }
   .nav__list { gap: 16px; }
   .nav__link { font-size: 15px; }
@@ -922,6 +964,9 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 1179px) {
+  .terms__item { padding-left: 24px; }
+  .terms__item:first-child { padding-left: 24px; }
+  .terms__item dd { font-size: 24px; line-height: 32px; }
   .layout__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .plan-card { height: auto; aspect-ratio: 629 / 480; }
   .layout__info { min-height: 0; }
@@ -987,7 +1032,20 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 1023px) {
-  .hero--planning .hero__content { padding-top: 150px; }
+  .biz { padding: 64px 0 72px; }
+  .faces { padding: 64px 0 72px; }
+  .faces__text { margin-top: 0; }
+  .faces__carousel { margin-top: 28px; }
+  .carousel--3 .carousel__track { gap: 20px; }
+  .carousel--3 .carousel__track > * { flex-basis: calc((100% - 20px) / 2); }
+  .adv-card--biz { min-height: 0; }
+  .advantages--biz { padding-bottom: 64px; }
+  .terms { padding: 64px 0 72px; }
+  .terms__card { grid-template-columns: 1fr 1fr; margin-top: 28px; }
+  .terms__item:nth-child(odd) { border-left: 0; }
+  .terms__item:nth-child(n + 3) { border-top: 1px solid var(--c-light); }
+  .terms__item { padding: 24px; }
+  .hero--planning .hero__content, .hero--commercial .hero__content { padding-top: 150px; }
   .layouts-intro { padding: 56px 0; }
   .layouts-intro__bg { opacity: .5; }
   .layouts-intro__text { font-size: 18px; line-height: 27px; }
@@ -1113,7 +1171,17 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 767px) {
-  .hero--planning .hero__actions .btn { width: 100%; }
+  .carousel--3 .carousel__track { gap: 14px; }
+  .carousel--3 .carousel__track > * { flex-basis: 84%; }
+  .carousel__progress { margin-top: 24px; }
+  .biz-card { height: 220px; }
+  .terms__card { grid-template-columns: 1fr; }
+  .terms__item, .terms__item:first-child { padding: 18px 20px; border-left: 0; }
+  .terms__item:nth-child(n + 2) { border-top: 1px solid var(--c-light); }
+  .terms__item dt { font-size: 14px; line-height: 18px; }
+  .terms__item dd { font-size: 20px; line-height: 27px; }
+  .terms__note { font-size: 14px; line-height: 21px; }
+  .hero--planning .hero__actions .btn, .hero--commercial .hero__actions .btn { width: 100%; }
   .layout__tag { display: block; margin: 8px 0 0; white-space: normal; }
   .plan-card { border-radius: 14px; }
   .plan-card__badge { top: 10px; left: 10px; height: 32px; padding: 0 14px; font-size: 13px; }

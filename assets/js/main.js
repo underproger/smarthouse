@@ -180,6 +180,7 @@
     var prev = $('[data-carousel-prev]', root);
     var next = $('[data-carousel-next]', root);
     var dotsWrap = $('[data-carousel-dots]', root);
+    var thumb = $('[data-carousel-progress]', root); // смуга прогресу замість точок
     var cards = Array.prototype.slice.call(track.children);
     var dots = [], step = 1, pages = 1, ticking = false;
 
@@ -189,7 +190,8 @@
       var maxScroll = track.scrollWidth - track.clientWidth;
       pages = maxScroll > 2 ? Math.round(maxScroll / step) + 1 : 1;
       root.classList.toggle('is-static', pages < 2);
-      if (dots.length !== pages) {
+      if (thumb) thumb.style.width = (100 / Math.max(1, pages)) + '%';
+      if (dotsWrap && dots.length !== pages) {
         dotsWrap.innerHTML = '';
         dots = [];
         for (var i = 0; i < pages && pages > 1; i++) {
@@ -213,6 +215,11 @@
       ticking = false;
       var c = current();
       dots.forEach(function (d, k) { d.classList.toggle('is-active', k === c); });
+      if (thumb) {
+        var max = track.scrollWidth - track.clientWidth;
+        var pos = max > 0 ? track.scrollLeft / max : 0;
+        thumb.style.transform = 'translateX(' + (pos * (pages - 1) * 100) + '%)';
+      }
       if (prev) prev.disabled = track.scrollLeft < 4;
       if (next) next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
     }
@@ -530,6 +537,7 @@
       ['.advantages__head', 0], ['.adv-card', 0.08], ['.formats__head', 0], ['.formats__card', 0.1],
       ['.build__content', 0], ['.build__photo', 0.1], ['.pills--6', 0], ['.team__photo', 0], ['.person', 0.08],
       ['.docs__title', 0], ['.doc', 0.06],
+      ['.biz .build__content', 0], ['.biz .build__photo', 0.1], ['.biz-card', 0.08], ['.terms__card', 0],
       ['.layout__grid', 0], ['.delivery__wrap', 0], ['.question', 0.06],
       ['.view__slider', 0], ['.rest__content', 0], ['.specs', 0.1], ['.format-card', 0.08], ['.stage', 0.03], ['.on-plan__img', 0.1], ['.house-card', 0.08],
       ['.location .section-head', 0], ['.map', 0], ['.choose__title', 0], ['.choose-card', 0.08],
