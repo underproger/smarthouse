@@ -386,7 +386,7 @@ svg use { fill: currentColor; }
 .format__bottom { padding-top: 32px; border-top: 1px solid var(--c-light); }
 .format__text { max-width: 400px; font-size: 18px; line-height: 24px; color: var(--c-text); }
 .format__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
-.format__slider { margin-top: 12px; }
+.format__slider { align-self: start; margin-top: 12px; } /* не розтягувати слайдер на висоту рядка — інакше точки злипаються з краєм фото */
 .format__slider .slider__viewport { height: 456px; }
 .format__slider .slider__arrow--prev { left: 15px; }
 .format__slider .slider__arrow--next { right: 15px; }
