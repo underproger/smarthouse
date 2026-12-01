@@ -1030,6 +1030,99 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
 .related__btn { background: var(--c-white); }
 
 /* ==========================================================================
+   Контакти
+   ========================================================================== */
+.page-head--contacts { padding-bottom: 42px; }
+.page-head--contacts .page-head__text { max-width: 1060px; margin-top: 29px; }
+.page-head--contacts .page-head__sketch { top: -74px; left: calc(50% - 163px); width: 893px; }
+
+.contacts { padding: 62px 0 83px; background: var(--c-bg); }
+.contacts__title { font-size: clamp(28px, 3.13vw, 45px); line-height: 1; font-weight: 500; color: var(--c-dark); }
+.contacts__grid { display: grid; grid-template-columns: minmax(0, 550fr) minmax(0, 707fr); gap: 33px; margin-top: 50px; }
+.contacts__offices { display: flex; flex-direction: column; gap: 30px; }
+.office { padding: 24px 30px 31px; border-radius: var(--radius); background: var(--c-white); color: var(--c-dark); }
+.office__label { font-size: 16px; line-height: 20px; }
+.office__title { margin-top: 6px; font-size: 30px; line-height: 30px; font-weight: 500; }
+.office__addr { margin-top: 7px; font-size: 20px; line-height: 22px; font-weight: 600; font-style: normal; }
+.office__row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 20px; margin-top: 15px; }
+.office__phone { display: inline-block; font-size: 24px; line-height: 24px; white-space: nowrap; transition: color .25s; }
+.office__phone:hover { color: var(--c-accent); }
+.office__hours { margin-top: 7px; font-size: 18px; line-height: 24px; }
+.office__note { max-width: 230px; margin-top: 5px; font-size: 14px; line-height: 16px; color: var(--c-muted); }
+.office__btn { flex-shrink: 0; margin-top: 6px; }
+.contacts__photo { overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
+.contacts__photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Карта: картинка-заглушка → Google-карта після кліку */
+.map-box { position: relative; aspect-ratio: 1290 / 466; margin-top: 61px; overflow: hidden; border-radius: var(--radius); background: var(--c-light); cursor: pointer; }
+.map-box__img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+.map-box:hover .map-box__img { transform: scale(1.02); }
+.map-box__btn { position: absolute; left: 24px; bottom: 24px; gap: 10px; box-shadow: 0 8px 24px rgba(0, 24, 29, .16); }
+.map-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.map-box.is-loaded { cursor: auto; }
+.map-box.is-loaded .map-box__btn { display: none; }
+
+.contacts__socials-title { margin-top: 94px; }
+.social-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 41px; padding: 19px 0; border-radius: var(--radius); background: var(--c-white); }
+.social-cards li + li { border-left: 1px solid var(--c-light); }
+.social-card { display: flex; align-items: center; justify-content: center; gap: 13px; height: 131px; font-size: 24px; line-height: 1; color: var(--c-dark); transition: color .25s; }
+.social-card__icon { display: grid; place-items: center; flex-shrink: 0; width: 50px; height: 50px; border: 1px solid var(--c-accent); border-radius: 50%; color: var(--c-accent); transition: background-color .25s, color .25s; }
+.social-card__icon svg { transform: scale(.85); }
+.social-card:hover { color: var(--c-accent); }
+.social-card:hover .social-card__icon { background: var(--c-accent); color: var(--c-white); }
+
+/* ==========================================================================
+   Картки-посилання: заголовок і фото ведуть туди ж, куди кнопка
+   ========================================================================== */
+a.object__media, a.promo__media, .slider__link { display: block; }
+.slider__link { height: 100%; }
+.object__link, .promo__link { transition: color .25s; }
+.object__link:hover, .object:has(.object__media:hover, .slider__link:hover) .object__link,
+.promo__link:hover, .promo:has(.promo__media:hover) .promo__link { color: var(--c-accent); }
+.promo__media img { transition: transform 1s var(--ease); }
+.promo:hover .promo__media img { transform: scale(1.03); }
+
+/* ==========================================================================
+   Збільшення фото (посилання .zoom[data-lightbox] → лайтбокс)
+   ========================================================================== */
+.zoom { position: relative; display: block; height: 100%; cursor: zoom-in; }
+.zoom img { transition: transform 1s var(--ease); }
+.zoom:hover img { transform: scale(1.03); }
+.slider.is-dragging .zoom img { transition: none; transform: none; }
+.zoom::after {
+  content: ""; position: absolute; top: 16px; right: 16px; z-index: 2; width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255, 255, 255, .92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23282828' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 4.5 4.5M10.5 8v5M8 10.5h5'/%3E%3C/svg%3E") center / 22px no-repeat;
+  box-shadow: 0 6px 18px rgba(0, 24, 29, .15);
+  opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s var(--ease); pointer-events: none;
+}
+.zoom:hover::after, .zoom:focus-visible::after { opacity: 1; transform: none; }
+@media (hover: none) { .zoom::after { width: 36px; height: 36px; top: 12px; right: 12px; background-size: 18px; opacity: .9; transform: none; } }
+.article__zoom { margin-top: 41px; overflow: hidden; border-radius: var(--radius); }
+.article__zoom .article__cover { margin-top: 0; }
+
+/* Лайтбокс-галерея */
+.lightbox__arrow {
+  position: fixed; top: 50%; z-index: 3; display: none; place-items: center; width: 56px; height: 56px; margin-top: -28px;
+  border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--c-dark); transition: background-color .25s, color .25s;
+}
+.lightbox__arrow svg { fill: currentColor; }
+.lightbox__arrow:hover { background: var(--c-accent); color: var(--c-white); }
+.lightbox__arrow--prev { left: 24px; }
+.lightbox__arrow--next { right: 24px; }
+.lightbox.is-gallery .lightbox__arrow { display: grid; }
+.lightbox__count { position: absolute; left: 0; right: 0; bottom: -32px; text-align: center; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, .85); }
+.lightbox.is-gallery { padding-bottom: 48px; }
+.lightbox.is-gallery .lightbox__img { max-height: calc(100vh - 152px); max-height: calc(100dvh - 152px); }
+.lightbox__img { touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+
+/* Плавна прокрутка (Lenis) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ==========================================================================
    Модальні вікна (<dialog>)
    ========================================================================== */
 .modal { max-width: none; max-height: none; margin: auto; padding: 16px; border: 0; background: transparent; color: var(--c-white); overflow: visible; }
@@ -1089,6 +1182,10 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
 }
 
 @media (max-width: 1179px) {
+  .office { padding: 22px 24px 26px; }
+  .office__title { font-size: 26px; line-height: 28px; }
+  .office__addr { font-size: 18px; }
+  .social-card { gap: 10px; font-size: 20px; }
   .article__sketch { width: 480px; left: auto; right: -60px; }
   .article__content blockquote { padding: 28px 40px 32px 104px; }
   .article__content blockquote::before { left: 32px; top: 32px; }
@@ -1164,6 +1261,18 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
 }
 
 @media (max-width: 1023px) {
+  .page-head--contacts .page-head__sketch { top: auto; bottom: -40px; left: auto; right: -200px; width: 640px; opacity: .6; }
+  .contacts__grid { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 32px; }
+  .contacts__offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .contacts__photo { aspect-ratio: 16 / 9; }
+  .map-box { aspect-ratio: 16 / 9; margin-top: 40px; }
+  .contacts__socials-title { margin-top: 64px; }
+  .social-cards { margin-top: 28px; }
+  .social-card { height: 96px; font-size: 18px; }
+  .social-card__icon { width: 44px; height: 44px; }
+  .lightbox__arrow { width: 46px; height: 46px; margin-top: -23px; }
+  .lightbox__arrow--prev { left: 10px; }
+  .lightbox__arrow--next { right: 10px; }
   .article { padding: 44px 0 80px; }
   .article__title { margin-right: 0; }
   .article__sketch { width: 400px; right: -120px; opacity: .6; }
@@ -1314,6 +1423,26 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
 }
 
 @media (max-width: 767px) {
+  .page-head--contacts .page-head__sketch { bottom: auto; top: 0; right: -170px; width: 480px; opacity: .35; }
+  .page-head--contacts .page-head__text { margin-top: 13px; }
+  .contacts { padding: 40px 0 56px; }
+  .contacts__offices { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .office { padding: 20px 20px 24px; border-radius: 14px; }
+  .office__title { font-size: 22px; line-height: 26px; }
+  .office__addr { font-size: 16px; line-height: 21px; }
+  .office__phone { font-size: 22px; }
+  .office__hours { font-size: 16px; }
+  .office__btn { width: 100%; min-width: 0; margin-top: 4px; }
+  .contacts__photo { border-radius: 14px; aspect-ratio: 4 / 3; }
+  .map-box { aspect-ratio: 4 / 3; margin-top: 28px; border-radius: 14px; }
+  .map-box__btn { left: 12px; right: 12px; bottom: 12px; height: 46px; white-space: normal; }
+  .contacts__socials-title { margin-top: 48px; }
+  .social-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; border-radius: 14px; }
+  .social-cards li + li { border-left: 0; }
+  .social-cards li:nth-child(even) { border-left: 1px solid var(--c-light); }
+  .social-cards li:nth-child(n + 3) { border-top: 1px solid var(--c-light); }
+  .social-card { flex-direction: column; gap: 8px; height: 112px; font-size: 16px; }
+  .article__zoom { margin-top: 24px; border-radius: 14px; }
   .article { padding: 28px 0 56px; }
   .article__sketch { width: 320px; right: -110px; top: 0; opacity: .35; }
   .back-link { height: 38px; padding: 0 18px 0 16px; font-size: 15px; }

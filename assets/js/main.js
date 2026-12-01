@@ -20,7 +20,34 @@
   function lockScroll(on) {
     locks = Math.max(0, locks + (on ? 1 : -1));
     document.body.classList.toggle('is-locked', locks > 0);
+    if (lenis) { if (locks > 0) lenis.stop(); else lenis.start(); }
   }
+
+  /* ---------- Плавна прокрутка (Lenis, assets/js/vendor) ----------
+     Лише колесо/тачпад на десктопі; тач — нативний. Вимикається при prefers-reduced-motion.
+     Вкладені прокручувані блоки (меню, модалки, таблиці) гортаються як зазвичай. */
+  var lenis = null;
+  if (window.Lenis && !reduceMotion) {
+    lenis = new window.Lenis({
+      autoRaf: true,
+      lerp: 0.1,
+      allowNestedScroll: true,
+      prevent: function (node) { return !!(node.closest && node.closest('dialog, .drawer, [data-lenis-prevent]')); }
+    });
+  }
+  // Якорі на цій же сторінці — плавно; відступ під шапку бере зі scroll-padding-top / scroll-margin-top (як і нативна прокрутка)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || e.defaultPrevented || a.hasAttribute('data-lightbox')) return;
+    var url = new URL(a.href, location.href);
+    if (url.pathname !== location.pathname || url.search !== location.search || url.hash.length < 2) return;
+    var target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    if (history.pushState) history.pushState(null, '', url.hash);
+    if (lenis) lenis.scrollTo(target, { duration: 1.2 });
+    else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
 
   /* ---------- Бургер / мобільне меню ---------- */
   var burger = $('[data-burger]');
@@ -398,32 +425,89 @@
     });
   })();
 
-  /* ---------- Лайтбокс для планувань ----------
-     Посилання [data-lightbox] веде на велике зображення; без JS воно просто відкривається. */
+  /* ---------- Лайтбокс: плани та фото ----------
+     Посилання [data-lightbox] веде на велике зображення (без JS воно просто відкривається).
+     Однакове значення data-lightbox="gallery-1" обʼєднує фото в галерею: стрілки, ←/→, свайп, лічильник.
+     Дублі (однаковий href) у галереї не повторюються. */
   (function () {
     var links = $$('[data-lightbox]');
     if (!links.length) return;
     var dlg = document.createElement('dialog');
     dlg.className = 'modal lightbox';
-    dlg.setAttribute('aria-label', 'Перегляд планування');
-    dlg.innerHTML = '<div class="lightbox__box"><button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button><img class="lightbox__img" alt=""></div>';
+    dlg.setAttribute('aria-label', 'Перегляд зображення');
+    dlg.innerHTML = '<div class="lightbox__box"><button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>' +
+      '<img class="lightbox__img" alt=""><p class="lightbox__count" aria-live="polite"></p></div>' +
+      '<button class="lightbox__arrow lightbox__arrow--prev" type="button" aria-label="Попереднє фото"><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>' +
+      '<button class="lightbox__arrow lightbox__arrow--next" type="button" aria-label="Наступне фото"><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>';
     document.body.appendChild(dlg);
-    var img = $('img', dlg);
-    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === img) dlg.close(); });
+    var img = $('.lightbox__img', dlg);
+    var counter = $('.lightbox__count', dlg);
+    var items = [], index = 0;
+
+    function show(i) {
+      index = (i + items.length) % items.length;
+      img.src = items[index].href;
+      img.alt = items[index].alt;
+      counter.textContent = items.length > 1 ? (index + 1) + ' / ' + items.length : '';
+      if (items.length > 1) { // підвантажуємо сусідні
+        [index + 1, index - 1].forEach(function (k) { new Image().src = items[(k + items.length) % items.length].href; });
+      }
+    }
+    function open(a) {
+      var g = a.getAttribute('data-lightbox');
+      var group = g ? links.filter(function (l) { return l.getAttribute('data-lightbox') === g; }) : [a];
+      var seen = {};
+      items = [];
+      group.forEach(function (l) {
+        var h = l.getAttribute('href');
+        if (seen[h]) return;
+        seen[h] = true;
+        var t = $('img', l);
+        items.push({ href: h, alt: t ? t.alt : '' });
+      });
+      var start = 0;
+      items.forEach(function (it, k) { if (it.href === a.getAttribute('href')) start = k; });
+      dlg.classList.toggle('is-gallery', items.length > 1);
+      show(start);
+      dlg.showModal();
+      lockScroll(true);
+    }
+
+    $('.lightbox__arrow--prev', dlg).addEventListener('click', function () { show(index - 1); });
+    $('.lightbox__arrow--next', dlg).addEventListener('click', function () { show(index + 1); });
     $('[data-modal-close]', dlg).addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === img) dlg.close(); });
+    dlg.addEventListener('keydown', function (e) {
+      if (items.length < 2) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+    });
+    swipe(img, null, function (dx) {
+      if (items.length > 1 && Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+    });
     dlg.addEventListener('close', function () { lockScroll(false); img.removeAttribute('src'); });
     links.forEach(function (a) {
       a.addEventListener('click', function (e) {
         if (typeof dlg.showModal !== 'function') return;
         e.preventDefault();
-        var thumb = $('img', a);
-        img.src = a.getAttribute('href');
-        img.alt = thumb ? thumb.alt : '';
-        dlg.showModal();
-        lockScroll(true);
+        open(a);
       });
     });
   })();
+
+  /* ---------- Карта в «Контактах»: Google-карта вантажиться лише після кліку ---------- */
+  $$('[data-map-src]').forEach(function (box) {
+    box.addEventListener('click', function () {
+      if (box.classList.contains('is-loaded')) return;
+      var f = document.createElement('iframe');
+      f.src = box.getAttribute('data-map-src');
+      f.title = 'Карта: відділ продажу Smart House';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      box.appendChild(f);
+      box.classList.add('is-loaded');
+    });
+  });
 
   /* ---------- Модальні вікна ---------- */
   function openModal(dialog) {

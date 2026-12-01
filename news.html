@@ -117,12 +117,12 @@
     <section class="news" aria-label="Публікації">
       <div class="container">
         <article class="promo" data-cat="promo">
-          <div class="promo__media">
+          <a class="promo__media" href="news-item.html" tabindex="-1" aria-hidden="true">
             <img src="assets/img/news/promo-15399.webp" width="1426" height="860" alt="Банер акції: апартаменти з басейном у вашому дворі — від 17 385 $" fetchpriority="high">
             <span class="promo__badge">Акція</span>
-          </div>
+          </a>
           <div class="promo__body">
-            <h2 class="promo__title">Апартаменти від 15&nbsp;399&nbsp;$ зі стартовими умовами</h2>
+            <h2 class="promo__title"><a class="promo__link" href="news-item.html">Апартаменти від 15&nbsp;399&nbsp;$ зі стартовими умовами</a></h2>
             <p class="promo__text">Спеціальні умови на апартаменти з готовим ремонтом «заїдь і живи». Розстрочка до 3 років без переплат від 9&nbsp;950&nbsp;₴/міс та окремі умови для ЗСУ та ВПО.</p>
             <a class="btn btn--primary btn--lg promo__btn" href="news-item.html">Читати повністю <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
           </div>
@@ -324,6 +324,7 @@
     </div>
   </dialog>
 
+  <script src="assets/js/vendor/lenis.min.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>
 </html>
