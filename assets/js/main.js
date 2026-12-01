@@ -167,6 +167,84 @@
   }
   $$('[data-slider]').forEach(initSlider);
 
+  /* ---------- Карусель карток (команда тощо) ----------
+     Нативна прокрутка зі scroll-snap: на тачах свайп з рідною інерцією, мишею — перетягування.
+     Стрілки й точки ховаються, якщо всі картки вміщаються. Точок = кроків прокрутки. */
+  function initCarousel(root) {
+    var track = $('[data-carousel-track]', root);
+    var prev = $('[data-carousel-prev]', root);
+    var next = $('[data-carousel-next]', root);
+    var dotsWrap = $('[data-carousel-dots]', root);
+    var cards = Array.prototype.slice.call(track.children);
+    var dots = [], step = 1, pages = 1, ticking = false;
+
+    function measure() {
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      step = cards.length ? cards[0].offsetWidth + gap : 1;
+      var maxScroll = track.scrollWidth - track.clientWidth;
+      pages = maxScroll > 2 ? Math.round(maxScroll / step) + 1 : 1;
+      root.classList.toggle('is-static', pages < 2);
+      if (dots.length !== pages) {
+        dotsWrap.innerHTML = '';
+        dots = [];
+        for (var i = 0; i < pages && pages > 1; i++) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'dots__btn';
+          b.setAttribute('aria-label', 'Крок ' + (i + 1));
+          b.addEventListener('click', go.bind(null, i));
+          dotsWrap.appendChild(b);
+          dots.push(b);
+        }
+      }
+      sync();
+    }
+    function current() { return Math.min(pages - 1, Math.round(track.scrollLeft / step)); }
+    function go(i) {
+      i = Math.max(0, Math.min(pages - 1, i));
+      track.scrollTo({ left: i * step, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    function sync() {
+      ticking = false;
+      var c = current();
+      dots.forEach(function (d, k) { d.classList.toggle('is-active', k === c); });
+      if (prev) prev.disabled = track.scrollLeft < 4;
+      if (next) next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
+    }
+    track.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
+    if (prev) prev.addEventListener('click', function () { go(current() - 1); });
+    if (next) next.addEventListener('click', function () { go(current() + 1); });
+
+    // Перетягування мишею
+    var startX = 0, startScroll = 0, dragging = false, moved = false;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || root.classList.contains('is-static')) return;
+      dragging = true; moved = false; startX = e.clientX; startScroll = track.scrollLeft;
+      track.classList.add('is-grab');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) { moved = true; track.classList.add('is-grabbing'); }
+      track.scrollLeft = startScroll - dx;
+    });
+    window.addEventListener('pointerup', function () {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('is-grabbing');
+      var target = Math.round(track.scrollLeft / step);
+      track.classList.remove('is-grab');
+      go(target);
+    });
+    track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+  }
+  $$('[data-carousel]').forEach(initCarousel);
+
   /* ---------- Вкладки «Оберіть свій формат життя» ---------- */
   (function () {
     var root = $('[data-tabs]');
@@ -359,6 +437,8 @@
     var groups = [
       ['.feature', 0.08], ['.about__content', 0], ['.about__media', 0.1], ['.video__poster', 0],
       ['.advantages__head', 0], ['.adv-card', 0.08], ['.formats__head', 0], ['.formats__card', 0.1],
+      ['.build__content', 0], ['.build__photo', 0.1], ['.pills--6', 0], ['.team__photo', 0], ['.person', 0.08],
+      ['.docs__title', 0], ['.doc', 0.06],
       ['.cta__content', 0], ['.cta .lead-form', 0.1], ['.footer__top > *', 0.06]
     ];
     var io = new IntersectionObserver(function (entries) {
