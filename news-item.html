@@ -147,7 +147,7 @@
         </div>
         <ul class="news__grid related__grid">
           <li class="news-card">
-            <img class="news-card__img" src="assets/img/news/smart-41.webp" width="820" height="514" alt="Будинок Smart-41 з комерцією на першому поверсі" loading="lazy">
+            <div class="news-card__media"><img class="news-card__img" src="assets/img/news/smart-41.webp" width="820" height="514" alt="Будинок Smart-41 з комерцією на першому поверсі" loading="lazy"></div>
             <div class="news-card__body">
               <time class="news-card__date" datetime="2026-04-28">28.04.2026</time>
               <h3 class="news-card__title"><a class="news-card__link" href="news-item.html">Smart-41: завершено монтаж поверхів</a></h3>
@@ -156,7 +156,7 @@
             </div>
           </li>
           <li class="news-card">
-            <img class="news-card__img" src="assets/img/news/zsu-vpo.webp" width="820" height="514" alt="Банер: перший внесок від 5 850 $" loading="lazy">
+            <div class="news-card__media"><img class="news-card__img" src="assets/img/news/zsu-vpo.webp" width="820" height="514" alt="Банер: перший внесок від 5 850 $" loading="lazy"></div>
             <div class="news-card__body">
               <time class="news-card__date" datetime="2026-05-12">12.05.2026</time>
               <h3 class="news-card__title"><a class="news-card__link" href="news-item.html">Спеціальні умови для ЗСУ та ВПО</a></h3>
@@ -165,7 +165,7 @@
             </div>
           </li>
           <li class="news-card">
-            <img class="news-card__img" src="assets/img/news/smart-43-pool.webp" width="820" height="514" alt="Будинок Smart-43 і територія комплексу" loading="lazy">
+            <div class="news-card__media"><img class="news-card__img" src="assets/img/news/smart-43-pool.webp" width="820" height="514" alt="Будинок Smart-43 і територія комплексу" loading="lazy"></div>
             <div class="news-card__body">
               <time class="news-card__date" datetime="2026-05-12">12.05.2026</time>
               <h3 class="news-card__title"><a class="news-card__link" href="news-item.html">Smart-43: розпочато роботи з басейном</a></h3>
@@ -303,6 +303,12 @@
       <div class="modal__frame" data-video-frame></div>
     </div>
   </dialog>
+
+  <!-- Кнопка «Нагору»: зʼявляється після першого екрана, кільце показує прогрес прокрутки -->
+  <button class="to-top" type="button" aria-label="Нагору" data-to-top>
+    <svg class="to-top__ring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28.5" pathLength="100" data-to-top-progress/></svg>
+    <svg class="to-top__arrow" width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+  </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
   <script src="assets/js/main.js" defer></script>

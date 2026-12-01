@@ -49,6 +49,30 @@
     else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 
+  /* ---------- Кнопка «Нагору» ---------- */
+  (function () {
+    var btn = $('[data-to-top]');
+    if (!btn) return;
+    var ring = $('[data-to-top-progress]', btn);
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var y = window.scrollY;
+      btn.classList.toggle('is-visible', y > window.innerHeight * 0.8);
+      if (ring) ring.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(1, y / max) * 100 : 0));
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    btn.addEventListener('click', function () {
+      if (lenis) lenis.scrollTo(0, { duration: 1.4 });
+      else window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      var logo = $('.logo');
+      if (logo) logo.focus({ preventScroll: true }); // фокус клавіатури — теж нагору
+    });
+  })();
+
   /* ---------- Бургер / мобільне меню ---------- */
   var burger = $('[data-burger]');
   var drawer = $('[data-drawer]');
@@ -435,18 +459,28 @@
     var dlg = document.createElement('dialog');
     dlg.className = 'modal lightbox';
     dlg.setAttribute('aria-label', 'Перегляд зображення');
-    dlg.innerHTML = '<div class="lightbox__box"><button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>' +
-      '<img class="lightbox__img" alt=""><p class="lightbox__count" aria-live="polite"></p></div>' +
+    dlg.innerHTML = '<div class="lightbox__box"><img class="lightbox__img" alt=""></div>' +
+      '<button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>' +
       '<button class="lightbox__arrow lightbox__arrow--prev" type="button" aria-label="Попереднє фото"><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>' +
-      '<button class="lightbox__arrow lightbox__arrow--next" type="button" aria-label="Наступне фото"><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>';
+      '<button class="lightbox__arrow lightbox__arrow--next" type="button" aria-label="Наступне фото"><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>' +
+      '<p class="lightbox__count" aria-live="polite"></p>';
     document.body.appendChild(dlg);
     var img = $('.lightbox__img', dlg);
     var counter = $('.lightbox__count', dlg);
     var items = [], index = 0;
+    var box = $('.lightbox__box', dlg);
+    function loaded() { img.classList.remove('is-loading'); }
+    img.addEventListener('load', loaded);
+    img.addEventListener('error', loaded);
 
     function show(i) {
       index = (i + items.length) % items.length;
-      img.src = items[index].href;
+      var href = items[index].href;
+      if (img.getAttribute('src') !== href) {
+        img.classList.add('is-loading'); // нове фото проявляється після завантаження, без стрибків
+        img.src = href;
+        if (img.complete && img.naturalWidth) loaded();
+      }
       img.alt = items[index].alt;
       counter.textContent = items.length > 1 ? (index + 1) + ' / ' + items.length : '';
       if (items.length > 1) { // підвантажуємо сусідні
@@ -476,7 +510,7 @@
     $('.lightbox__arrow--prev', dlg).addEventListener('click', function () { show(index - 1); });
     $('.lightbox__arrow--next', dlg).addEventListener('click', function () { show(index + 1); });
     $('[data-modal-close]', dlg).addEventListener('click', function () { dlg.close(); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === img) dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === box || e.target === img) dlg.close(); });
     dlg.addEventListener('keydown', function (e) {
       if (items.length < 2) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }

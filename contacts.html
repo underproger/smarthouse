@@ -312,6 +312,12 @@
     </div>
   </dialog>
 
+  <!-- Кнопка «Нагору»: зʼявляється після першого екрана, кільце показує прогрес прокрутки -->
+  <button class="to-top" type="button" aria-label="Нагору" data-to-top>
+    <svg class="to-top__ring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28.5" pathLength="100" data-to-top-progress/></svg>
+    <svg class="to-top__arrow" width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+  </button>
+
   <script src="assets/js/vendor/lenis.min.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>

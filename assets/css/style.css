@@ -816,10 +816,17 @@ svg use { fill: currentColor; }
 .layout__chips { margin-bottom: 24px; }
 .layout__btn { margin-top: auto; }
 
-.lightbox { padding: 56px 16px 16px; }
-.lightbox__box { position: relative; }
-.lightbox__img { display: block; width: auto; height: auto; max-width: min(1400px, 94vw); max-height: calc(100vh - 96px); border-radius: 12px; background: var(--c-white); cursor: zoom-out; }
-.lightbox .modal__close { top: -48px; right: 0; color: var(--c-white); }
+/* Лайтбокс на весь екран: хрестик, стрілки й лічильник закріплені за краями екрана і не залежать від розміру фото */
+.modal.lightbox { inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; } /* .modal.lightbox — сильніше за адаптивні відступи .modal */
+.lightbox[open] { display: block; }
+.lightbox__box { display: grid; place-items: center; width: 100%; height: 100%; padding: 64px 24px; }
+.lightbox__img {
+  display: block; width: auto; height: auto; max-width: min(1400px, calc(100vw - 48px)); max-height: calc(100vh - 128px); max-height: calc(100dvh - 128px);
+  border-radius: 12px; background: var(--c-white); cursor: zoom-out; transition: opacity .25s;
+}
+.lightbox__img.is-loading { opacity: 0; }
+.lightbox .modal__close { position: absolute; top: 16px; right: 16px; color: var(--c-white); background: rgba(255, 255, 255, .12); }
+.lightbox .modal__close:hover { background: rgba(255, 255, 255, .24); }
 
 .delivery { padding: 88px 0 82px; background: var(--c-bg); }
 .delivery__head { align-items: flex-start; }
@@ -942,9 +949,10 @@ svg use { fill: currentColor; }
   transition: box-shadow .3s, transform .3s var(--ease);
 }
 .news-card:hover { box-shadow: 0 18px 40px rgba(0, 24, 29, .08); transform: translateY(-4px); }
-.news-card__img { width: 100%; aspect-ratio: 410 / 257; object-fit: cover; transition: transform .6s var(--ease); }
+.news-card__media { aspect-ratio: 410 / 257; overflow: hidden; } /* зум фото не вилазить на текст */
+.news-card__img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
 .news-card:hover .news-card__img { transform: scale(1.04); }
-.news-card__body { position: relative; display: flex; flex-direction: column; flex-grow: 1; padding: 17px 19px 32px; background: var(--c-white); }
+.news-card__body { display: flex; flex-direction: column; flex-grow: 1; padding: 17px 19px 32px; } /* без position — посилання заголовка розтягується на всю картку, разом із фото */
 .news-card__date { font-size: 14px; line-height: 18px; color: var(--c-text); }
 .news-card__title { margin-top: 8px; font-size: 24px; line-height: 30px; font-weight: 500; color: var(--c-dark); }
 .news-card__link { transition: color .25s; }
@@ -1102,7 +1110,7 @@ a.object__media, a.promo__media, .slider__link { display: block; }
 
 /* Лайтбокс-галерея */
 .lightbox__arrow {
-  position: fixed; top: 50%; z-index: 3; display: none; place-items: center; width: 56px; height: 56px; margin-top: -28px;
+  position: absolute; top: 50%; z-index: 3; display: none; place-items: center; width: 56px; height: 56px; margin-top: -28px;
   border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--c-dark); transition: background-color .25s, color .25s;
 }
 .lightbox__arrow svg { fill: currentColor; }
@@ -1110,9 +1118,9 @@ a.object__media, a.promo__media, .slider__link { display: block; }
 .lightbox__arrow--prev { left: 24px; }
 .lightbox__arrow--next { right: 24px; }
 .lightbox.is-gallery .lightbox__arrow { display: grid; }
-.lightbox__count { position: absolute; left: 0; right: 0; bottom: -32px; text-align: center; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, .85); }
-.lightbox.is-gallery { padding-bottom: 48px; }
-.lightbox.is-gallery .lightbox__img { max-height: calc(100vh - 152px); max-height: calc(100dvh - 152px); }
+.lightbox__count { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, .85); pointer-events: none; }
+.lightbox.is-gallery .lightbox__box { padding: 64px 104px; }
+.lightbox.is-gallery .lightbox__img { max-width: min(1400px, calc(100vw - 208px)); }
 .lightbox__img { touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
 
 /* Плавна прокрутка (Lenis) */
@@ -1121,6 +1129,24 @@ html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ==========================================================================
+   Кнопка «Нагору»
+   ========================================================================== */
+.to-top {
+  position: fixed; right: 24px; bottom: 24px; z-index: 90;
+  display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+  background: var(--c-accent); color: var(--c-white); box-shadow: 0 10px 28px rgba(0, 24, 29, .22);
+  opacity: 0; visibility: hidden; transform: translateY(16px);
+  transition: opacity .3s, visibility .3s, transform .3s var(--ease), background-color .25s;
+}
+.to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { background: var(--c-accent-hover); }
+.to-top:hover .to-top__arrow { transform: rotate(90deg) translateX(-3px); }
+.to-top__arrow { fill: currentColor; transform: rotate(90deg); transition: transform .3s var(--ease); }
+.to-top__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.to-top__ring circle { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.is-locked .to-top { opacity: 0; visibility: hidden; }
 
 /* ==========================================================================
    Модальні вікна (<dialog>)
@@ -1271,8 +1297,10 @@ html.lenis, html.lenis body { height: auto; }
   .social-card { height: 96px; font-size: 18px; }
   .social-card__icon { width: 44px; height: 44px; }
   .lightbox__arrow { width: 46px; height: 46px; margin-top: -23px; }
-  .lightbox__arrow--prev { left: 10px; }
-  .lightbox__arrow--next { right: 10px; }
+  .lightbox__arrow--prev { left: 12px; }
+  .lightbox__arrow--next { right: 12px; }
+  .lightbox.is-gallery .lightbox__box { padding: 64px 70px; }
+  .lightbox.is-gallery .lightbox__img { max-width: calc(100vw - 140px); }
   .article { padding: 44px 0 80px; }
   .article__title { margin-right: 0; }
   .article__sketch { width: 400px; right: -120px; opacity: .6; }
@@ -1423,6 +1451,15 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 767px) {
+  .to-top { right: 16px; bottom: 16px; width: 50px; height: 50px; }
+  .to-top__arrow { width: 22px; height: 11px; }
+  /* телефон: стрілки внизу по боках від лічильника, фото на всю ширину */
+  .lightbox__box, .lightbox.is-gallery .lightbox__box { padding: 60px 12px 76px; }
+  .lightbox__img, .lightbox.is-gallery .lightbox__img { max-width: calc(100vw - 24px); max-height: calc(100vh - 136px); max-height: calc(100dvh - 136px); }
+  .lightbox__arrow { top: auto; bottom: 14px; margin-top: 0; }
+  .lightbox__arrow--prev { left: calc(50% - 96px); }
+  .lightbox__arrow--next { right: calc(50% - 96px); }
+  .lightbox__count { bottom: 27px; }
   .page-head--contacts .page-head__sketch { bottom: auto; top: 0; right: -170px; width: 480px; opacity: .35; }
   .page-head--contacts .page-head__text { margin-top: 13px; }
   .contacts { padding: 40px 0 56px; }
