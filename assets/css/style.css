@@ -650,6 +650,7 @@ svg use { fill: currentColor; }
 .objects--houses { padding: 64px 0 90px; }
 .objects--houses .container { display: flex; flex-direction: column; gap: 100px; }
 .objects--houses .object + .object { margin-top: 0; }
+.objects__genplan { display: none; } /* показується лише на телефоні */
 .object--reverse { grid-template-columns: minmax(0, 588px) minmax(0, 629px); }
 .object--reverse .object__media { order: 2; }
 .object__media--slider { overflow: visible; background: none; }
@@ -1409,8 +1410,11 @@ html.lenis, html.lenis body { height: auto; }
   .docs { padding: 64px 0 72px; }
   .docs__grid { grid-template-columns: 1fr; gap: 20px; }
   .docs__title { margin-top: 0; }
-  .hero { height: 720px; }
-  .hero__content { padding-top: 150px; }
+  /* висота банера — за вмістом, без порожнього місця під кнопками */
+  .hero { height: auto; }
+  .hero__content { padding-top: 150px; padding-bottom: 170px; }
+  .hero--planning .hero__content { padding-bottom: 132px; }
+  .hero--commercial .hero__content { padding-bottom: 96px; }
   .hero__slides::after { background: linear-gradient(90deg, rgba(0, 24, 29, .82) 0, rgba(0, 24, 29, .7) 60%, rgba(0, 24, 29, .3) 100%); }
   .stats { height: auto; }
   .stats__card { position: relative; top: auto; left: auto; right: auto; margin-top: -64px; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
@@ -1451,6 +1455,13 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 767px) {
+  /* «Перейти до генплану» — в кінець блоку: після списку будинків і після карти */
+  .objects-intro .filters__link { display: none; }
+  .objects__genplan { display: inline-flex; }
+  .location .container { display: flex; flex-direction: column; }
+  .location .filters { display: contents; }
+  .location .filters__group { margin-top: 32px; }
+  .location .filters__link { order: 1; margin-top: 24px; }
   .to-top { right: 16px; bottom: 16px; width: 50px; height: 50px; }
   .to-top__arrow { width: 22px; height: 11px; }
   /* телефон: стрілки внизу по боках від лічильника, фото на всю ширину */
@@ -1590,6 +1601,7 @@ html.lenis, html.lenis body { height: auto; }
   .object__actions .btn { width: 100%; height: 56px; }
   .compare__text { font-size: 16px; line-height: 23px; }
   .compare__table tbody { grid-template-columns: 1fr; }
+  .compare__table tbody tr { grid-template-columns: minmax(0, 1fr); gap: 14px; } /* картка обʼєкта — в одну колонку */
   .compare__link { font-size: 18px; line-height: 22px; }
   .section-head__text { font-size: 16px; line-height: 24px; }
   .carousel__track { gap: 14px; }
@@ -1623,8 +1635,10 @@ html.lenis, html.lenis body { height: auto; }
   .header__phone { width: 44px; height: 44px; justify-content: center; padding: 0; border: 1px solid rgba(255, 255, 255, .6); border-radius: 50%; }
   .burger { margin-left: 8px; }
   .title { font-size: clamp(30px, 8.6vw, 44px); }
-  .hero { height: auto; min-height: min(100svh, 760px); }
+  .hero { height: auto; }
   .hero__content { padding-top: 112px; padding-bottom: 136px; }
+  .hero--planning .hero__content { padding-bottom: 116px; }
+  .hero--commercial .hero__content { padding-bottom: 64px; }
   .hero__slides::after { background: linear-gradient(180deg, rgba(0, 24, 29, .55) 0, rgba(0, 24, 29, .75) 55%, rgba(0, 24, 29, .45) 100%); }
   .hero__img--2 { object-position: 40% 60%; }
   .hero__brand { font-size: clamp(40px, 12.4vw, 64px); }
