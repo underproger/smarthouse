@@ -1150,6 +1150,145 @@ html.lenis, html.lenis body { height: auto; }
 .is-locked .to-top { opacity: 0; visibility: hidden; }
 
 /* ==========================================================================
+   Генплан: інтерактивна карта
+   ========================================================================== */
+.chip--wait { border-color: #e9862f; color: #c4661a; }
+.page-head--genplan .page-head__text { max-width: 860px; }
+
+.gp { padding: 40px 0 100px; background: var(--c-bg); }
+.gp__map {
+  --st-built: #1f8a5b; --st-building: #e9862f; --st-soon: var(--c-accent); --st-infra: #5b7f88;
+  position: relative; height: clamp(440px, 38vw, 580px); overflow: hidden;
+  border-radius: var(--radius); background: var(--c-white); box-shadow: 0 16px 40px rgba(0, 24, 29, .08);
+}
+.gp__map:fullscreen { height: 100%; border-radius: 0; }
+.gp__viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: pan-y; outline: none; -webkit-user-select: none; user-select: none; }
+.gp__viewport:focus-visible { box-shadow: inset 0 0 0 3px var(--c-accent); }
+.gp__viewport.is-grabbing { cursor: grabbing; }
+.gp__canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.gp__map.is-animating .gp__canvas { transition: transform .7s var(--ease); }
+.gp__map.is-animating .gp-pin { transition: transform .7s var(--ease), opacity .3s, visibility .3s; }
+.gp__plan { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.gp__zones { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Зони обʼєктів: колір — статус */
+.gp-zone { --c: var(--st-infra); fill: var(--c); fill-opacity: .2; stroke: var(--c); stroke-opacity: .55; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill-opacity .25s, stroke-opacity .25s, stroke-width .25s, opacity .3s; }
+.gp-zone--built { --c: var(--st-built); }
+.gp-zone--building { --c: var(--st-building); }
+.gp-zone--soon { --c: var(--st-soon); }
+.gp-zone--infra { fill-opacity: 0; stroke-opacity: 0; stroke-dasharray: 5 4; }
+.gp__map.is-detail .gp-zone--infra { fill-opacity: .1; stroke-opacity: .5; }
+.gp-zone.is-hover, .gp-zone.is-active { fill-opacity: .42; stroke-opacity: 1; stroke-width: 2.5; }
+.gp-zone--infra.is-hover, .gp-zone--infra.is-active { --c: var(--c-accent); fill-opacity: .3; stroke-opacity: 1; }
+.gp-zone.is-dim { opacity: .12; pointer-events: none; }
+
+/* Мітки: однаковий розмір за будь-якого масштабу (--inv = 1 / масштаб) */
+.gp__pins { position: absolute; inset: 0; pointer-events: none; }
+.gp-pin {
+  --c: var(--st-infra);
+  position: absolute; left: 0; top: 0; z-index: 1;
+  display: inline-flex; align-items: center; justify-content: center; height: 34px; min-width: 34px; padding: 0 9px;
+  border: 2px solid var(--c); border-radius: 17px; background: var(--c-white); color: var(--c-dark);
+  font-size: 15px; line-height: 1; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 24, 29, .2); pointer-events: auto; cursor: pointer;
+  transform: translate(-50%, -50%) scale(var(--inv, 1)); transform-origin: 50% 50%;
+  transition: background-color .2s, color .2s, opacity .3s, visibility .3s;
+}
+.gp-pin--built { --c: var(--st-built); }
+.gp-pin--building { --c: var(--st-building); }
+.gp-pin--soon { --c: var(--st-soon); }
+.gp-pin--infra { --c: var(--c-accent); color: var(--c-accent); padding: 0; width: 34px; }
+.gp-pin svg { flex-shrink: 0; }
+.gp-pin__name { max-width: 0; overflow: hidden; opacity: 0; font-size: 14px; transition: max-width .3s var(--ease), opacity .2s, margin .3s; }
+.gp-pin:hover, .gp-pin.is-hover, .gp-pin.is-active, .gp-pin:focus-visible { z-index: 3; background: var(--c); color: var(--c-white); }
+.gp-pin:hover .gp-pin__name, .gp-pin.is-hover .gp-pin__name, .gp-pin.is-active .gp-pin__name, .gp-pin:focus-visible .gp-pin__name { max-width: 260px; opacity: 1; margin-left: 8px; }
+.gp-pin--infra:hover, .gp-pin--infra.is-hover, .gp-pin--infra.is-active, .gp-pin--infra:focus-visible { width: auto; padding: 0 12px 0 7px; }
+.gp-pin:focus-visible { outline: 3px solid rgba(37, 177, 206, .45); outline-offset: 2px; }
+.gp__map:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 0; visibility: hidden; }
+.gp-pin.is-dim { opacity: 0; visibility: hidden; }
+
+/* Підказка, легенда, кнопки масштабу */
+.gp__hint {
+  position: absolute; left: 50%; bottom: 18px; z-index: 4; max-width: calc(100% - 32px);
+  padding: 9px 16px; border-radius: 20px; background: rgba(0, 24, 29, .82); color: var(--c-white);
+  font-size: 13px; line-height: 18px; text-align: center; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 8px); transition: opacity .3s, transform .3s var(--ease);
+}
+.gp__hint.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.gp__hint-touch { display: none; }
+@media (hover: none) { .gp__hint-desk { display: none; } .gp__hint-touch { display: inline; } }
+.gp__legend {
+  position: absolute; left: 16px; bottom: 16px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px 16px; max-width: calc(100% - 32px);
+  padding: 9px 14px; border-radius: 12px; background: rgba(255, 255, 255, .92); box-shadow: 0 4px 14px rgba(0, 24, 29, .08);
+  font-size: 13px; line-height: 16px; color: var(--c-text); pointer-events: none;
+}
+.gp__legend li { display: flex; align-items: center; gap: 7px; }
+.gp__swatch { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 30%, transparent); }
+.gp__swatch--built { --c: var(--st-built); }
+.gp__swatch--building { --c: var(--st-building); }
+.gp__swatch--soon { --c: var(--st-soon); }
+.gp__swatch--infra { --c: var(--c-accent); border-style: dashed; background: transparent; }
+.gp__controls { position: absolute; left: 16px; top: 16px; z-index: 3; display: flex; flex-direction: column; gap: 8px; }
+.gp__ctrl { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c-white); color: var(--c-dark); box-shadow: 0 6px 16px rgba(0, 24, 29, .14); transition: background-color .2s, color .2s, opacity .2s; }
+.gp__ctrl:hover { background: var(--c-accent); color: var(--c-white); }
+.gp__ctrl:disabled { opacity: .45; pointer-events: none; }
+.gp__ctrl[hidden] { display: none; }
+
+/* Картка обʼєкта */
+.gp-card {
+  position: absolute; top: 16px; right: 16px; z-index: 5; width: 360px; max-height: calc(100% - 32px); overflow: auto; overscroll-behavior: contain;
+  border-radius: 16px; background: var(--c-white); box-shadow: 0 20px 50px rgba(0, 24, 29, .22); color: var(--c-text);
+  animation: gp-card-in .35s var(--ease);
+}
+@keyframes gp-card-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.gp-card .gp-card__close { top: 10px; right: 10px; color: var(--c-dark); background: rgba(255, 255, 255, .92); box-shadow: 0 4px 12px rgba(0, 24, 29, .15); }
+.gp-card .gp-card__close:hover { background: var(--c-white); }
+.gp-card__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.gp-card__content { padding: 16px 20px 20px; }
+.gp-card__group { padding-right: 36px; font-size: 13px; line-height: 16px; color: var(--c-muted); }
+.gp-card__img + .gp-card__content .gp-card__group { padding-right: 0; }
+.gp-card__title { margin-top: 4px; font-size: 22px; line-height: 26px; font-weight: 600; color: var(--c-dark); }
+.gp-card__chips { margin-top: 12px; gap: 6px; }
+.gp-card__chips .chip { height: 30px; padding: 0 12px; font-size: 13px; }
+.gp-card__text { margin-top: 12px; font-size: 15px; line-height: 21px; }
+.gp-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.gp-card__actions .btn { height: 44px; padding: 0 16px; font-size: 12px; gap: 8px; }
+
+/* Список обʼєктів під картою */
+.gp-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin-top: 40px; }
+.gp-list__title { font-size: 24px; line-height: 30px; font-weight: 600; color: var(--c-dark); }
+.gp-list__items { display: grid; gap: 10px; margin-top: 16px; }
+.gp-obj.is-dim { opacity: .4; }
+.gp-obj__btn {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 18px 12px 12px; text-align: left;
+  border: 1px solid var(--c-light); border-radius: 14px; background: var(--c-white); color: var(--c-dark);
+  transition: border-color .25s, box-shadow .25s, background-color .25s;
+}
+.gp-obj__btn > .icon { margin-left: auto; flex-shrink: 0; color: var(--c-muted); transition: transform .25s var(--ease), color .25s; }
+.gp-obj__btn:hover, .gp-obj.is-hover .gp-obj__btn { border-color: var(--c-accent); box-shadow: 0 8px 22px rgba(0, 24, 29, .06); }
+.gp-obj__btn:hover > .icon { color: var(--c-accent); transform: translate(2px, -2px); }
+.gp-obj.is-active .gp-obj__btn { border-color: var(--c-accent); background: rgba(37, 177, 206, .06); }
+.gp-obj__mark {
+  --c: var(--st-infra);
+  display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border: 2px solid var(--c); border-radius: 50%;
+  font-size: 15px; font-weight: 600; color: var(--c-dark);
+}
+.gp-obj__mark--built { --c: #1f8a5b; }
+.gp-obj__mark--building { --c: #e9862f; }
+.gp-obj__mark--soon { --c: var(--c-accent); }
+.gp-obj__mark--infra { --c: var(--c-accent); color: var(--c-accent); }
+.gp-obj__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gp-obj__name { font-size: 17px; line-height: 22px; font-weight: 600; }
+.gp-obj__sub { font-size: 14px; line-height: 18px; color: var(--c-muted); }
+
+/* Візуалізації */
+.renders { padding: 100px 0; }
+.renders__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 48px; }
+.renders__item { aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
+.renders__item--1 { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.renders__item img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ==========================================================================
    Модальні вікна (<dialog>)
    ========================================================================== */
 .modal { max-width: none; max-height: none; margin: auto; padding: 16px; border: 0; background: transparent; color: var(--c-white); overflow: visible; }
@@ -1209,6 +1348,8 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 1179px) {
+  .gp-card { width: 320px; }
+  .renders { padding: 80px 0; }
   .office { padding: 22px 24px 26px; }
   .office__title { font-size: 26px; line-height: 28px; }
   .office__addr { font-size: 18px; }
@@ -1288,6 +1429,10 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 1023px) {
+  .gp__map { height: clamp(420px, 62vw, 560px); }
+  .gp-list { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .renders__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+  .renders__item--1 { grid-row: auto; aspect-ratio: 16 / 9; }
   .page-head--contacts .page-head__sketch { top: auto; bottom: -40px; left: auto; right: -200px; width: 640px; opacity: .6; }
   .contacts__grid { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 32px; }
   .contacts__offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -1455,6 +1600,23 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 767px) {
+  .gp { padding: 24px 0 64px; }
+  .gp__map { height: min(72vh, 480px); border-radius: 14px; }
+  .gp__legend { left: 10px; right: 10px; bottom: 10px; gap: 4px 12px; padding: 7px 10px; font-size: 12px; }
+  .gp__controls { left: 10px; top: 10px; gap: 6px; }
+  .gp__ctrl { width: 40px; height: 40px; }
+  .gp__hint { bottom: 64px; font-size: 12px; }
+  .gp-pin { height: 30px; min-width: 30px; font-size: 14px; }
+  .gp-pin--infra { width: 30px; }
+  /* картка — нижня шторка поверх сторінки */
+  .gp-card { position: fixed; top: auto; left: 10px; right: 10px; bottom: 10px; z-index: 95; width: auto; max-height: 72vh; max-height: 72dvh; animation-name: gp-sheet-in; }
+  @keyframes gp-sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  .gp-list__title { font-size: 20px; line-height: 26px; }
+  .gp-obj__btn { padding: 10px 14px 10px 10px; gap: 12px; }
+  .gp-obj__name { font-size: 16px; }
+  .renders { padding: 56px 0; }
+  .renders__grid { grid-template-columns: minmax(0, 1fr); }
+  .renders__item, .renders__item--1 { grid-column: auto; aspect-ratio: 16 / 10; border-radius: 14px; }
   /* кнопки «Усі новини / Усі планування / Усі будинки» — під картками, в кінці блоку */
   .related .container, .house-formats .container, .others .container { display: flex; flex-direction: column; }
   .related .section-head--btn, .house-formats .section-head--btn, .others .section-head--btn { display: contents; }
