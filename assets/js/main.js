@@ -498,6 +498,7 @@
       ['.advantages__head', 0], ['.adv-card', 0.08], ['.formats__head', 0], ['.formats__card', 0.1],
       ['.build__content', 0], ['.build__photo', 0.1], ['.pills--6', 0], ['.team__photo', 0], ['.person', 0.08],
       ['.docs__title', 0], ['.doc', 0.06],
+      ['.view__slider', 0], ['.rest__content', 0], ['.specs', 0.1], ['.format-card', 0.08], ['.stage', 0.03], ['.on-plan__img', 0.1], ['.house-card', 0.08],
       ['.location .section-head', 0], ['.map', 0], ['.choose__title', 0], ['.choose-card', 0.08],
       ['.objects-intro .section-head', 0], ['.object__media', 0], ['.object__body', 0.1], ['.compare__title', 0], ['.compare__wrap', 0.1],
       ['.cta__content', 0], ['.cta .lead-form', 0.1], ['.footer__top > *', 0.06]
