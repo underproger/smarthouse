@@ -300,6 +300,63 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveBar);
   })();
 
+  /* ---------- Фільтр будинків за статусом («Будинки») ----------
+     Кнопки [data-filter] фільтрують .object[data-status] (статусів може бути кілька через пробіл).
+     Повторний клік по активній кнопці — показати всі. Заголовок секції береться з data-title="акцент|решта". */
+  (function () {
+    var btns = $$('[data-filter]');
+    if (!btns.length) return;
+    var objects = $$('.object[data-status]');
+    var title = $('[data-filter-title]');
+    var empty = $('[data-filter-empty]');
+    var defaultTitle = title ? title.innerHTML : '';
+    var current = null;
+    function apply(f) {
+      current = f;
+      btns.forEach(function (b) {
+        var on = b.getAttribute('data-filter') === f;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      var shown = 0;
+      objects.forEach(function (o) {
+        var ok = !f || o.getAttribute('data-status').split(' ').indexOf(f) > -1;
+        o.hidden = !ok;
+        if (ok) { shown++; o.classList.remove('rv'); }
+      });
+      if (title) {
+        var btn = f && btns.filter(function (b) { return b.getAttribute('data-filter') === f; })[0];
+        var parts = btn ? (btn.getAttribute('data-title') || '').split('|') : null;
+        title.innerHTML = parts && parts[0] ? '<span class="title__accent">' + parts[0] + '</span> ' + (parts[1] || '') : defaultTitle;
+      }
+      if (empty) empty.hidden = shown > 0;
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-filter');
+        apply(current === f ? null : f);
+      });
+    });
+  })();
+
+  /* ---------- Генплан: підсвітка груп будинків ---------- */
+  (function () {
+    var btns = $$('[data-map-filter]');
+    if (!btns.length) return;
+    var layers = $$('[data-map-layer]');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-map-filter');
+        btns.forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-pressed', String(on));
+        });
+        layers.forEach(function (l) { l.classList.toggle('is-active', l.getAttribute('data-map-layer') === f); });
+      });
+    });
+  })();
+
   /* ---------- Модальні вікна ---------- */
   function openModal(dialog) {
     if (!dialog || dialog.open) return;
@@ -441,6 +498,7 @@
       ['.advantages__head', 0], ['.adv-card', 0.08], ['.formats__head', 0], ['.formats__card', 0.1],
       ['.build__content', 0], ['.build__photo', 0.1], ['.pills--6', 0], ['.team__photo', 0], ['.person', 0.08],
       ['.docs__title', 0], ['.doc', 0.06],
+      ['.location .section-head', 0], ['.map', 0], ['.choose__title', 0], ['.choose-card', 0.08],
       ['.objects-intro .section-head', 0], ['.object__media', 0], ['.object__body', 0.1], ['.compare__title', 0], ['.compare__wrap', 0.1],
       ['.cta__content', 0], ['.cta .lead-form', 0.1], ['.footer__top > *', 0.06]
     ];
