@@ -1162,7 +1162,7 @@ html.lenis, html.lenis body { height: auto; }
   border-radius: var(--radius); background: var(--c-white); box-shadow: 0 16px 40px rgba(0, 24, 29, .08);
 }
 .gp__map:fullscreen { height: 100%; border-radius: 0; }
-.gp__viewport { position: absolute; inset: 0; overflow: hidden; outline: none; -webkit-user-select: none; user-select: none; background: #eef1ec; }
+.gp__viewport { position: absolute; inset: 0; overflow: hidden; outline: none; -webkit-user-select: none; user-select: none; background: linear-gradient(180deg, #a9c8e2 0%, #cddde9 38%, #e4ebef 70%); }
 .gp__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; }
 .gp__gl:active { cursor: grabbing; }
 .gp__state { position: absolute; left: 50%; top: 50%; z-index: 2; max-width: calc(100% - 48px); transform: translate(-50%, -50%); font-size: 15px; line-height: 21px; color: var(--c-muted); text-align: center; }
