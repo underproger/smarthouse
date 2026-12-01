@@ -935,6 +935,7 @@ svg use { fill: currentColor; }
 .promo__btn { margin-top: 32px; }
 
 .news__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 99px; }
+.promo[hidden] + .news__grid { margin-top: 0; } /* акцію сховано фільтром — сітка одразу під фільтрами */
 .news-card {
   position: relative; display: flex; flex-direction: column;
   overflow: hidden; border: 1px solid var(--c-light); border-radius: var(--radius); background: var(--c-white);
@@ -968,6 +969,65 @@ svg use { fill: currentColor; }
 a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent); }
 .pagination__item.is-current { border-color: var(--c-accent); background: var(--c-accent); color: var(--c-white); pointer-events: none; }
 .pagination__item.is-disabled { opacity: .4; }
+
+/* ==========================================================================
+   Публікація (новина / акція)
+   ========================================================================== */
+.article { position: relative; overflow: hidden; padding: 62px 0 103px; }
+.article__sketch { position: absolute; top: -4px; left: calc(50% + 156px); width: 569px; height: auto; pointer-events: none; user-select: none; }
+.article__inner { position: relative; max-width: calc(1070px + var(--gutter) * 2); }
+.back-link {
+  display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 26px 0 24px;
+  border: 1px solid var(--c-accent); border-radius: 21px; background: var(--c-white);
+  font-size: 16px; line-height: 1; color: var(--c-accent);
+  transition: background-color .25s, color .25s;
+}
+.back-link svg { fill: currentColor; transition: transform .25s var(--ease); }
+.back-link:hover { background: var(--c-accent); color: var(--c-white); }
+.back-link:hover svg { transform: translateX(-3px); }
+.article__title { margin-top: 16px; margin-right: -40px; }
+.article__meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 34px; font-size: 14px; line-height: 20px; color: var(--c-text); }
+.article__meta li { display: inline-flex; align-items: center; gap: 12px; }
+.article__meta svg { flex-shrink: 0; color: var(--c-accent); }
+.article__lead { margin-top: 12px; font-size: 24px; line-height: 30px; color: var(--c-dark); }
+.article__cover { width: 100%; aspect-ratio: 1068 / 466; margin-top: 41px; border-radius: var(--radius); object-fit: cover; }
+
+/* Текст з редактора CMS */
+.article__content { margin-top: 37px; font-size: 18px; line-height: 24px; color: var(--c-text); }
+.article__content > p { text-align: justify; }
+.article__content > * + * { margin-top: 20px; }
+.article__content h2 { margin-top: 32px; font-size: clamp(28px, 3.13vw, 45px); line-height: 1; font-weight: 500; color: var(--c-dark); }
+.article__content h3 { margin-top: 28px; font-size: 24px; line-height: 30px; font-weight: 600; color: var(--c-dark); }
+.article__content :is(h2, h3) + * { margin-top: 35px; }
+.article__content a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
+.article__content strong { font-weight: 600; color: var(--c-dark); }
+.article__content ol { counter-reset: art; }
+.article__content ol > li { counter-increment: art; display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; }
+.article__content ol > li::before { content: counter(art, decimal-leading-zero); font-size: 24px; line-height: 24px; font-weight: 600; color: var(--c-accent); }
+.article__content ol > li + li { margin-top: 29px; }
+.article__content ul > li { position: relative; padding-left: 28px; }
+.article__content ul > li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--c-accent); }
+.article__content ul > li + li { margin-top: 12px; }
+.article__content :is(ol, ul) + * { margin-top: 43px; }
+.article__content blockquote {
+  position: relative; margin-left: 0; margin-right: 0; padding: 32px 66px 38px 125px; border-radius: var(--radius);
+  background: var(--c-accent); color: var(--c-white);
+}
+.article__content blockquote::before {
+  content: ""; position: absolute; left: 41px; top: 36px; width: 40px; height: 30px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M12.28 4.94 14.74.02H9.82C4.38.02-.03 6.89-.03 12.33v17.23h17.24V12.33H7.36c0-7.39 4.92-7.39 4.92-7.39m17.24 7.39c0-7.39 4.92-7.39 4.92-7.39L36.9.02h-4.92c-5.44 0-9.85 6.87-9.85 12.31v17.23h17.23V12.33z'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M12.28 4.94 14.74.02H9.82C4.38.02-.03 6.89-.03 12.33v17.23h17.24V12.33H7.36c0-7.39 4.92-7.39 4.92-7.39m17.24 7.39c0-7.39 4.92-7.39 4.92-7.39L36.9.02h-4.92c-5.44 0-9.85 6.87-9.85 12.31v17.23h17.23V12.33z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.article__content blockquote p { font-size: 20px; line-height: 26px; font-weight: 500; }
+.article__content blockquote footer { margin-top: 18px; font-size: 16px; line-height: 20px; opacity: .9; }
+.article__content blockquote + * { margin-top: 29px; }
+.article__content figure img, .article__content > img { width: 100%; height: auto; border-radius: var(--radius); }
+.article__content figure, .article__content > img { margin-top: 40px; margin-left: 0; margin-right: 0; }
+.article__content figcaption { margin-top: 10px; font-size: 14px; line-height: 20px; color: var(--c-muted); }
+
+/* Інші публікації */
+.related { padding: 79px 0 91px; background: var(--c-bg); }
+.related__grid { margin-top: 40px; }
+.related__btn { background: var(--c-white); }
 
 /* ==========================================================================
    Модальні вікна (<dialog>)
@@ -1029,6 +1089,9 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
 }
 
 @media (max-width: 1179px) {
+  .article__sketch { width: 480px; left: auto; right: -60px; }
+  .article__content blockquote { padding: 28px 40px 32px 104px; }
+  .article__content blockquote::before { left: 32px; top: 32px; }
   .page-head__filters .filter { padding: 0 30px; }
   .promo__body { padding: 32px 24px 32px 32px; }
   .promo__text { margin-top: 20px; font-size: 16px; line-height: 22px; text-align: left; }
@@ -1101,6 +1164,12 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
 }
 
 @media (max-width: 1023px) {
+  .article { padding: 44px 0 80px; }
+  .article__title { margin-right: 0; }
+  .article__sketch { width: 400px; right: -120px; opacity: .6; }
+  .article__lead { font-size: 21px; line-height: 28px; }
+  .related { padding: 64px 0 72px; }
+  .related__grid > :nth-child(3) { display: none; } /* 2 колонки — без «сироти» в третьому рядку */
   .page-head { padding-top: 44px; }
   .page-head__sketch { left: auto; right: -140px; top: auto; bottom: -30px; width: 480px; opacity: .55; }
   .promo { grid-template-columns: minmax(0, 1fr); }
@@ -1245,6 +1314,30 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
 }
 
 @media (max-width: 767px) {
+  .article { padding: 28px 0 56px; }
+  .article__sketch { width: 320px; right: -110px; top: 0; opacity: .35; }
+  .back-link { height: 38px; padding: 0 18px 0 16px; font-size: 15px; }
+  .article__title { margin-top: 14px; }
+  .article__meta { margin-top: 18px; }
+  .article__lead { margin-top: 12px; font-size: 18px; line-height: 24px; }
+  .article__cover { margin-top: 24px; aspect-ratio: 4 / 3; border-radius: 14px; }
+  .article__content { margin-top: 24px; font-size: 16px; line-height: 23px; }
+  .article__content > p { text-align: left; }
+  .article__content > * + * { margin-top: 16px; }
+  .article__content h2 { margin-top: 32px; font-size: 26px; line-height: 30px; }
+  .article__content :is(h2, h3) + * { margin-top: 18px; }
+  .article__content ol > li { grid-template-columns: 40px minmax(0, 1fr); align-items: start; }
+  .article__content ol > li::before { font-size: 20px; line-height: 23px; }
+  .article__content ol > li + li { margin-top: 16px; }
+  .article__content :is(ol, ul) + * { margin-top: 28px; }
+  .article__content blockquote { padding: 64px 20px 24px; border-radius: 14px; }
+  .article__content blockquote::before { left: 20px; top: 22px; width: 32px; height: 24px; }
+  .article__content blockquote p { font-size: 17px; line-height: 23px; }
+  .article__content blockquote footer { margin-top: 12px; font-size: 14px; }
+  .article__content blockquote + * { margin-top: 28px; }
+  .related { padding: 48px 0 56px; }
+  .related__grid { margin-top: 28px; }
+  .related__grid > :nth-child(3) { display: flex; }
   .page-head { padding: 32px 0 36px; }
   .page-head__text { font-size: 16px; line-height: 22px; }
   .page-head__filters { margin-top: 28px; gap: 8px; }
