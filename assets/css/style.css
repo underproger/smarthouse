@@ -527,8 +527,9 @@ svg use { fill: currentColor; }
 .team__intro { flex-basis: calc(410 * var(--px)); }
 .team__photo { margin-top: 39px; height: clamp(240px, 46.8vw, calc(674 * var(--px))); overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
 .team__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.team__carousel { margin-top: 30px; }
-.team__carousel .carousel__arrow { top: 171px; }
+.team__carousel { margin-top: 30px; container-type: inline-size; }
+/* стрілки — по центру фото (фото починається на 32px нижче верху каруселі): висота фото = ширина картки × 329/300, картка = (ширина каруселі − проміжки) / кількість */
+.team__carousel .carousel__arrow { top: 203px; top: calc(38px + (100cqw - 90px) / 4 * 329 / 300 / 2); }
 .team__carousel .carousel__arrow--prev { left: 23px; }
 .team__carousel .carousel__arrow--next { right: 19px; }
 .person { display: flex; flex-direction: column; min-height: 450px; overflow: hidden; border-radius: var(--radius); background: var(--c-white); box-shadow: 0 10px 30px rgba(0, 24, 29, .06); }
@@ -776,7 +777,7 @@ svg use { fill: currentColor; }
 /* ==========================================================================
    Сторінка «Планування»
    ========================================================================== */
-.hero--planning .hero__content, .hero--commercial .hero__content { padding-top: 221px; }
+.hero--planning .hero__content, .hero--commercial .hero__content { padding-top: calc(221 * var(--px)); }
 .hero--planning .hero__text, .hero--commercial .hero__text { max-width: 720px; }
 .hero--planning .hero__actions, .hero--commercial .hero__actions { margin-top: 55px; }
 .hero--planning .hero__actions .btn, .hero--commercial .hero__actions .btn { min-width: 0; padding: 0 28px; }
@@ -1398,6 +1399,7 @@ html.lenis, html.lenis body { height: auto; }
   .compare__link img { width: 84px; height: 44px; }
   .compare__table tbody th, .compare__table tbody td { padding-left: 18px; }
   .carousel__track > * { flex-basis: calc((100% - 60px) / 3); }
+  .team__carousel .carousel__arrow { top: calc(38px + (100cqw - 60px) / 3 * 329 / 300 / 2); }
   .build__grid { grid-template-columns: 1fr 1fr; }
   .pills--6 { grid-template-columns: repeat(3, 1fr); }
   .docs__grid { grid-template-columns: 1fr 2fr; }
@@ -1542,6 +1544,7 @@ html.lenis, html.lenis body { height: auto; }
   .section-head__text { flex: none; max-width: 620px; font-size: 18px; line-height: 27px; }
   .carousel__track { gap: 20px; }
   .carousel__track > * { flex-basis: calc((100% - 40px) / 3); }
+  .team__carousel .carousel__arrow { top: calc(38px + (100cqw - 40px) / 3 * 329 / 300 / 2); }
   .build { padding: 64px 0 72px; }
   .build__grid { grid-template-columns: 1fr; gap: 28px; }
   .build__title { max-width: none; }
