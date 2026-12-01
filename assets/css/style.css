@@ -246,14 +246,15 @@ svg use { fill: currentColor; }
 .stats .container { position: relative; }
 .stats__card {
   position: absolute; top: -64px; left: var(--gutter); right: var(--gutter);
-  display: grid; grid-template-columns: 397fr 294fr 260fr 339fr;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   height: 122px;
   background: var(--c-white); border-radius: var(--radius);
   box-shadow: 0 12px 40px rgba(0, 24, 29, .12);
 }
-.stats__item { display: flex; align-items: center; gap: 15px; padding: 0 16px 14px 59px; border-left: 1px solid var(--c-light); color: var(--c-dark); }
-.stats__item--first { border-left: 0; padding-left: 77px; }
-.stats__icon { display: grid; place-items: center; flex-shrink: 0; width: 60px; height: 60px; margin-top: 14px; border-radius: 50%; background: var(--c-accent); color: var(--c-white); }
+/* Колонки однакової ширини, вміст кожної — по центру комірки (і по горизонталі, і по вертикалі) */
+.stats__item { display: flex; align-items: center; justify-content: center; gap: 15px; min-width: 0; padding: 0 20px; border-left: 1px solid var(--c-light); color: var(--c-dark); }
+.stats__item:first-child { border-left: 0; }
+.stats__icon { display: grid; place-items: center; flex-shrink: 0; width: 60px; height: 60px; border-radius: 50%; background: var(--c-accent); color: var(--c-white); }
 .stats__value { font-size: 24px; line-height: 40px; font-weight: 600; white-space: nowrap; }
 .stats__value b { font-size: 40px; }
 .stats__label { margin-top: 2px; font-size: 16px; line-height: 20px; }
@@ -501,9 +502,7 @@ svg use { fill: currentColor; }
    ========================================================================== */
 .hero--dev .hero__text { max-width: 712px; }
 
-.stats__card--3 { grid-template-columns: 492fr 372fr 426fr; }
-.stats__card--3 .stats__item { justify-content: center; padding-left: 20px; padding-right: 20px; }
-.stats__card--3 .stats__item--first { justify-content: flex-start; padding-left: clamp(24px, 7.4vw, 106px); }
+.stats__card--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .build { padding: 149px 0 99px; }
 .build__grid { display: grid; grid-template-columns: minmax(0, 593px) minmax(0, 627px); justify-content: space-between; align-items: start; gap: 40px; }
@@ -558,8 +557,6 @@ svg use { fill: currentColor; }
    ========================================================================== */
 .hero--complex .hero__text { max-width: 615px; }
 
-.stats__card--4 { grid-template-columns: 308fr 305fr 302fr 375fr; }
-.stats__card--4 .stats__item { justify-content: center; padding-left: 20px; padding-right: 20px; }
 
 .objects-intro { padding: 128px 0 78px; background: var(--c-bg); }
 .objects-intro .section-head { align-items: flex-start; }
@@ -635,7 +632,6 @@ svg use { fill: currentColor; }
    Сторінка «Будинки»
    ========================================================================== */
 .hero--houses .hero__text { max-width: 600px; }
-.stats__card--houses { grid-template-columns: 286fr 364fr 297fr 343fr; }
 
 .objects-intro--houses { padding-bottom: 77px; }
 .houses-intro__text { flex-basis: 640px; margin-top: 16px; }
@@ -696,12 +692,10 @@ svg use { fill: currentColor; }
 .hero__complex { font-size: 20px; line-height: 24px; font-weight: 600; }
 .hero--house .hero__text { max-width: 585px; margin-top: 21px; }
 
-.stats__card--house { grid-template-columns: 291fr 342fr 310fr 347fr; }
-.stats__card--house .stats__item { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 0 16px 10px 52px; }
-.stats__card--house .stats__item--first { padding-left: 84px; }
+.stats__card--house .stats__item { display: grid; align-content: center; justify-content: center; gap: 0; }
 .stats__caption { font-size: 16px; line-height: 20px; color: var(--c-dark); }
 .stats__big { margin-top: 4px; font-size: 30px; line-height: 30px; font-weight: 600; color: var(--c-dark); white-space: nowrap; }
-.stats__card--house .stats__value { margin-top: -2px; }
+.stats__card--house .stats__value { margin-top: 4px; line-height: 30px; } /* та сама висота рядка, що й у .stats__big — підписи в комірках на одному рівні */
 
 .view { padding: 128px 0 87px; background: var(--c-bg); }
 .view__slider { margin-top: 31px; box-shadow: 0 16px 40px rgba(0, 24, 29, .1); }
@@ -1023,8 +1017,7 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
   .nav__list { gap: 13px; }
   .nav__link { font-size: 14px; }
   .header__phone { font-size: 15px; }
-  .stats__item { padding-left: 32px; }
-  .stats__item--first { padding-left: 32px; }
+  .stats__item { padding: 0 16px; }
   .stats__value { font-size: 20px; }
   .stats__value b { font-size: 34px; }
   .stats__label { font-size: 15px; }
@@ -1056,9 +1049,8 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
   .delivery__table { font-size: 16px; line-height: 22px; }
   .delivery__table tbody th, .delivery__table tbody td, .delivery__table thead th { padding-left: 20px; padding-right: 20px; }
   .delivery__title, .delivery__price { font-size: 20px; }
-  .stats__card--house .stats__item { padding-left: 24px; }
-  .stats__card--house .stats__item--first { padding-left: 24px; }
   .stats__big { font-size: 24px; line-height: 26px; }
+  .stats__card--house .stats__value { line-height: 26px; }
   .rest__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .rest__text { text-align: left; font-size: 16px; line-height: 23px; }
   .specs { padding: 32px 20px 20px; }
@@ -1090,9 +1082,7 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
   .nav { display: none; }
   .burger { display: block; margin-left: 18px; }
   .header__phone { margin-left: auto; }
-  .stats__card { grid-template-columns: 1.25fr 1fr 1fr 1.15fr; }
-  .stats__item { gap: 12px; padding: 0 12px 14px 22px; }
-  .stats__item--first { padding-left: 22px; }
+  .stats__item { gap: 12px; padding: 0 12px; }
   .stats__icon { width: 48px; height: 48px; }
   .stats__icon svg { width: 26px; height: 25px; }
   .stats__value { font-size: 18px; }
@@ -1153,7 +1143,7 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
   .delivery__table tbody td.delivery__price { padding-top: 0; }
   .questions { padding: 64px 0 80px; }
   .questions__list { margin-top: 12px; }
-  .stats__card--house .stats__item { padding: 16px 20px; }
+  .stats__card--house .stats__item { justify-content: start; padding: 16px 20px; }
   .view { padding: 56px 0 64px; }
   .view__slider { margin-top: 24px; }
   .rest { padding: 56px 0 56px; }
@@ -1217,11 +1207,10 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
   .hero__content { padding-top: 150px; }
   .hero__slides::after { background: linear-gradient(90deg, rgba(0, 24, 29, .82) 0, rgba(0, 24, 29, .7) 60%, rgba(0, 24, 29, .3) 100%); }
   .stats { height: auto; }
-  .stats__card { position: relative; top: auto; left: auto; right: auto; margin-top: -64px; grid-template-columns: 1fr 1fr; height: auto; }
-  .stats__item { min-height: 96px; padding: 16px 20px; border-left: 0; }
+  .stats__card { position: relative; top: auto; left: auto; right: auto; margin-top: -64px; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
+  .stats__item { min-height: 96px; justify-content: flex-start; padding: 16px 20px; border-left: 0; } /* у сітці 2×2 — по лівому краю, щоб колонки читались рівно */
   .stats__item:nth-child(even) { border-left: 1px solid var(--c-light); }
   .stats__item:nth-child(n + 3) { border-top: 1px solid var(--c-light); }
-  .stats__icon { margin-top: 0; }
   .features { margin-top: 32px; }
   .features__list { grid-template-columns: repeat(2, 1fr); }
   .feature { height: clamp(260px, 46vw, 420px); }
@@ -1300,6 +1289,7 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
   .badge { height: 34px; padding: 0 16px; font-size: 14px; gap: 8px; }
   .stats__caption { font-size: 13px; line-height: 17px; }
   .stats__big { font-size: 19px; line-height: 23px; white-space: normal; }
+  .stats__card--house .stats__value { line-height: 23px; }
   .view__slider .slider__viewport { height: 62vw; }
   .view__slider .slider__arrow--prev { left: 10px; }
   .view__slider .slider__arrow--next { right: 10px; }
@@ -1385,8 +1375,8 @@ a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent)
   .hero__actions .btn { width: 100%; min-width: 0; height: 56px; }
   .hero__dots { bottom: 84px; }
   .stats__card { margin-top: -64px; }
-  .stats__item { flex-direction: column; align-items: flex-start; gap: 8px; min-height: 0; padding: 16px; }
-  .stats__item--first { flex-direction: row; align-items: center; }
+  .stats__item { min-height: 0; padding: 16px 12px; }
+  .stats__card--house .stats__item { padding: 16px 12px; }
   .stats__icon { display: none; }
   .stats__value { font-size: 16px; line-height: 30px; }
   .stats__value b { font-size: 26px; }
