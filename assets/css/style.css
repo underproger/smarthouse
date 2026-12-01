@@ -528,8 +528,8 @@ svg use { fill: currentColor; }
 .team__photo { margin-top: 39px; height: clamp(240px, 46.8vw, calc(674 * var(--px))); overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
 .team__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .team__carousel { margin-top: 30px; container-type: inline-size; }
-/* стрілки — по центру фото (фото починається на 32px нижче верху каруселі): висота фото = ширина картки × 329/300, картка = (ширина каруселі − проміжки) / кількість */
-.team__carousel .carousel__arrow { top: 203px; top: calc(38px + (100cqw - 90px) / 4 * 329 / 300 / 2); }
+/* стрілки — по центру фото (як у макеті: 171px на 1440): висота фото = ширина картки × 329/300, картка = (ширина каруселі − проміжки) / кількість */
+.team__carousel .carousel__arrow { top: 171px; top: calc((100cqw - 90px) / 4 * 329 / 300 / 2 + 6px); }
 .team__carousel .carousel__arrow--prev { left: 23px; }
 .team__carousel .carousel__arrow--next { right: 19px; }
 .person { display: flex; flex-direction: column; min-height: 450px; overflow: hidden; border-radius: var(--radius); background: var(--c-white); box-shadow: 0 10px 30px rgba(0, 24, 29, .06); }
@@ -852,6 +852,9 @@ svg use { fill: currentColor; }
 .delivery__name { position: relative; overflow: hidden; }
 .delivery__table tbody th.delivery__name { padding: 30px 29px; }
 .delivery__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+/* світла підкладка зверху фото — назва формату читається на будь-якому фоні (у «Ремонт під ключ» під нею темні рейки) */
+.delivery__name::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .88) 0, rgba(255, 255, 255, .55) 26%, rgba(255, 255, 255, 0) 52%); pointer-events: none; }
+.delivery__title, .delivery__btn { z-index: 1; }
 .delivery__title { position: relative; display: block; font-size: 24px; line-height: 24px; font-weight: 600; color: var(--c-dark); }
 .delivery__btn { position: relative; height: 60px; margin-top: 19px; padding: 0 30px; }
 .delivery__price { font-size: 24px; line-height: 24px; font-weight: 600; color: var(--c-dark); }
@@ -1399,7 +1402,7 @@ html.lenis, html.lenis body { height: auto; }
   .compare__link img { width: 84px; height: 44px; }
   .compare__table tbody th, .compare__table tbody td { padding-left: 18px; }
   .carousel__track > * { flex-basis: calc((100% - 60px) / 3); }
-  .team__carousel .carousel__arrow { top: calc(38px + (100cqw - 60px) / 3 * 329 / 300 / 2); }
+  .team__carousel .carousel__arrow { top: calc((100cqw - 60px) / 3 * 329 / 300 / 2 + 6px); }
   .build__grid { grid-template-columns: 1fr 1fr; }
   .pills--6 { grid-template-columns: repeat(3, 1fr); }
   .docs__grid { grid-template-columns: 1fr 2fr; }
@@ -1544,7 +1547,8 @@ html.lenis, html.lenis body { height: auto; }
   .section-head__text { flex: none; max-width: 620px; font-size: 18px; line-height: 27px; }
   .carousel__track { gap: 20px; }
   .carousel__track > * { flex-basis: calc((100% - 40px) / 3); }
-  .team__carousel .carousel__arrow { top: calc(38px + (100cqw - 40px) / 3 * 329 / 300 / 2); }
+  .person { min-height: 0; } /* картки вужчі — без порожнечі під підписом */
+  .team__carousel .carousel__arrow { top: calc((100cqw - 40px) / 3 * 329 / 300 / 2 + 6px); }
   .build { padding: 64px 0 72px; }
   .build__grid { grid-template-columns: 1fr; gap: 28px; }
   .build__title { max-width: none; }

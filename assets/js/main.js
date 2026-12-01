@@ -631,7 +631,7 @@
       var r = formatPhone(input.value);
       input.value = r.text;
       input.setSelectionRange(input.value.length, input.value.length);
-      if (r.digits.length === 9) input.classList.remove('is-invalid');
+      if (r.digits.length === 9) { input.classList.remove('is-invalid'); input.removeAttribute('aria-invalid'); }
     });
     input.addEventListener('keydown', function (e) {
       // Backspace одразу за ")" або "-" стирає цифру, а не роздільник
@@ -647,8 +647,8 @@
     var ok = true;
     var name = form.elements.name;
     var phone = form.elements.phone;
-    if (name && name.value.trim().length < 2) { name.classList.add('is-invalid'); ok = false; }
-    if (phone && formatPhone(phone.value).digits.length !== 9) { phone.classList.add('is-invalid'); ok = false; }
+    if (name && name.value.trim().length < 2) { name.classList.add('is-invalid'); name.setAttribute('aria-invalid', 'true'); ok = false; }
+    if (phone && formatPhone(phone.value).digits.length !== 9) { phone.classList.add('is-invalid'); phone.setAttribute('aria-invalid', 'true'); ok = false; }
     var firstBad = $('.is-invalid', form);
     if (firstBad) firstBad.focus();
     return ok;
@@ -657,17 +657,17 @@
     if (!form) return;
     form.reset();
     form.classList.remove('is-sending');
-    $$('.is-invalid', form).forEach(function (el) { el.classList.remove('is-invalid'); });
+    $$('.is-invalid', form).forEach(function (el) { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); });
     var ok = $('.lead-form__success', form);
     if (ok) ok.hidden = true;
   }
   $$('[data-lead-form]').forEach(function (form) {
     form.addEventListener('input', function (e) {
-      if (e.target.name === 'name' && e.target.value.trim().length >= 2) e.target.classList.remove('is-invalid');
+      if (e.target.name === 'name' && e.target.value.trim().length >= 2) { e.target.classList.remove('is-invalid'); e.target.removeAttribute('aria-invalid'); }
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      $$('.is-invalid', form).forEach(function (el) { el.classList.remove('is-invalid'); });
+      $$('.is-invalid', form).forEach(function (el) { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); });
       if (!validate(form)) return;
       form.classList.add('is-sending');
       var data = new FormData(form);
