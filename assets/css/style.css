@@ -1206,6 +1206,36 @@ html.lenis, html.lenis body { height: auto; }
 .gp__map:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 0; visibility: hidden; }
 .gp-pin.is-dim { opacity: 0; visibility: hidden; }
 
+/* Генплан на візуалізації (genplan-photo.html): фото + SVG-контури обʼєктів, масштаб і переміщення — JS (genplan-photo.js) */
+.gp__map.gp__map--photo { height: auto; min-height: 420px; max-height: calc(100svh - 120px); aspect-ratio: 1672 / 941; }
+.gp__map--photo .gp__viewport { cursor: grab; touch-action: pan-y; background: #56763f; }
+.gp__map--photo .gp__viewport.is-grabbing { cursor: grabbing; }
+/* коли фото зсунуте з-під картки обʼєкта, по краях видно розмиту копію рендера, а не порожній фон */
+.gp__map--photo .gp__viewport::before { content: ""; position: absolute; inset: -60px; background: url("../img/genplan/render-map.webp") center / cover; filter: blur(28px) brightness(.8) saturate(1.1); pointer-events: none; }
+.gp__canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.gp__photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
+.gp__zones { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .55)); }
+.gp-zone {
+  --c: var(--st-infra);
+  fill: var(--c); fill-opacity: .14; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer;
+  transition: fill-opacity .25s, stroke-width .25s, opacity .3s;
+}
+.gp-zone--built { --c: var(--st-built); }
+.gp-zone--building { --c: var(--st-building); }
+.gp-zone--soon { --c: var(--st-soon); }
+.gp-zone--infra { --c: #fff; fill-opacity: .08; stroke-dasharray: 6 4; }
+.gp-zone.is-hover, .gp-zone.is-active { fill-opacity: .4; stroke-width: 3; }
+.gp-zone--infra.is-hover, .gp-zone--infra.is-active { --c: var(--c-accent); fill-opacity: .32; stroke-dasharray: none; }
+.gp-zone.is-dim { opacity: 0; pointer-events: none; }
+.gp-card__note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--c-bg); font-size: 14px; line-height: 19px; color: var(--c-muted); }
+.gp-card__note a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Перемикач «3D-модель / Візуалізація» — для порівняння варіантів генплану */
+.gp-switch { position: absolute; left: 50%; top: 16px; z-index: 4; display: flex; padding: 4px; border-radius: 24px; background: rgba(255, 255, 255, .94); box-shadow: 0 6px 16px rgba(0, 24, 29, .14); transform: translateX(-50%); }
+.gp-switch__btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 18px; font-size: 14px; line-height: 1; font-weight: 500; color: var(--c-dark); white-space: nowrap; transition: background-color .2s, color .2s; }
+.gp-switch__btn:hover { color: var(--c-accent); }
+.gp-switch__btn[aria-current="page"] { background: var(--c-accent); color: var(--c-white); pointer-events: none; }
+
 /* Підказка, легенда, кнопки масштабу */
 .gp__hint {
   position: absolute; left: 50%; bottom: 18px; z-index: 4; max-width: calc(100% - 32px);
@@ -1604,6 +1634,9 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 767px) {
   .gp { padding: 24px 0 64px; }
   .gp__map { height: min(72vh, 480px); border-radius: 14px; }
+  .gp__map.gp__map--photo { height: min(72vh, 480px); min-height: 0; max-height: none; aspect-ratio: auto; }
+  .gp-switch { top: 10px; left: auto; right: 10px; transform: none; padding: 3px; }
+  .gp-switch__btn { height: 34px; padding: 0 12px; font-size: 13px; }
   .gp__legend { left: 10px; right: 10px; bottom: 10px; gap: 4px 12px; padding: 7px 10px; font-size: 12px; }
   .gp__controls { left: 10px; top: 10px; gap: 6px; }
   .gp__ctrl { width: 40px; height: 40px; }
