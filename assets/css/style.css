@@ -289,7 +289,7 @@ svg use { fill: currentColor; }
 .slider__viewport { overflow: hidden; border-radius: var(--radius); background: var(--c-light); touch-action: pan-y; }
 .slider__track { display: flex; height: 100%; transition: transform .7s var(--ease); will-change: transform; }
 .slider.is-dragging .slider__track { transition: none; }
-.slider__slide { flex: 0 0 100%; height: 100%; user-select: none; }
+.slider__slide { flex: 0 0 100%; height: 100%; overflow: hidden; user-select: none; } /* зум фото при ховері не виходить за межі свого слайда */
 .slider__slide img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
 .slider__arrow {
   position: absolute; top: 50%; z-index: 2;
@@ -571,6 +571,7 @@ svg use { fill: currentColor; }
 .object__media { position: relative; height: 480px; overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
 .object__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
 .object:hover .object__media img { transform: scale(1.03); }
+.slider.is-dragging .slider__slide img { transition: none; }
 .object__num { position: absolute; top: 15px; left: 15px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--c-accent); color: var(--c-white); font-size: 24px; line-height: 1; font-weight: 600; }
 .object__body { display: flex; flex-direction: column; align-items: flex-start; min-height: 488px; margin-top: -8px; }
 .object__title { font-size: clamp(28px, 3.13vw, 45px); line-height: 1; font-weight: 600; color: var(--c-dark); }
