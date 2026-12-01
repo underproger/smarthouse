@@ -52,11 +52,15 @@
   /* ---------- Свайп (спільний для слайдерів) ----------
      onMove(dx) — під час перетягування, onEnd(dx) — після. Вертикальна прокрутка сторінки не блокується. */
   function swipe(el, onMove, onEnd) {
-    var x0 = null, y0 = 0, dx = 0, locked = null, id = null;
+    var x0 = null, y0 = 0, dx = 0, locked = null, id = null, dragged = false;
     el.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 || e.target.closest('button, a, input')) return;
-      x0 = e.clientX; y0 = e.clientY; dx = 0; locked = null; id = e.pointerId;
+      // з кнопок і полів не тягнемо; з посилань (напр. план → лайтбокс) — можна, клік після свайпу гаситься нижче
+      if (e.button !== 0 || e.target.closest('button, input')) return;
+      x0 = e.clientX; y0 = e.clientY; dx = 0; locked = null; id = e.pointerId; dragged = false;
     });
+    el.addEventListener('click', function (e) {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+    }, true);
     el.addEventListener('pointermove', function (e) {
       if (x0 === null || e.pointerId !== id) return;
       var mx = e.clientX - x0, my = e.clientY - y0;
@@ -68,7 +72,7 @@
     });
     function end(e) {
       if (x0 === null || (e && e.pointerId !== id)) return;
-      if (locked && onEnd) onEnd(dx);
+      if (locked) { dragged = Math.abs(dx) > 6; if (onEnd) onEnd(dx); }
       x0 = null; locked = null;
     }
     el.addEventListener('pointerup', end);
@@ -143,6 +147,7 @@
       dots.forEach(function (d, k) { d.classList.toggle('is-active', k === current); });
       slides.forEach(function (s, k) {
         s.setAttribute('aria-hidden', String(k !== current));
+        s.inert = k !== current; // приховані слайди не потрапляють у фокус
         var img = $('img', s);
         if (img && Math.abs(k - current) <= 1) img.loading = 'eager';
       });
