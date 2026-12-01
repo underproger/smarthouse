@@ -23,11 +23,29 @@
   var W = +canvas.getAttribute('data-w'), H = +canvas.getAttribute('data-h');
   var isPhone = window.matchMedia('(max-width: 767px)');
   var isCompact = window.matchMedia('(max-width: 1023px)');
-  var s = 1, tx = 0, ty = 0, minS = 0.1, MAX = 2.4;
+  var s = 1, tx = 0, ty = 0, minS = 0.1, MAX = isPhone.matches ? 2.6 : 3.2;
   var activeId = null, filter = 'all', hintTimer, tween = null;
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   var pinPos = pins.map(function (p) { return [+p.getAttribute('data-x'), +p.getAttribute('data-y')]; });
+  // детальніші версії фото (2× і 3×) — підвантажуються лише при наближенні; на телефоні не більше 2× (обмеження памʼяті)
+  var tiers = (photo.getAttribute('data-hires') || '').split(',').map(function (t) {
+    var p = t.trim().split(/\s+/); return { url: p[0], f: +p[1] };
+  }).filter(function (t) { return t.url && t.f && (t.f <= 2 || !isPhone.matches); });
+  var curF = 1, loadingF = 0;
+  function upgrade() {
+    var need = s * (window.devicePixelRatio || 1);
+    if (need <= curF * 1.05 || loadingF) return;
+    var t = null;
+    for (var i = 0; i < tiers.length; i++) { if (tiers[i].f > curF) { t = tiers[i]; if (t.f >= need) break; } }
+    if (!t) return;
+    loadingF = t.f;
+    var img = new Image();
+    img.src = t.url;
+    (img.decode ? img.decode() : Promise.resolve()).then(function () {
+      photo.src = t.url; curF = t.f; loadingF = 0; upgrade();
+    }, function () { tiers = tiers.filter(function (x) { return x !== t; }); loadingF = 0; });
+  }
 
   function vw() { return vp.clientWidth; }
   function vh() { return vp.clientHeight; }
@@ -52,6 +70,7 @@
     root.classList.toggle('is-detail', !isPhone.matches || s > minS * 1.35 || filter === 'infra');
     zoomIn.disabled = s >= MAX - 1e-3;
     zoomOut.disabled = s <= minS + 1e-3;
+    upgrade();
   }
   function set(v, animate) {
     v = clampView(v);
