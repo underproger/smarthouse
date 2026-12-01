@@ -1455,6 +1455,10 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 767px) {
+  /* кнопки «Усі новини / Усі планування / Усі будинки» — під картками, в кінці блоку */
+  .related .container, .house-formats .container, .others .container { display: flex; flex-direction: column; }
+  .related .section-head--btn, .house-formats .section-head--btn, .others .section-head--btn { display: contents; }
+  .related .section-head--btn .btn, .house-formats .section-head--btn .btn, .others .section-head--btn .btn { order: 1; margin-top: 28px; }
   /* «Перейти до генплану» — в кінець блоку: після списку будинків і після карти */
   .objects-intro .filters__link { display: none; }
   .objects__genplan { display: inline-flex; }
