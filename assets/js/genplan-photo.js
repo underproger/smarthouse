@@ -283,12 +283,14 @@
     }
   }
   if (photo.complete && photo.naturalWidth) ready(); else { photo.addEventListener('load', ready); photo.addEventListener('error', ready); }
+  // розмір карти може змінитися не лише від вікна (шрифти, смуга прокрутки, повноекранний режим) — стежимо за самою картою
   var rw = vw(), rh = vh();
-  window.addEventListener('resize', function () {
+  function onResize() {
     if (vw() === rw && vh() === rh) return;
     rw = vw(); rh = vh();
     var wasFit = s <= minS + 1e-3;
     minS = coverScale();
     if (wasFit) overview(false); else set({ s: s, tx: tx, ty: ty }, false);
-  });
+  }
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(vp); else window.addEventListener('resize', onResize);
 })();

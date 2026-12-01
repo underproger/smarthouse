@@ -1207,7 +1207,8 @@ html.lenis, html.lenis body { height: auto; }
 .gp-pin.is-dim { opacity: 0; visibility: hidden; }
 
 /* Генплан на візуалізації (genplan-photo.html): фото + SVG-контури обʼєктів, масштаб і переміщення — JS (genplan-photo.js) */
-.gp__map.gp__map--photo { height: auto; min-height: 420px; max-height: calc(100svh - 120px); aspect-ratio: 1672 / 941; }
+/* ширина — завжди весь контейнер; висота — за пропорцією фото, але не вища за екран (тоді фото підрізається зверху й знизу, де ліс) */
+.gp__map.gp__map--photo { width: 100%; height: auto; min-height: 420px; max-height: calc(100svh - 120px); aspect-ratio: 1672 / 941; }
 .gp__map--photo .gp__viewport { cursor: grab; touch-action: pan-y; background: #56763f; }
 .gp__map--photo .gp__viewport.is-grabbing { cursor: grabbing; }
 /* коли фото зсунуте з-під картки обʼєкта, по краях видно розмиту копію рендера, а не порожній фон */
