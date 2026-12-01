@@ -220,6 +220,8 @@ svg use { fill: currentColor; }
 .hero__slide.is-active .hero__img { transform: scale(1); }
 .hero__img--2 { object-position: 50% 74%; }
 .hero__img--4 { object-position: 50% 36%; }
+.hero__img--5 { object-position: 50% 74%; }
+.hero__img--6 { object-position: 50% 38%; }
 .hero__content { position: relative; z-index: 3; height: 100%; padding-top: 199px; }
 .hero__title { display: flex; flex-direction: column; font-weight: 600; }
 .hero__brand { font-size: clamp(44px, 5.9vw, 85px); line-height: 1; text-transform: uppercase; }
