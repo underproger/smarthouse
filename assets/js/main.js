@@ -326,12 +326,14 @@
       var isRequest = btn.getAttribute('data-callback-open') === 'request';
       var formatEl = btn.closest('[data-format]');
       var format = formatEl ? formatEl.getAttribute('data-format') : '';
-      $('[data-callback-title]', callback).textContent = isRequest ? 'Залишити заявку' : 'Замовити дзвінок';
+      // заголовок і кнопка модалки = текст кнопки, що її відкрила («Залишити заявку», «Обговорити свій проєкт»…)
+      var label = isRequest ? (btn.textContent.trim() || 'Залишити заявку') : 'Замовити дзвінок';
+      $('[data-callback-title]', callback).textContent = label;
       $('[data-callback-sub]', callback).textContent = isRequest && format
-        ? 'Формат: ' + format + '. Залиште контакти — менеджер розповість про вільні апартаменти та умови.'
+        ? format + '. Залиште контакти — менеджер розповість про наявні варіанти та умови.'
         : 'Залиште номер — перетелефонуємо протягом 15 хвилин.';
-      $('[data-callback-btn]', callback).textContent = isRequest ? 'Залишити заявку' : 'Замовити дзвінок';
-      $('[data-callback-source]', callback).value = isRequest ? 'Залишити заявку' : 'Замовити дзвінок';
+      $('[data-callback-btn]', callback).textContent = label;
+      $('[data-callback-source]', callback).value = label;
       $('[data-callback-format]', callback).value = format;
       resetForm($('form', callback));
       openModal(callback);
@@ -439,6 +441,7 @@
       ['.advantages__head', 0], ['.adv-card', 0.08], ['.formats__head', 0], ['.formats__card', 0.1],
       ['.build__content', 0], ['.build__photo', 0.1], ['.pills--6', 0], ['.team__photo', 0], ['.person', 0.08],
       ['.docs__title', 0], ['.doc', 0.06],
+      ['.objects-intro .section-head', 0], ['.object__media', 0], ['.object__body', 0.1], ['.compare__title', 0], ['.compare__wrap', 0.1],
       ['.cta__content', 0], ['.cta .lead-form', 0.1], ['.footer__top > *', 0.06]
     ];
     var io = new IntersectionObserver(function (entries) {
