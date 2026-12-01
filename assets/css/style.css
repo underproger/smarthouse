@@ -904,6 +904,78 @@ svg use { fill: currentColor; }
 .terms__note { max-width: 1000px; margin-top: 23px; font-size: 16px; line-height: 24px; color: var(--c-muted); }
 
 /* ==========================================================================
+   Світла шапка (сторінки без hero: новини, контакти)
+   ========================================================================== */
+.header-light .header { color: var(--c-dark); background: var(--c-white); box-shadow: inset 0 -2px 0 var(--c-light); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.header-light .header.is-scrolled { background: var(--c-white); box-shadow: inset 0 -2px 0 var(--c-light), 0 10px 30px rgba(0, 24, 29, .08); }
+.header-light main { padding-top: var(--header-h); }
+
+/* Заголовок сторінки зі скетчем */
+.title--xl { font-size: clamp(34px, 4.52vw, 65px); }
+.page-head { position: relative; overflow: hidden; padding: 61px 0 52px; background: var(--c-white); }
+.page-head__sketch { position: absolute; top: 17px; left: calc(50% + 140px); width: 620px; height: auto; pointer-events: none; user-select: none; }
+.page-head__inner { position: relative; }
+.page-head__text { max-width: 1000px; margin-top: 13px; font-size: 18px; line-height: 24px; }
+.page-head__filters { margin-top: 46px; gap: 16px; }
+.page-head__filters .filter { padding: 0 45px; }
+
+/* ==========================================================================
+   Новини та акції
+   ========================================================================== */
+.news { padding: 60px 0 48px; background: var(--c-bg); }
+
+.promo {
+  display: grid; grid-template-columns: minmax(0, 713fr) minmax(0, 576fr); align-items: center;
+  overflow: hidden; border-radius: var(--radius); background: var(--c-white);
+}
+.promo__media { position: relative; align-self: stretch; }
+.promo__media img { width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; } /* банер з текстом зліва — обрізаємо справа */
+.promo__badge {
+  position: absolute; top: 15px; left: 18px;
+  display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 20px;
+  background: #d53636; color: var(--c-white); font-size: 16px; line-height: 1; font-weight: 500;
+}
+.promo__body { padding: 40px 25px 40px 46px; }
+.promo__title { font-size: clamp(28px, 3.13vw, 45px); line-height: 1; font-weight: 500; color: var(--c-dark); }
+.promo__text { margin-top: 28px; font-size: 18px; line-height: 24px; text-align: justify; }
+.promo__btn { margin-top: 32px; }
+
+.news__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 99px; }
+.news-card {
+  position: relative; display: flex; flex-direction: column;
+  overflow: hidden; border: 1px solid var(--c-light); border-radius: var(--radius); background: var(--c-white);
+  transition: box-shadow .3s, transform .3s var(--ease);
+}
+.news-card:hover { box-shadow: 0 18px 40px rgba(0, 24, 29, .08); transform: translateY(-4px); }
+.news-card__img { width: 100%; aspect-ratio: 410 / 257; object-fit: cover; transition: transform .6s var(--ease); }
+.news-card:hover .news-card__img { transform: scale(1.04); }
+.news-card__body { position: relative; display: flex; flex-direction: column; flex-grow: 1; padding: 17px 19px 32px; background: var(--c-white); }
+.news-card__date { font-size: 14px; line-height: 18px; color: var(--c-text); }
+.news-card__title { margin-top: 8px; font-size: 24px; line-height: 30px; font-weight: 500; color: var(--c-dark); }
+.news-card__link { transition: color .25s; }
+.news-card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.news-card:hover .news-card__link { color: var(--c-accent); }
+.news-card__link:focus-visible { outline: none; }
+.news-card:has(.news-card__link:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+.news-card__text { margin-top: 16px; margin-bottom: 21px; font-size: 18px; line-height: 24px; }
+.btn--sm { height: 40px; padding: 0 21px; gap: 16px; font-size: 16px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.news-card__btn { align-self: flex-start; margin-top: auto; }
+.news-card:hover .news-card__btn { background: var(--c-accent-hover); }
+.news-card:hover .news-card__btn svg { transform: translate(2px, -2px); }
+.news__empty { margin-top: 60px; text-align: center; font-size: 18px; }
+
+.pagination { display: flex; justify-content: center; gap: 7px; margin-top: 37px; }
+.pagination__item {
+  display: grid; place-items: center; width: 60px; height: 60px;
+  border: 1px solid var(--c-dark); border-radius: 50%;
+  font-size: 16px; line-height: 1; color: var(--c-dark);
+  transition: background-color .25s, border-color .25s, color .25s;
+}
+a.pagination__item:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.pagination__item.is-current { border-color: var(--c-accent); background: var(--c-accent); color: var(--c-white); pointer-events: none; }
+.pagination__item.is-disabled { opacity: .4; }
+
+/* ==========================================================================
    Модальні вікна (<dialog>)
    ========================================================================== */
 .modal { max-width: none; max-height: none; margin: auto; padding: 16px; border: 0; background: transparent; color: var(--c-white); overflow: visible; }
@@ -964,6 +1036,13 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 1179px) {
+  .page-head__filters .filter { padding: 0 30px; }
+  .promo__body { padding: 32px 24px 32px 32px; }
+  .promo__text { margin-top: 20px; font-size: 16px; line-height: 22px; text-align: left; }
+  .promo__btn { margin-top: 24px; }
+  .news__grid { gap: 20px; margin-top: 64px; }
+  .news-card__title { font-size: 21px; line-height: 26px; }
+  .news-card__text { font-size: 16px; line-height: 22px; }
   .terms__item { padding-left: 24px; }
   .terms__item:first-child { padding-left: 24px; }
   .terms__item dd { font-size: 24px; line-height: 32px; }
@@ -1032,6 +1111,12 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 1023px) {
+  .page-head { padding-top: 44px; }
+  .page-head__sketch { left: auto; right: -140px; top: auto; bottom: -30px; width: 480px; opacity: .55; }
+  .promo { grid-template-columns: minmax(0, 1fr); }
+  .promo__media { aspect-ratio: 713 / 430; }
+  .promo__body { padding: 28px 28px 32px; }
+  .news__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .biz { padding: 64px 0 72px; }
   .faces { padding: 64px 0 72px; }
   .faces__text { margin-top: 0; }
@@ -1171,6 +1256,22 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 767px) {
+  .page-head { padding: 32px 0 36px; }
+  .page-head__text { font-size: 16px; line-height: 22px; }
+  .page-head__filters { margin-top: 28px; gap: 8px; }
+  .page-head__filters .filter { padding: 0 18px; }
+  .page-head__sketch { width: 360px; right: -120px; bottom: auto; top: 8px; opacity: .35; }
+  .news { padding: 32px 0 40px; }
+  .promo__body { padding: 24px 20px 28px; }
+  .promo__title { font-size: 26px; line-height: 30px; }
+  .promo__badge { top: 10px; left: 10px; height: 30px; padding: 0 14px; font-size: 13px; }
+  .news__grid { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 40px; }
+  .news-card__body { padding: 16px 18px 24px; }
+  .news-card__title { font-size: 20px; line-height: 25px; }
+  .news-card__text { margin-top: 10px; }
+  .pagination { margin-top: 32px; gap: 6px; }
+  .pagination__item { width: 48px; height: 48px; }
+  .header-light .header__phone { border-color: var(--c-line); }
   .carousel--3 .carousel__track { gap: 14px; }
   .carousel--3 .carousel__track > * { flex-basis: 84%; }
   .carousel__progress { margin-top: 24px; }
@@ -1352,6 +1453,9 @@ svg use { fill: currentColor; }
 }
 
 @media (max-width: 420px) {
+  .promo__body { padding: 20px 16px 24px; }
+  .promo__title { font-size: 24px; line-height: 28px; }
+  .promo__btn { min-width: 0; width: 100%; }
   .adv-card.adv-card--compact { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; align-items: center; }
   .adv-card--compact .adv-card__title.adv-card__title { margin-top: 0; padding-right: 26px; }
   .adv-card--compact .adv-card__icon.adv-card__icon { grid-row: auto; }

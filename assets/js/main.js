@@ -351,6 +351,35 @@
     });
   })();
 
+  /* ---------- Фільтр публікацій («Новини та акції») ----------
+     Кнопки [data-news-filter] фільтрують .news [data-cat]; "all" — показати всі.
+     TODO: на CMS фільтр краще робити посиланнями на категорії (?cat=…) з серверною пагінацією. */
+  (function () {
+    var btns = $$('[data-news-filter]');
+    if (!btns.length) return;
+    var items = $$('.news [data-cat]');
+    var empty = $('[data-news-empty]');
+    var pager = $('.pagination');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-news-filter');
+        btns.forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-pressed', String(on));
+        });
+        var shown = 0;
+        items.forEach(function (it) {
+          var ok = f === 'all' || it.getAttribute('data-cat') === f;
+          it.hidden = !ok;
+          if (ok) { shown++; it.classList.remove('rv'); }
+        });
+        if (empty) empty.hidden = shown > 0;
+        if (pager) pager.hidden = f !== 'all';
+      });
+    });
+  })();
+
   /* ---------- Генплан: підсвітка груп будинків ---------- */
   (function () {
     var btns = $$('[data-map-filter]');
@@ -542,6 +571,7 @@
       ['.view__slider', 0], ['.rest__content', 0], ['.specs', 0.1], ['.format-card', 0.08], ['.stage', 0.03], ['.on-plan__img', 0.1], ['.house-card', 0.08],
       ['.location .section-head', 0], ['.map', 0], ['.choose__title', 0], ['.choose-card', 0.08],
       ['.objects-intro .section-head', 0], ['.object__media', 0], ['.object__body', 0.1], ['.compare__title', 0], ['.compare__wrap', 0.1],
+      ['.promo', 0], ['.news-card', 0.08],
       ['.cta__content', 0], ['.cta .lead-form', 0.1], ['.footer__top > *', 0.06]
     ];
     var io = new IntersectionObserver(function (entries) {
