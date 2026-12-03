@@ -158,6 +158,10 @@
 
     dots.forEach(function (dot, i) { dot.addEventListener('click', function () { go(i); play(); }); });
     dots[0].setAttribute('aria-current', 'true');
+    // стрілки (мобільний перший екран)
+    var prevBtn = $('[data-hero-prev]', hero), nextBtn = $('[data-hero-next]', hero);
+    if (prevBtn) prevBtn.addEventListener('click', function () { go(current - 1); play(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { go(current + 1); play(); });
     swipe(hero, null, function (dx) { if (Math.abs(dx) > 50) { go(current + (dx < 0 ? 1 : -1)); play(); } });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else play(); });
     // Решта слайдів підвантажується після завантаження сторінки
@@ -347,20 +351,60 @@
         list.scrollTo({ left: tab.offsetLeft - 20, behavior: reduceMotion ? 'auto' : 'smooth' });
       }
     }
+    /* Десктоп (≥1024 і картка вміщується у вікно): картка закріплюється, вкладки змінюються прокруткою сторінки.
+       Кожна вкладка — ~55% висоти вікна прокрутки. Клік по вкладці прокручує сторінку до її «кроку». */
+    var pin = $('[data-formats-pin]');
+    var section = root.closest('.formats');
+    var wide = window.matchMedia('(min-width: 1024px)');
+    var pinned = false, step = 0, raf = 0;
+    function stickyTop() { return parseFloat(getComputedStyle(root).top) || 0; }
+    function layoutPin() {
+      if (!pin) return;
+      pin.style.height = '';
+      section.classList.remove('is-pinned');
+      var header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 80;
+      pinned = wide.matches && root.offsetHeight + header + 40 <= window.innerHeight;
+      if (!pinned) return;
+      section.classList.add('is-pinned');
+      step = Math.round(window.innerHeight * 0.55);
+      pin.style.height = Math.round(root.offsetHeight + step * (tabs.length - 0.4)) + 'px';
+      onScroll();
+    }
+    var lockTimer = 0; // поки йде програмна прокрутка після кліку по вкладці — вкладку не перемикаємо (без «миготіння»)
+    function onScroll() {
+      raf = 0;
+      if (!pinned || lockTimer) return;
+      var offset = stickyTop() - pin.getBoundingClientRect().top; // > 0 — картка вже закріплена
+      var idx = Math.max(0, Math.min(tabs.length - 1, Math.floor(offset / step)));
+      if (!tabs[idx].classList.contains('is-active')) select(tabs[idx]);
+    }
+    function go(tab, focus) {
+      if (!pinned) { select(tab, focus); return; }
+      var idx = tabs.indexOf(tab);
+      var target = window.pageYOffset + pin.getBoundingClientRect().top - stickyTop() + idx * step + Math.round(step * 0.3);
+      select(tab, focus);
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () { lockTimer = 0; onScroll(); }, reduceMotion ? 50 : 1100);
+      if (lenis) lenis.scrollTo(target, { duration: 0.9 });
+      else window.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
     tabs.forEach(function (tab, i) {
-      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('click', function () { go(tab); });
       tab.addEventListener('keydown', function (e) {
         var next = null;
         if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
         if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
         if (e.key === 'Home') next = tabs[0];
         if (e.key === 'End') next = tabs[tabs.length - 1];
-        if (next) { e.preventDefault(); select(next, true); }
+        if (next) { e.preventDefault(); go(next, true); }
       });
     });
     moveBar();
-    window.addEventListener('resize', moveBar);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveBar);
+    window.addEventListener('resize', function () { moveBar(); layoutPin(); });
+    window.addEventListener('scroll', function () { if (pinned && !raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveBar(); layoutPin(); });
+    window.addEventListener('load', layoutPin);
+    layoutPin();
   })();
 
   /* ---------- Фільтр будинків за статусом («Будинки») ----------
@@ -402,34 +446,85 @@
     });
   })();
 
-  /* ---------- Фільтр публікацій («Новини та акції») ----------
+  /* ---------- Фільтр і пагінація публікацій («Новини та акції») ----------
      Кнопки [data-news-filter] фільтрують .news [data-cat]; "all" — показати всі.
-     TODO: на CMS фільтр краще робити посиланнями на категорії (?cat=…) з серверною пагінацією. */
+     Картки сітки діляться на сторінки по NEWS_PER_PAGE; пагінація [data-news-pager] перебудовується під фільтр,
+     банер-акція — лише на першій сторінці. Номер сторінки — у ?page=N (можна поділитися посиланням).
+     TODO: на CMS — посилання на категорії (?cat=…) і серверна пагінація. */
   (function () {
     var btns = $$('[data-news-filter]');
-    if (!btns.length) return;
-    var items = $$('.news [data-cat]');
+    var grid = $('.news__grid');
+    if (!btns.length || !grid) return;
+    var NEWS_PER_PAGE = 6;
+    var cards = $$('.news-card', grid);
+    var promo = $('.news .promo');
     var empty = $('[data-news-empty]');
-    var pager = $('.pagination');
+    var pager = $('[data-news-pager]');
+    var filter = 'all';
+    var page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1);
+    var ARROW = function (dir) { return '<svg width="18" height="9" aria-hidden="true"><use href="#i-arrow-' + dir + '"/></svg>'; };
+
+    function render(scroll) {
+      var list = cards.filter(function (c) { return filter === 'all' || c.getAttribute('data-cat') === filter; });
+      var pages = Math.max(1, Math.ceil(list.length / NEWS_PER_PAGE));
+      page = Math.min(page, pages);
+      cards.forEach(function (c) { c.hidden = true; });
+      list.slice((page - 1) * NEWS_PER_PAGE, page * NEWS_PER_PAGE).forEach(function (c) { c.hidden = false; c.classList.remove('rv'); });
+      var promoOn = !!promo && page === 1 && (filter === 'all' || promo.getAttribute('data-cat') === filter);
+      if (promo) { promo.hidden = !promoOn; if (promoOn) promo.classList.remove('rv'); }
+      if (empty) empty.hidden = list.length > 0 || promoOn;
+      if (pager) {
+        pager.hidden = pages < 2;
+        var html = page > 1
+          ? '<button class="pagination__item pagination__arrow" type="button" data-page="' + (page - 1) + '" aria-label="Попередня сторінка">' + ARROW('left') + '</button>'
+          : '<span class="pagination__item pagination__arrow is-disabled" aria-hidden="true">' + ARROW('left') + '</span>';
+        for (var i = 1; i <= pages; i++) {
+          html += i === page
+            ? '<span class="pagination__item is-current" aria-current="page">' + i + '</span>'
+            : '<button class="pagination__item" type="button" data-page="' + i + '" aria-label="Сторінка ' + i + '">' + i + '</button>';
+        }
+        html += page < pages
+          ? '<button class="pagination__item pagination__arrow" type="button" data-page="' + (page + 1) + '" aria-label="Наступна сторінка">' + ARROW('right') + '</button>'
+          : '<span class="pagination__item pagination__arrow is-disabled" aria-hidden="true">' + ARROW('right') + '</span>';
+        pager.innerHTML = html;
+      }
+      try {
+        var url = new URL(location.href);
+        if (page > 1) url.searchParams.set('page', page); else url.searchParams.delete('page');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (err) { /* file:// або старий браузер */ }
+      if (scroll) {
+        var top = (promoOn ? promo : grid).getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 80) - 24;
+        if (lenis) lenis.scrollTo(top, { duration: 0.8 }); else window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
     btns.forEach(function (b) {
       b.addEventListener('click', function () {
-        var f = b.getAttribute('data-news-filter');
+        filter = b.getAttribute('data-news-filter');
+        page = 1;
         btns.forEach(function (x) {
           var on = x === b;
           x.classList.toggle('is-active', on);
           x.setAttribute('aria-pressed', String(on));
         });
-        var shown = 0;
-        items.forEach(function (it) {
-          var ok = f === 'all' || it.getAttribute('data-cat') === f;
-          it.hidden = !ok;
-          if (ok) { shown++; it.classList.remove('rv'); }
-        });
-        if (empty) empty.hidden = shown > 0;
-        if (pager) pager.hidden = f !== 'all';
+        render(false);
       });
     });
+    if (pager) pager.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-page]');
+      if (!b) return;
+      page = +b.getAttribute('data-page');
+      render(true);
+    });
+    render(false);
   })();
+
+  /* ---------- Таблиця порівняння («Про комплекс»): підказка «гортайте», лише якщо таблиця ширша за екран ---------- */
+  $$('.compare__wrap').forEach(function (w) {
+    function check() { w.classList.toggle('is-scrollable', w.scrollWidth > w.clientWidth + 2); }
+    check();
+    window.addEventListener('resize', check);
+  });
 
   /* 3D-генплан (genplan.html) — окремий модуль assets/js/genplan3d.js (three.js) */
 
@@ -563,29 +658,110 @@
     $$('[data-modal-close]', dialog).forEach(function (btn) { btn.addEventListener('click', function () { closeModal(dialog); }); });
   });
 
-  /* «Замовити дзвінок» / «Залишити заявку» */
+  /* ---------- «Замовити дзвінок» (#callback) і «Залишити заявку» (#request) — дві окремі форми ----------
+     [data-callback-open]           → «Замовити дзвінок»: імʼя, телефон, зручний час; відповідь залежить від робочого часу.
+     [data-callback-open="request"] → «Залишити заявку»: обʼєкт/формат підставляється з data-topic кнопки
+                                      або data-format найближчої картки; спосіб звʼязку, коментар, номер заявки. */
   var callback = $('[data-callback]');
+  var request = $('[data-request]');
+
+  // Робочий час відділу продажу — Пн–Пт 10:00–17:00 (за Києвом, незалежно від часового поясу відвідувача)
+  var OFFICE_FROM = 10, OFFICE_TO = 17;
+  var DAY_TO = ['у неділю', 'у понеділок', 'у вівторок', 'у середу', 'у четвер', 'у пʼятницю', 'у суботу'];
+  function kyivNow() {
+    var zones = ['Europe/Kyiv', 'Europe/Kiev'];
+    for (var i = 0; i < zones.length; i++) {
+      try {
+        var o = {};
+        new Intl.DateTimeFormat('en-GB', { timeZone: zones[i], weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+          .formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+        return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday), h: (+o.hour % 24) + (+o.minute) / 60 };
+      } catch (err) { /* старий браузер без цієї зони — пробуємо наступну */ }
+    }
+    var d = new Date();
+    return { day: d.getDay(), h: d.getHours() + d.getMinutes() / 60 };
+  }
+  function isWorkday(day) { return day >= 1 && day <= 5; }
+  function officeOpen(t) { return isWorkday(t.day) && t.h >= OFFICE_FROM && t.h < OFFICE_TO; }
+  // День, коли встигаємо в проміжок до hourTo (мінімум 30 хв до кінця): «сьогодні», «завтра» або «у понеділок»
+  function dayFor(t, hourTo) {
+    if (isWorkday(t.day) && t.h < hourTo - 0.5) return 'сьогодні';
+    for (var i = 1; i <= 7; i++) {
+      var d = (t.day + i) % 7;
+      if (isWorkday(d)) return i === 1 ? 'завтра' : DAY_TO[d];
+    }
+    return '';
+  }
+  function callbackWhen(slot) {
+    var t = kyivNow();
+    function range(from, to) {
+      var day = dayFor(t, to);
+      // проміжок уже почався — «сьогодні до 13:00», інакше «завтра з 10:00 до 13:00»
+      return day === 'сьогодні' && t.h >= from ? 'сьогодні до ' + to + ':00' : day + ' з ' + from + ':00 до ' + to + ':00';
+    }
+    if (slot === '10-13') return range(10, 13);
+    if (slot === '13-17') return range(13, 17);
+    return officeOpen(t) ? 'протягом 15 хвилин' : dayFor(t, OFFICE_TO) + ' з 10:00';
+  }
+  function esc(str) { return String(str).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sourceLabel(btn, label) {
+    var page = /(^|\/)(index\.html)?$/.test(location.pathname) ? 'Головна' : document.title.split('—')[0].trim();
+    return page + ' — ' + (label || btn.getAttribute('aria-label') || '');
+  }
+
+  function openCallback(btn) {
+    var form = $('form', callback);
+    resetForm(form);
+    $('[data-lead-source]', form).value = sourceLabel(btn, 'Замовити дзвінок');
+    var status = $('[data-office-status]', callback);
+    var t = kyivNow();
+    var open = officeOpen(t);
+    status.classList.toggle('is-open', open);
+    status.classList.toggle('is-closed', !open);
+    status.textContent = open
+      ? 'Відділ продажу зараз працює — передзвонимо за 15 хвилин'
+      : 'Зараз неробочий час — передзвонимо ' + dayFor(t, OFFICE_TO) + ' з 10:00';
+    openModal(callback);
+  }
+
+  var interest = request && $('[data-request-interest]', request);
+  function setInterest(topic) {
+    $$('option[data-dynamic]', interest).forEach(function (o) { o.parentNode.removeChild(o); });
+    interest.selectedIndex = 0;
+    if (!topic) return;
+    var match = null;
+    $$('option', interest).forEach(function (o) { if (o.value && o.value.toLowerCase() === topic.toLowerCase()) match = o; });
+    if (!match) {
+      // тема з картки, якої немає в списку («Будинок 31», «Penthouse», «Формат здачі: White Box») — додаємо першим варіантом
+      match = document.createElement('option');
+      match.textContent = topic;
+      match.setAttribute('data-dynamic', '');
+      interest.insertBefore(match, interest.options[1]);
+    }
+    match.selected = true;
+  }
+  function openRequest(btn, label) {
+    var form = $('form', request);
+    resetForm(form);
+    var formatEl = btn.closest('[data-format]');
+    var topic = btn.getAttribute('data-topic') || (formatEl ? formatEl.getAttribute('data-format') : '');
+    var title = label || 'Залишити заявку';
+    $('[data-request-title]', request).textContent = title;
+    var sub = $('[data-request-sub]', request);
+    sub.innerHTML = topic
+      ? '<b>' + esc(topic) + '</b> — менеджер надішле актуальні ціни, планування та умови купівлі.'
+      : 'Розкажіть, що шукаєте, — менеджер надішле добірку з цінами та плануваннями.';
+    setInterest(topic);
+    $('[data-lead-source]', form).value = sourceLabel(btn, title);
+    openModal(request);
+  }
   // делегування: працює і для кнопок, доданих пізніше (картка обʼєкта на генплані)
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-callback-open]');
     if (!btn) return;
-    (function () {
-      if (!callback) return;
-      var isRequest = btn.getAttribute('data-callback-open') === 'request';
-      var formatEl = btn.closest('[data-format]');
-      var format = formatEl ? formatEl.getAttribute('data-format') : '';
-      // заголовок і кнопка модалки = текст кнопки, що її відкрила («Залишити заявку», «Обговорити свій проєкт»…)
-      var label = isRequest ? (btn.textContent.trim() || 'Залишити заявку') : 'Замовити дзвінок';
-      $('[data-callback-title]', callback).textContent = label;
-      $('[data-callback-sub]', callback).textContent = isRequest && format
-        ? format + '. Залиште контакти — менеджер розповість про наявні варіанти та умови.'
-        : 'Залиште номер — перетелефонуємо протягом 15 хвилин.';
-      $('[data-callback-btn]', callback).textContent = label;
-      $('[data-callback-source]', callback).value = label;
-      $('[data-callback-format]', callback).value = format;
-      resetForm($('form', callback));
-      openModal(callback);
-    })();
+    var label = btn.textContent.replace(/\s+/g, ' ').trim();
+    if (btn.getAttribute('data-callback-open') === 'request' && request) openRequest(btn, label);
+    else if (callback) openCallback(btn);
   });
 
   /* Відео: YouTube / Vimeo / файл .mp4 у data-video */
@@ -643,12 +819,16 @@
     });
   });
 
+  function markInvalid(el) { el.classList.add('is-invalid'); el.setAttribute('aria-invalid', 'true'); }
+  function clearInvalid(el) { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); }
   function validate(form) {
     var ok = true;
     var name = form.elements.name;
     var phone = form.elements.phone;
-    if (name && name.value.trim().length < 2) { name.classList.add('is-invalid'); name.setAttribute('aria-invalid', 'true'); ok = false; }
-    if (phone && formatPhone(phone.value).digits.length !== 9) { phone.classList.add('is-invalid'); phone.setAttribute('aria-invalid', 'true'); ok = false; }
+    var topic = form.elements.interest;
+    if (name && name.value.trim().length < 2) { markInvalid(name); ok = false; }
+    if (phone && formatPhone(phone.value).digits.length !== 9) { markInvalid(phone); ok = false; }
+    if (topic && !topic.value) { markInvalid(topic); ok = false; }
     var firstBad = $('.is-invalid', form);
     if (firstBad) firstBad.focus();
     return ok;
@@ -657,28 +837,96 @@
     if (!form) return;
     form.reset();
     form.classList.remove('is-sending');
-    $$('.is-invalid', form).forEach(function (el) { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); });
+    $$('.is-invalid', form).forEach(clearInvalid);
+    form.classList.remove('is-done');
     var ok = $('.lead-form__success', form);
     if (ok) ok.hidden = true;
+    var err = $('.lead-form__error', form);
+    if (err) err.hidden = true;
+  }
+
+  /* Відправка. Кожна заявка — подія document «smarthouse:lead» { type: 'callback' | 'request' | 'consultation', data: {…} }
+     (для GTM/аналітики/CRM-віджета) + POST JSON на LEAD_ENDPOINT, якщо його задано.
+     TODO: вказати адресу обробника (CRM / пошта / Telegram-бот). */
+  var LEAD_ENDPOINT = '';
+  function collect(form) {
+    var o = {};
+    $$('input, select, textarea', form).forEach(function (el) {
+      if (!el.name || ((el.type === 'radio' || el.type === 'checkbox') && !el.checked)) return;
+      o[el.name] = el.value.trim();
+    });
+    o.page = location.href;
+    o.sent_at = new Date().toISOString();
+    return o;
+  }
+  function sendLead(type, data) {
+    try { document.dispatchEvent(new CustomEvent('smarthouse:lead', { detail: { type: type, data: data } })); } catch (err) { /* IE */ }
+    if (window.dataLayer) window.dataLayer.push({ event: 'lead_' + type, lead_source: data.source || '' });
+    if (!LEAD_ENDPOINT || !window.fetch) return new Promise(function (resolve) { setTimeout(resolve, 500); });
+    return fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, data: data }) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); });
+  }
+  var METHOD_TEXT = { phone: 'телефоном', viber: 'у Viber', telegram: 'у Telegram', whatsapp: 'у WhatsApp' };
+  function leadNumber() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return 'SH-' + pad(d.getDate()) + pad(d.getMonth() + 1) + '-' + (100 + Math.floor(Math.random() * 900));
+  }
+  // Текст екрана «Дякуємо» — свій для кожного типу форми
+  function fillSuccess(type, form, data) {
+    var title = $('[data-success-title]', form);
+    var text = $('[data-success-text]', form);
+    var firstName = esc((data.name || '').split(/\s+/)[0]);
+    if (type === 'callback') {
+      title.textContent = 'Дякуємо, ' + (data.name || '').split(/\s+/)[0] + '!';
+      text.innerHTML = 'Менеджер зателефонує на <b>' + esc(data.phone) + '</b> ' + esc(callbackWhen(data.time)) + '.';
+    } else if (type === 'request') {
+      var t = kyivNow();
+      var when = officeOpen(t) ? 'сьогодні протягом робочого дня' : dayFor(t, OFFICE_TO) + ' з 10:00';
+      title.textContent = 'Заявку прийнято';
+      $('[data-success-number]', form).textContent = 'Заявка № ' + data.number;
+      text.innerHTML = firstName + ', підготуємо добірку «<b>' + esc(data.interest) + '</b>» і звʼяжемося з вами '
+        + esc(METHOD_TEXT[data.contact_method] || 'телефоном') + ' ' + esc(when) + '.';
+    }
   }
   $$('[data-lead-form]').forEach(function (form) {
+    var type = form.getAttribute('data-lead-form') || 'consultation';
     form.addEventListener('input', function (e) {
-      if (e.target.name === 'name' && e.target.value.trim().length >= 2) { e.target.classList.remove('is-invalid'); e.target.removeAttribute('aria-invalid'); }
+      if (e.target.name === 'name' && e.target.value.trim().length >= 2) clearInvalid(e.target);
+    });
+    form.addEventListener('change', function (e) {
+      if (e.target.name === 'interest' && e.target.value) clearInvalid(e.target);
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      $$('.is-invalid', form).forEach(function (el) { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); });
+      if (form.classList.contains('is-sending')) return;
+      $$('.is-invalid', form).forEach(clearInvalid);
       if (!validate(form)) return;
+      var data = collect(form);
+      data.form = type;
+      if (type === 'request') data.number = leadNumber();
       form.classList.add('is-sending');
-      var data = new FormData(form);
-      // TODO: відправка на сервер (CRM / пошта / Telegram-бот), наприклад:
-      // fetch('/api/lead', { method: 'POST', body: data }).then(...)
-      void data;
-      setTimeout(function () {
+      var err = $('.lead-form__error', form);
+      if (err) err.hidden = true;
+      sendLead(type, data).then(function () {
         form.classList.remove('is-sending');
+        fillSuccess(type, form, data);
         $('.lead-form__success', form).hidden = false;
+        form.classList.add('is-done');
+        var dlg = form.closest('dialog');
+        if (dlg) dlg.scrollTop = 0;
         form.reset();
-      }, 500);
+      }, function () {
+        form.classList.remove('is-sending');
+        if (!err) {
+          err = document.createElement('p');
+          err.className = 'lead-form__error';
+          err.setAttribute('role', 'alert');
+          err.innerHTML = 'Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте: <a href="tel:+380631013333">+38&nbsp;063&nbsp;101&nbsp;33&nbsp;33</a>';
+          $('.lead-form__submit', form).insertAdjacentElement('afterend', err);
+        }
+        err.hidden = false;
+      });
     });
   });
 
