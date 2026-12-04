@@ -5,7 +5,7 @@
      підписи «Відкрити / Збільшити / Гортати / Дивитись» над картками, фото й слайдерами.
    - «Магнітні» кнопки й стрілки (лише миша).
    - Заголовки секцій зʼявляються по словах (маска), фото — «шторкою» знизу з наближенням.
-   - Паралакс фото і скетчів, перший екран «відпливає» при прокрутці (≥1024px).
+   - Паралакс фото, перший екран «відпливає» при прокрутці (≥1024px).
    - Темні блоки («Переваги», «Бажаєте консультацію?») розкриваються з картки на всю ширину (≥1024px).
    - Лічильники в картці цифр, підсвітка тексту по словах під час прокрутки.
    - Нахил карток за курсором з відблиском (лише миша).
@@ -27,7 +27,7 @@
   window.addEventListener('resize', function () { vh = window.innerHeight; });
   // затримка першого показу, поки йде заставка (див. html.intro у style.css)
   var introDelay = root.classList.contains('intro') ? 900 : 0;
-  if (introDelay) setTimeout(function () { root.classList.remove('intro'); }, 2200);
+  if (introDelay) setTimeout(function () { root.classList.remove('intro'); }, 2800); // після того як доїдуть усі анімації першого екрана
 
   /* ---------- Рушій прокрутки: оновлюємо лише видимі елементи, раз на кадр ---------- */
   var items = [];
@@ -70,7 +70,7 @@
       onceIO.unobserve(e.target);
       if (e.target.__fxShow) e.target.__fxShow();
     });
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 }) : null;
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }) : null;
   // watch — за яким елементом стежити (для фото зі «шторкою» — за батьком: обрізаний clip-path елемент IntersectionObserver не бачить)
   function whenSeen(el, show, watch) {
     watch = watch || el;
@@ -78,6 +78,14 @@
     if (!onceIO || (r.top < vh && r.bottom > 0)) { setTimeout(show, introDelay + 120); return; } // уже на екрані
     watch.__fxShow = show;
     onceIO.observe(watch);
+  }
+
+  // Елементи, видимі одразу при відкритті сторінки, без заставки не анімуємо: інакше вони спершу показуються,
+  // а потім зникають і зʼявляються знову (fx.js виконується вже після першого показу сторінки)
+  function inFirstScreen(el) {
+    if (introDelay) return false;
+    var r = el.getBoundingClientRect();
+    return r.top < vh && r.bottom > 0 && r.width > 0;
   }
 
   /* ---------- Розбивка тексту на слова (переноси й &nbsp; зберігаються) ---------- */
@@ -116,7 +124,7 @@
 
   /* ---------- Заголовки: слова виїжджають з-під маски ---------- */
   $$('.title, .about__title').forEach(function (el) {
-    if (el.closest('dialog, .hero, .gp-card') || el.__fxSplit) return;
+    if (el.closest('dialog, .hero, .gp-card, [aria-live]') || el.hasAttribute('aria-live') || el.__fxSplit || inFirstScreen(el)) return;
     el.__fxSplit = true;
     var n = splitWords(el, 'fx-w');
     el.classList.add('fx-split');
@@ -127,7 +135,7 @@
   });
 
   /* ---------- Фото: «шторка» знизу + легке наближення ---------- */
-  $$('.build__photo, .object__media, .about__media .slider__viewport, .view__slider .slider__viewport, .on-plan__img, .promo__media, .article__cover').forEach(function (el) {
+  $$('.build__photo, .object__media:not(.object__media--slider), .object__media--slider .slider__viewport, .about__media .slider__viewport, .view__slider .slider__viewport, .on-plan__img, .promo__media, .article__cover').forEach(function (el) {
     if (el.getBoundingClientRect().top < vh) return; // перший екран не ховаємо
     el.classList.remove('rv');
     var rvParent = el.closest('.rv');
@@ -142,7 +150,7 @@
   /* ---------- Лічильники в картці цифр ---------- */
   function countUp(b) {
     var txt = b.textContent;
-    if (/[A-Za-zА-Яа-яІіЇїЄєҐґ]/.test(txt)) return; // «Smart-45» тощо — без анімації
+    if (/[A-Za-zА-Яа-яІіЇїЄєҐґ]/.test(txt) || inFirstScreen(b)) return; // «Smart-45» тощо — без анімації
     var m = txt.match(/\d[\d  ]*/);
     if (!m) return;
     var trail = m[0].match(/[  ]*$/)[0];
@@ -153,7 +161,11 @@
     var pre = txt.slice(0, m.index);
     var post = trail + txt.slice(m.index + m[0].length);
     function fmt(v) { var s = String(v); return sep ? s.replace(/\B(?=(\d{3})+(?!\d))/g, sep) : s; }
-    b.classList.add('fx-count');
+    var inline = getComputedStyle(b).display === 'inline';
+    if (inline) {
+      b.style.display = 'inline-block';
+      b.style.minWidth = Math.ceil(b.getBoundingClientRect().width) + 'px';
+    }
     b.textContent = pre + fmt(0) + post;
     whenSeen(b, function () {
       var t0 = null, dur = target > 999 ? 1800 : 1300;
@@ -163,7 +175,7 @@
         var e = 1 - Math.pow(1 - k, 4);
         b.textContent = pre + fmt(Math.round(target * e)) + post;
         if (k < 1) requestAnimationFrame(step);
-        else b.classList.remove('fx-count');
+        else { b.style.display = ''; b.style.minWidth = ''; }
       }
       setTimeout(function () { requestAnimationFrame(step); }, 250);
     });
@@ -172,6 +184,7 @@
 
   /* ---------- Підсвітка тексту по словах під час прокрутки ---------- */
   $$('.about__accent, .formats__text, .section-head__text').forEach(function (el) {
+    if (inFirstScreen(el)) return;
     var n = splitWords(el, 'fx-hl');
     if (n < 3) return;
     var words = $$('.fx-hl', el);
@@ -179,7 +192,8 @@
     var last = -1;
     track(el, function (r) {
       // 0 — низ абзацу входить в екран, 1 — абзац піднявся до верхньої третини
-      var p = clamp((vh * 0.92 - r.top) / (vh * 0.55 + r.height * 0.6), 0, 1);
+      var p = clamp((vh * 0.95 - r.top) / (vh * 0.45 + r.height * 0.5), 0, 1);
+      if (window.pageYOffset >= root.scrollHeight - vh - 4) p = 1;
       var lit = p * (n + 2);
       var key = Math.round(lit * 20);
       if (key === last) return;
@@ -192,7 +206,8 @@
   var heavy = [];
   function addHeavy(el, fn, reset) { heavy.push({ el: el, reset: reset }); track(el, function (r, e) { if (mqDesk.matches) fn(r, e); }); }
   // фото всередині рамки з overflow:hidden — збільшені на 12 % і зсуваються до ±5 % висоти
-  $$('.build__photo img, .object__media img, .cta__bg, .advantages__bg, .about__media .slider__slide img').forEach(function (img) {
+  // (.advantages__bg не чіпаємо: фото не на всю висоту блока, низ перекритий градієнтом — зсув показав би край)
+  $$('.build__photo img, .object__media img, .cta__bg, .about__media .slider__slide img').forEach(function (img) {
     img.classList.add('fx-par');
     var box = img.parentElement;
     addHeavy(img, function () {
@@ -200,13 +215,6 @@
       var p = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
       img.style.setProperty('--py', (-p * r.height * 0.05).toFixed(1) + 'px');
     }, function () { img.style.removeProperty('--py'); });
-  });
-  // декоративні скетчі — повільніше за сторінку
-  $$('.page-head__sketch, .biz__sketch, .rest__sketch, .article__sketch').forEach(function (el) {
-    addHeavy(el, function (r) {
-      var p = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
-      el.style.translate = '0 ' + (p * 40).toFixed(1) + 'px';
-    }, function () { el.style.translate = ''; });
   });
   // перший екран: контент «відпливає» вгору й тьмяніє, фото повільно наближається
   var hero = $('.hero');
@@ -216,7 +224,7 @@
     addHeavy(hero, function (r) {
       var y = clamp(-r.top, 0, r.height);
       var k = y / r.height;
-      if (heroContent) { heroContent.style.translate = '0 ' + (y * 0.28).toFixed(1) + 'px'; heroContent.style.opacity = (1 - k * 1.3).toFixed(3); }
+      if (heroContent) { heroContent.style.translate = '0 ' + (y * 0.22).toFixed(1) + 'px'; heroContent.style.opacity = clamp(1 - Math.max(0, k - 0.3) * 1.8, 0, 1).toFixed(3); }
       if (heroSlides) heroSlides.style.scale = (1 + k * 0.08).toFixed(4);
     }, function () {
       if (heroContent) { heroContent.style.translate = ''; heroContent.style.opacity = ''; }
@@ -226,7 +234,8 @@
   // темні блоки на всю ширину: входять «карткою» із заокругленими кутами й розкриваються до країв
   $$('.advantages, .cta').forEach(function (el) {
     addHeavy(el, function (r) {
-      var p = clamp((vh - r.top) / (vh * 0.8), 0, 1);
+      var p = clamp((vh - r.top) / Math.min(vh * 0.7, r.height), 0, 1);
+      if (window.pageYOffset >= root.scrollHeight - vh - 4) p = 1;
       if (p >= 1) { el.style.clipPath = ''; return; }
       var e = 1 - Math.pow(1 - p, 2);
       var inset = (1 - e) * Math.min(72, window.innerWidth * 0.05);
@@ -282,7 +291,7 @@
   }
 
   /* Нахил карток за курсором + відблиск */
-  $$('.adv-card, .choose-card, .format-card, .news-card, .biz-card, .house-card, .person, .doc, .terms__card').forEach(function (card) {
+  $$('.adv-card, .choose-card, .format-card, .news-card, .biz-card, .house-card, .person').forEach(function (card) {
     var glare = doc.createElement('span');
     glare.className = 'fx-glare';
     glare.setAttribute('aria-hidden', 'true');
@@ -290,10 +299,11 @@
     card.classList.add('fx-tilt');
     var lift = /adv-card|choose-card|news-card/.test(card.className) ? -4 : /format-card/.test(card.className) ? -3 : 0;
     card.addEventListener('pointermove', function (e) {
-      if (!mqDesk.matches || e.pointerType !== 'mouse') return;
+      if (!mqDesk.matches || e.pointerType !== 'mouse' || card.classList.contains('rv')) return; // поки картка ще «виїжджає» — не нахиляємо
       var r = card.getBoundingClientRect();
       var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      card.style.transform = 'perspective(1000px) rotateX(' + ((0.5 - y) * 7).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * 9).toFixed(2) + 'deg) translateY(' + lift + 'px)';
+      var k = clamp(360 / r.width, 0.35, 1); // широкі картки нахиляються менше
+      card.style.transform = 'perspective(1000px) rotateX(' + ((0.5 - y) * 6 * k).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * 8 * k).toFixed(2) + 'deg) translateY(' + lift + 'px)';
       card.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
       card.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
       card.classList.add('is-tilt');
@@ -315,15 +325,17 @@
   // підписи над елементами (найближчий до курсора виграє)
   [
     ['[data-lightbox], .plan-card__link', 'Збільшити'],
+    ['.slider__link', 'Відкрити'],
     ['.video__poster', 'Дивитись'],
-    ['.object__media, .news-card, .promo, .house-card, .biz-card', 'Відкрити'],
+    ['.object__media, .news-card, .promo__media, .house-card__link', 'Відкрити'],
     ['.carousel__track, .slider__viewport', 'Гортати']
   ].forEach(function (p) { $$(p[0]).forEach(function (el) { if (!el.hasAttribute('data-cursor')) el.setAttribute('data-cursor', p[1]); }); });
 
   var mx = -100, my = -100, rx = -100, ry = -100, running = false, enabled = false;
+  var moved = false;
   function setEnabled(on) {
     enabled = on;
-    root.classList.toggle('fx-cursor-on', on);
+    root.classList.toggle('fx-cursor-on', on && moved); // системний курсор ховаємо лише коли кастомний уже на місці
     if (!on) cur.classList.add('is-hidden');
   }
   function dialogsOpen() { return !!doc.querySelector('dialog[open]'); }
@@ -345,6 +357,7 @@
   doc.addEventListener('pointermove', function (e) {
     if (!enabled || e.pointerType !== 'mouse') return;
     mx = e.clientX; my = e.clientY;
+    if (!moved) { moved = true; root.classList.add('fx-cursor-on'); }
     if (cur.classList.contains('is-hidden')) { rx = mx; ry = my; cur.classList.remove('is-hidden'); }
     if (!running) { running = true; requestAnimationFrame(loop); }
   }, { passive: true });
@@ -353,6 +366,7 @@
     var t = e.target;
     var text = t.closest && t.closest('input, textarea, select, [contenteditable], iframe, .map');
     var lab = t.closest && t.closest('[data-cursor]');
+    if (lab && lab.closest('.carousel.is-static')) lab = null; // усі картки вміщаються — гортати нічого
     var hov = t.closest && t.closest('a, button, [role="button"], label, summary, .slot, .method, .filter, .tabs__btn');
     cur.classList.toggle('is-text', !!text);
     if (lab && !text) {

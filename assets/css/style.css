@@ -2323,7 +2323,7 @@ html.intro body::after {
   animation: intro-out 1s cubic-bezier(.76, 0, .24, 1) .8s both;
 }
 html.intro body::before {
-  content: "Smart House"; position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; pointer-events: none;
+  content: "Smart House"; content: "Smart House" / ""; position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; pointer-events: none;
   font: 600 clamp(26px, 4vw, 54px) / 1 var(--font); text-transform: uppercase; letter-spacing: .32em; text-indent: .32em; color: var(--c-white);
   animation: intro-text 1.5s var(--ease) both;
 }
@@ -2364,10 +2364,10 @@ html.intro .hero__dots { animation-delay: 1.35s; }
 .fx-split.is-done .fx-w { overflow: visible; }
 
 /* Фото — шторка знизу + наближення */
-.fx-curtain { clip-path: inset(100% 0 0 0 round var(--radius)); transition: clip-path 1.3s cubic-bezier(.77, 0, .18, 1); }
+.fx-curtain { clip-path: inset(100% 0 0 0 round var(--radius)); transition: clip-path 1.15s cubic-bezier(.16, 1, .3, 1); } /* ease-out: рух видно одразу, без «порожньої» паузи */
 .fx-curtain.is-shown { clip-path: inset(0 0 0 0 round var(--radius)); }
 .fx-curtain.is-done { clip-path: none; }
-.fx-curtain img { scale: calc(var(--fx-base, 1) * 1.22); transition: scale 1.9s cubic-bezier(.19, 1, .22, 1); }
+.fx-curtain img { scale: calc(var(--fx-base, 1) * 1.18); transition: scale 1.6s cubic-bezier(.16, 1, .3, 1); }
 .fx-curtain.is-shown img { scale: var(--fx-base, 1); }
 
 /* Паралакс фото (fx.js пише --py; лише ≥1024px) */
@@ -2375,15 +2375,14 @@ html.intro .hero__dots { animation-delay: 1.35s; }
   .fx-par { --fx-base: 1.12; scale: var(--fx-base); translate: 0 var(--py, 0px); }
 }
 
-/* Лічильники — цифри однакової ширини, щоб число не «стрибало» */
-.fx-count { font-variant-numeric: tabular-nums; }
-
 /* Підсвітка тексту по словах */
 .fx-hl { transition: opacity .3s linear; }
 
 /* Нахил карток + відблиск за курсором */
 .fx-tilt { position: relative; transform-style: flat; transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .35s, border-color .35s, background-color .35s; }
 .fx-tilt.is-tilt { transition: transform .12s linear, box-shadow .35s, border-color .35s, background-color .35s; }
+/* поки картка зʼявляється (.rv з main.js) — її власний перехід з поступовою появою і затримкою */
+.fx-tilt.rv { transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--rv-delay, 0s); }
 .fx-glare {
   position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
   background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 60%);
@@ -2396,10 +2395,10 @@ html.intro .hero__dots { animation-delay: 1.35s; }
 .btn--primary::after {
   content: ""; position: absolute; top: -10%; bottom: -10%; left: -70%; z-index: -1; width: 45%; pointer-events: none;
   background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .38), rgba(255, 255, 255, 0));
-  transform: skewX(-22deg); transition: left .8s cubic-bezier(.2, .8, .2, 1);
+  transform: skewX(-22deg); /* без transition у звичайному стані: коли курсор іде з кнопки, блик миттєво повертається за лівий край (невидимо), а не біжить назад */
 }
 @media (hover: hover) {
-  .btn--primary:hover::after { left: 130%; }
+  .btn--primary:hover::after { left: 130%; transition: left .8s cubic-bezier(.2, .8, .2, 1); }
   .btn:hover svg[height="17"] { transform: translateY(3px); }
   /* підкреслення пунктів меню — «вибігає» зліва */
   .nav__link { position: relative; }
