@@ -1101,13 +1101,8 @@ a.pagination__item:hover, button.pagination__item:hover { border-color: var(--c-
 .contacts__photo img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Карта: картинка-заглушка → Google-карта після кліку */
-.map-box { position: relative; aspect-ratio: 1290 / 466; margin-top: 61px; overflow: hidden; border-radius: var(--radius); background: var(--c-light); cursor: pointer; }
-.map-box__img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
-.map-box:hover .map-box__img { transform: scale(1.02); }
-.map-box__btn { position: absolute; left: 24px; bottom: 24px; gap: 10px; box-shadow: 0 8px 24px rgba(0, 24, 29, .16); }
+.map-box { position: relative; aspect-ratio: 1290 / 466; margin-top: 61px; overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
 .map-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.map-box.is-loaded { cursor: auto; }
-.map-box.is-loaded .map-box__btn { display: none; }
 
 .contacts__socials-title { margin-top: 94px; }
 .social-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 41px; padding: 19px 0; border-radius: var(--radius); background: var(--c-white); }
@@ -1880,7 +1875,6 @@ html.lenis, html.lenis body { height: auto; }
   .office__btn { width: 100%; min-width: 0; margin-top: 4px; }
   .contacts__photo { border-radius: 14px; aspect-ratio: 4 / 3; }
   .map-box { aspect-ratio: 4 / 3; margin-top: 28px; border-radius: 14px; }
-  .map-box__btn { left: 12px; right: 12px; bottom: 12px; height: 46px; white-space: normal; }
   .contacts__socials-title { margin-top: 48px; }
   .social-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; border-radius: 14px; }
   .social-cards li + li { border-left: 0; }
@@ -2398,7 +2392,7 @@ html.intro .hero__dots { animation-delay: 1.35s; }
 /* Курсор (лише миша, ≥1024px; у модалках і на генплані — звичайний) */
 html.fx-cursor-on, html.fx-cursor-on * { cursor: none !important; }
 html.fx-cursor-on input, html.fx-cursor-on textarea, html.fx-cursor-on [contenteditable] { cursor: text !important; }
-html.fx-cursor-on select, html.fx-cursor-on iframe, html.fx-cursor-on .map, html.fx-cursor-on .map * { cursor: auto !important; }
+html.fx-cursor-on select, html.fx-cursor-on iframe, html.fx-cursor-on .map, html.fx-cursor-on .map *, html.fx-cursor-on .map-box { cursor: auto !important; }
 .fx-cursor { position: fixed; top: 0; left: 0; z-index: 10002; pointer-events: none; transition: opacity .3s; }
 .fx-cursor.is-hidden, .fx-cursor.is-text { opacity: 0; }
 .fx-cursor__dot, .fx-cursor__ring { position: fixed; top: 0; left: 0; border-radius: 50%; will-change: translate; }

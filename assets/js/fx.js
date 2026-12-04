@@ -365,7 +365,7 @@
   doc.addEventListener('pointerover', function (e) {
     if (!enabled) return;
     var t = e.target;
-    var text = t.closest && t.closest('input, textarea, select, [contenteditable], iframe, .map');
+    var text = t.closest && t.closest('input, textarea, select, [contenteditable], iframe, .map, .map-box');
     var lab = t.closest && t.closest('[data-cursor]');
     if (lab && lab.closest('.carousel.is-static')) lab = null; // усі картки вміщаються — гортати нічого
     var hov = t.closest && t.closest('a, button, [role="button"], label, summary, .slot, .method, .filter, .tabs__btn');

@@ -657,20 +657,6 @@
     });
   })();
 
-  /* ---------- Карта в «Контактах»: Google-карта вантажиться лише після кліку ---------- */
-  $$('[data-map-src]').forEach(function (box) {
-    box.addEventListener('click', function () {
-      if (box.classList.contains('is-loaded')) return;
-      var f = document.createElement('iframe');
-      f.src = box.getAttribute('data-map-src');
-      f.title = 'Карта: відділ продажу Smart House';
-      f.allowFullscreen = true;
-      f.referrerPolicy = 'no-referrer-when-downgrade';
-      box.appendChild(f);
-      box.classList.add('is-loaded');
-    });
-  });
-
   /* ---------- Модальні вікна ---------- */
   function openModal(dialog) {
     if (!dialog || dialog.open) return;
