@@ -143,7 +143,7 @@
     el.classList.add('fx-curtain');
     whenSeen(el, function () {
       el.classList.add('is-shown');
-      setTimeout(function () { el.classList.add('is-done'); }, 1500);
+      setTimeout(function () { el.classList.add('is-done'); }, 1700);
     }, el.parentElement);
   });
 
@@ -349,8 +349,9 @@
   function loop() {
     rx += (mx - rx) * 0.2;
     ry += (my - ry) * 0.2;
-    dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
-    ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
+    // позиція — через translate (не transform): scale при наведенні/кліку тоді масштабує коло навколо його центру, а не зсуває його
+    dot.style.translate = mx + 'px ' + my + 'px';
+    ring.style.translate = rx.toFixed(1) + 'px ' + ry.toFixed(1) + 'px';
     if (Math.abs(mx - rx) > 0.1 || Math.abs(my - ry) > 0.1) requestAnimationFrame(loop);
     else running = false;
   }

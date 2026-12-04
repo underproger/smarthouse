@@ -1392,7 +1392,7 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes ring-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.65); opacity: 0; } }
 .cb__status { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 18px; color: var(--c-light); }
 .cb__status::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--c-muted); }
-.cb__status.is-open::before { background: #3ddc84; box-shadow: 0 0 0 4px rgba(61, 220, 132, .18); }
+.cb__status.is-open::before { content: none; } /* у робочий час — без крапки-індикатора */
 .cb__status.is-closed::before { background: #f5a623; box-shadow: 0 0 0 4px rgba(245, 166, 35, .18); }
 .cb__title { position: relative; margin-top: 22px; font-size: 32px; line-height: 38px; font-weight: 600; }
 .cb__sub { margin-top: 8px; font-size: 16px; line-height: 22px; color: var(--c-light); }
@@ -2367,8 +2367,9 @@ html.intro .hero__dots { animation-delay: 1.35s; }
 .fx-curtain { clip-path: inset(100% 0 0 0 round var(--radius)); transition: clip-path 1.15s cubic-bezier(.16, 1, .3, 1); } /* ease-out: рух видно одразу, без «порожньої» паузи */
 .fx-curtain.is-shown { clip-path: inset(0 0 0 0 round var(--radius)); }
 .fx-curtain.is-done { clip-path: none; }
-.fx-curtain img { scale: calc(var(--fx-base, 1) * 1.18); transition: scale 1.6s cubic-bezier(.16, 1, .3, 1); }
-.fx-curtain.is-shown img { scale: var(--fx-base, 1); }
+/* лише поки йде поява: після неї (is-done) у фото знову власні переходи — плавний зум при наведенні */
+.fx-curtain:not(.is-done) img { scale: calc(var(--fx-base, 1) * 1.18); transition: scale 1.6s cubic-bezier(.16, 1, .3, 1), transform 1s var(--ease); }
+.fx-curtain.is-shown:not(.is-done) img { scale: var(--fx-base, 1); }
 
 /* Паралакс фото (fx.js пише --py; лише ≥1024px) */
 @media (min-width: 1024px) {
@@ -2415,7 +2416,7 @@ html.fx-cursor-on input, html.fx-cursor-on textarea, html.fx-cursor-on [contente
 html.fx-cursor-on select, html.fx-cursor-on iframe, html.fx-cursor-on .map, html.fx-cursor-on .map * { cursor: auto !important; }
 .fx-cursor { position: fixed; top: 0; left: 0; z-index: 10002; pointer-events: none; transition: opacity .3s; }
 .fx-cursor.is-hidden, .fx-cursor.is-text { opacity: 0; }
-.fx-cursor__dot, .fx-cursor__ring { position: fixed; top: 0; left: 0; border-radius: 50%; will-change: transform; }
+.fx-cursor__dot, .fx-cursor__ring { position: fixed; top: 0; left: 0; border-radius: 50%; will-change: translate; }
 .fx-cursor__dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--c-accent); transition: opacity .25s, scale .25s; }
 .fx-cursor__ring {
   display: grid; place-items: center; width: 38px; height: 38px; margin: -19px 0 0 -19px;
