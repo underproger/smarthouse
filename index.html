@@ -180,37 +180,42 @@
     </div>
 
     <!-- ===== Переваги локації (плитки) ===== -->
-    <section class="features" id="features" aria-label="Що є в комплексі">
-      <ul class="features__list">
-        <li class="feature">
-          <img class="feature__img" src="assets/img/features/sea.webp" width="720" height="904" alt="" loading="lazy">
-          <div class="feature__body">
-            <svg class="feature__icon" width="40" height="40" aria-hidden="true"><use href="#i-f-sea"/></svg>
-            <h2 class="feature__title">Розташування<br> на березі моря</h2>
-          </div>
-        </li>
-        <li class="feature">
-          <img class="feature__img" src="assets/img/features/terrace.webp" width="715" height="897" alt="" loading="lazy">
-          <div class="feature__body">
-            <svg class="feature__icon" width="40" height="40" aria-hidden="true"><use href="#i-f-terrace"/></svg>
-            <h2 class="feature__title">Тераси<br> та патіо</h2>
-          </div>
-        </li>
-        <li class="feature">
-          <img class="feature__img" src="assets/img/features/pool.webp" width="704" height="887" alt="" loading="lazy">
-          <div class="feature__body">
-            <svg class="feature__icon" width="40" height="40" aria-hidden="true"><use href="#i-f-pool"/></svg>
-            <h2 class="feature__title">Власний басейн.<br> Зона відпочинку</h2>
-          </div>
-        </li>
-        <li class="feature">
-          <img class="feature__img" src="assets/img/features/cafe.webp" width="565" height="708" alt="" loading="lazy">
-          <div class="feature__body">
-            <svg class="feature__icon" width="40" height="40" aria-hidden="true"><use href="#i-f-cafe"/></svg>
-            <h2 class="feature__title">Кафе та<br> комерція</h2>
-          </div>
-        </li>
-      </ul>
+    <!-- На телефоні — карусель карток (свайп, стрілка, точки); на десктопі — 4 фото в ряд -->
+    <section class="features" id="features" aria-label="Що є в комплексі" data-carousel data-carousel-loop>
+      <div class="features__stage">
+        <ul class="features__list" data-carousel-track>
+          <li class="feature">
+            <img class="feature__img" src="assets/img/features/sea.webp" width="720" height="904" alt="" loading="lazy">
+            <div class="feature__body">
+              <svg class="feature__icon" width="40" height="40" aria-hidden="true"><use href="#i-f-sea"/></svg>
+              <h2 class="feature__title">Розташування<br> на березі моря</h2>
+            </div>
+          </li>
+          <li class="feature">
+            <img class="feature__img" src="assets/img/features/terrace.webp" width="715" height="897" alt="" loading="lazy">
+            <div class="feature__body">
+              <svg class="feature__icon" width="40" height="40" aria-hidden="true"><use href="#i-f-terrace"/></svg>
+              <h2 class="feature__title">Тераси<br> та патіо</h2>
+            </div>
+          </li>
+          <li class="feature">
+            <img class="feature__img" src="assets/img/features/pool.webp" width="704" height="887" alt="" loading="lazy">
+            <div class="feature__body">
+              <svg class="feature__icon" width="40" height="40" aria-hidden="true"><use href="#i-f-pool"/></svg>
+              <h2 class="feature__title">Власний басейн.<br> Зона відпочинку</h2>
+            </div>
+          </li>
+          <li class="feature">
+            <img class="feature__img" src="assets/img/features/cafe.webp" width="565" height="708" alt="" loading="lazy">
+            <div class="feature__body">
+              <svg class="feature__icon" width="40" height="40" aria-hidden="true"><use href="#i-f-cafe"/></svg>
+              <h2 class="feature__title">Кафе та<br> комерція</h2>
+            </div>
+          </li>
+        </ul>
+        <button class="features__next" type="button" aria-label="Наступна перевага" data-carousel-next><svg width="18" height="9" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+      </div>
+      <div class="dots features__dots" data-carousel-dots></div>
     </section>
 
     <!-- ===== Про комплекс ===== -->
@@ -539,7 +544,7 @@
       <div class="container footer__bottom-inner">
         <p class="footer__copy">© <span data-year>2026</span> Smart House</p>
         <a class="footer__policy" href="#">Політика конфіденційності</a>
-        <a class="footer__dev" href="https://impulse-design.com.ua/" target="_blank" rel="noopener">Розробка сайту — <span class="footer__dev-name">Impulse Design</span></a>
+        <a class="footer__dev" href="https://impulse-design.com.ua/" target="_blank">Розробка сайту — <span class="footer__dev-name">Impulse Design</span></a>
         <!-- TODO: посилання на соцмережі -->
         <ul class="socials">
           <li><a class="socials__link" href="#" aria-label="Facebook" target="_blank" rel="noopener"><svg width="12" height="21" aria-hidden="true"><use href="#i-facebook"/></svg></a></li>

@@ -236,6 +236,7 @@
     var next = $('[data-carousel-next]', root);
     var dotsWrap = $('[data-carousel-dots]', root);
     var thumb = $('[data-carousel-progress]', root); // смуга прогресу замість точок
+    var loop = root.hasAttribute('data-carousel-loop'); // стрілка «вперед» на останній картці повертає до першої
     var cards = Array.prototype.slice.call(track.children);
     var dots = [], step = 1, pages = 1, ticking = false;
 
@@ -276,11 +277,11 @@
         thumb.style.transform = 'translateX(' + (pos * (pages - 1) * 100) + '%)';
       }
       if (prev) prev.disabled = track.scrollLeft < 4;
-      if (next) next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
+      if (next) next.disabled = !loop && track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
     }
     track.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
     if (prev) prev.addEventListener('click', function () { go(current() - 1); });
-    if (next) next.addEventListener('click', function () { go(current() + 1); });
+    if (next) next.addEventListener('click', function () { var c = current(); go(loop && c >= pages - 1 ? 0 : c + 1); });
 
     // Перетягування мишею
     var startX = 0, startScroll = 0, dragging = false, moved = false;
@@ -361,13 +362,18 @@
     function layoutPin() {
       if (!pin) return;
       pin.style.height = '';
+      root.style.top = '';
       section.classList.remove('is-pinned');
       var header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 80;
       pinned = wide.matches && root.offsetHeight + header + 40 <= window.innerHeight;
       if (!pinned) return;
       section.classList.add('is-pinned');
-      step = Math.round(window.innerHeight * 0.55);
-      pin.style.height = Math.round(root.offsetHeight + step * (tabs.length - 0.4)) + 'px';
+      // картка закріплюється по центру вільної висоти під шапкою — без порожнечі лише знизу
+      var free = window.innerHeight - header - root.offsetHeight;
+      root.style.top = Math.round(header + Math.max(20, free / 2)) + 'px';
+      step = Math.round(window.innerHeight * 0.5);
+      // висота «доріжки» = картка + крок на кожну наступну вкладку; після останньої вкладки блок одразу відпускається
+      pin.style.height = Math.round(root.offsetHeight + step * (tabs.length - 1)) + 'px';
       onScroll();
     }
     var lockTimer = 0; // поки йде програмна прокрутка після кліку по вкладці — вкладку не перемикаємо (без «миготіння»)
@@ -375,13 +381,13 @@
       raf = 0;
       if (!pinned || lockTimer) return;
       var offset = stickyTop() - pin.getBoundingClientRect().top; // > 0 — картка вже закріплена
-      var idx = Math.max(0, Math.min(tabs.length - 1, Math.floor(offset / step)));
+      var idx = Math.max(0, Math.min(tabs.length - 1, Math.round(offset / step)));
       if (!tabs[idx].classList.contains('is-active')) select(tabs[idx]);
     }
     function go(tab, focus) {
       if (!pinned) { select(tab, focus); return; }
       var idx = tabs.indexOf(tab);
-      var target = window.pageYOffset + pin.getBoundingClientRect().top - stickyTop() + idx * step + Math.round(step * 0.3);
+      var target = window.pageYOffset + pin.getBoundingClientRect().top - stickyTop() + idx * step;
       select(tab, focus);
       clearTimeout(lockTimer);
       lockTimer = setTimeout(function () { lockTimer = 0; onScroll(); }, reduceMotion ? 50 : 1100);
