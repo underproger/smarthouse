@@ -1508,23 +1508,38 @@ html.lenis, html.lenis body { height: auto; }
   .rq__methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
+  /* Телефон: модалки вміщаються в екран без прокрутки — прибрано декоративне й другорядне
+     (фото й переваги, «Заявка на підбір», підзаголовки, видимі підписи полів — замість них плейсхолдери) */
   .modal--form { padding: 12px; }
-  .lead-form.cb { width: calc(100vw - 24px); max-width: 480px; padding: 26px 20px 22px; }
-  .cb__title { margin-top: 18px; font-size: 26px; line-height: 32px; }
-  .cb__sub { font-size: 15px; line-height: 21px; }
-  .slots__list { gap: 6px; }
-  .slot span { padding: 0 4px; font-size: 13px; }
+  .lead-form.cb { width: calc(100vw - 24px); max-width: 480px; padding: 20px 18px 18px; }
+  .cb__badge { width: 42px; height: 42px; }
+  .cb__badge svg { width: 18px; height: 18px; }
+  .cb__status { font-size: 13px; line-height: 17px; }
+  .cb__title { margin-top: 14px; font-size: 24px; line-height: 30px; }
+  .cb__sub { display: none; }
+  .lead-form.cb > .field:first-of-type { margin-top: 10px; }
+  .slots { margin-top: 18px; }
+  .slots__list { gap: 6px; margin-top: 8px; }
+  .slot span { height: 40px; padding: 0 4px; font-size: 13px; }
+  .cb .lead-form__submit { margin-top: 18px; height: 52px; }
+  .cb__alt { margin-top: 10px; }
+  .cb .lead-form__note, .rq .lead-form__note { margin-top: 6px; font-size: 11px; line-height: 14px; }
   .rq { grid-template-columns: minmax(0, 1fr); width: calc(100vw - 24px); max-width: 560px; border-radius: 20px; }
-  .rq__aside { height: 150px; padding: 18px 20px; }
-  .rq__img { object-position: 30% 60%; }
-  .rq__perks { display: none; }
-  .rq__lead { margin-top: 6px; padding-right: 44px; font-size: 20px; line-height: 25px; }
-  .rq .modal__close { background: rgba(255, 255, 255, .92); }
-  .lead-form.rq__form { padding: 22px 20px; }
-  .rq__title { padding-right: 0; font-size: 24px; line-height: 30px; }
-  .rq__sub { font-size: 15px; line-height: 21px; }
-  .rq__row { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
-  .rq__row + .box-field { margin-top: 12px; }
+  .rq__aside, .rq__step, .rq__sub { display: none; }
+  .lead-form.rq__form { padding: 20px 18px 18px; }
+  .rq__title { padding-right: 44px; margin-top: 0; font-size: 24px; line-height: 30px; }
+  .rq__row { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+  .rq__row + .box-field, .rq .box-field { margin-top: 10px; }
+  .rq__row .box-field { margin-top: 0; }
+  .rq .box-field .box-field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* підпис лишається для скрінрідерів */
+  .rq .box-field__input { height: 46px; }
+  .rq .box-field__area { height: 46px; min-height: 46px; padding-top: 12px; padding-bottom: 12px; resize: none; }
+  .rq__contact { margin-top: 12px; }
+  .rq__contact .box-field__label { margin-bottom: 6px; font-size: 13px; line-height: 16px; }
+  .rq__methods { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .method__in { height: 42px; gap: 0; padding: 0; font-size: 0; } /* лише іконки месенджерів, назва — для скрінрідерів */
+  .method__icon { width: 26px; height: 26px; }
+  .rq .lead-form__submit { margin-top: 14px; height: 52px; }
   /* «Дякуємо» на телефоні: форма згортається, щоб повідомлення не опинилося за межами екрана */
   .modal .lead-form.is-done > :not(.lead-form__success):not(.modal__close) { display: none; }
   .modal .lead-form.is-done .lead-form__success { position: relative; inset: auto; min-height: 380px; padding: 32px 8px; }
@@ -2405,7 +2420,7 @@ html.intro .hero__dots { animation-delay: 1.35s; }
 }
 @media (hover: hover) {
   .btn--primary:hover::after { left: 130%; transition: left .8s cubic-bezier(.2, .8, .2, 1); }
-  .btn:hover svg[height="17"] { transform: translateY(3px); }
+  .btn:hover svg[height="17"] { transform: translateY(3px); } /* «Площі та умови» — у макеті стрілка вниз */
   /* підкреслення пунктів меню — «вибігає» зліва */
   .nav__link { position: relative; }
   .nav__link::after {
