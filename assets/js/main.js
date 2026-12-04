@@ -351,10 +351,7 @@
         var panel = document.getElementById(t.getAttribute('aria-controls'));
         if (!panel) return;
         if (on && panel.hidden) {
-          panel.hidden = false;
-          panel.classList.remove('is-entering');
-          void panel.offsetWidth;
-          panel.classList.add('is-entering');
+          panel.hidden = false; // поява — CSS-переходи (style.css, «Плавна зміна вкладок»)
           $$('img', panel).slice(0, 2).forEach(function (img) { img.loading = 'eager'; });
         } else if (!on) {
           panel.hidden = true;
@@ -367,26 +364,43 @@
         list.scrollTo({ left: tab.offsetLeft - 20, behavior: reduceMotion ? 'auto' : 'smooth' });
       }
     }
-    /* Десктоп (≥1024 і картка вміщується у вікно): картка закріплюється, вкладки змінюються прокруткою сторінки.
-       Кожна вкладка — ~55% висоти вікна прокрутки. Клік по вкладці прокручує сторінку до її «кроку». */
+    /* Картка закріплюється, вкладки змінюються прокруткою сторінки (десктоп і телефон, якщо картка вміщується у вікно;
+       на телефоні — компактний вигляд і стиснуте фото). Крок — ~половина висоти вікна. Клік по вкладці прокручує до її «кроку». */
     var pin = $('[data-formats-pin]');
     var section = root.closest('.formats');
     var wide = window.matchMedia('(min-width: 1024px)');
     var pinned = false, step = 0, raf = 0;
     function stickyTop() { return parseFloat(getComputedStyle(root).top) || 0; }
+    var lastW = 0, lastH = 0;
     function layoutPin() {
       if (!pin) return;
+      lastW = window.innerWidth; lastH = window.innerHeight;
       pin.style.height = '';
       root.style.top = '';
+      root.style.removeProperty('--fmt-h');
       section.classList.remove('is-pinned');
       var header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 80;
-      pinned = wide.matches && root.offsetHeight + header + 40 <= window.innerHeight;
-      if (!pinned) return;
+      var compact = !wide.matches; // телефон / планшет
+      var gap = compact ? 12 : 20;
+      if (compact) {
+        // компактний вигляд закріпленої картки (кнопки в ряд, менші відступи) + фото стискається,
+        // щоб уся картка вміщалась між шапкою і низом екрана; якщо фото вийшло б надто низьким — без закріплення
+        section.classList.add('is-pinned');
+        var vp = $('.format:not([hidden]) .slider__viewport', root);
+        if (vp) {
+          var imgH = vp.offsetHeight;
+          var fit = Math.floor(window.innerHeight - header - gap * 2 - (root.offsetHeight - imgH));
+          if (fit < imgH) root.style.setProperty('--fmt-h', Math.max(fit, 0) + 'px');
+          if (fit < 150) { section.classList.remove('is-pinned'); root.style.removeProperty('--fmt-h'); pinned = false; return; }
+        }
+      }
+      pinned = root.offsetHeight + header + gap * 2 <= window.innerHeight;
+      if (!pinned) { section.classList.remove('is-pinned'); root.style.removeProperty('--fmt-h'); document.documentElement.classList.remove('is-formats-pinned'); return; }
       section.classList.add('is-pinned');
       // картка закріплюється по центру вільної висоти під шапкою — без порожнечі лише знизу
       var free = window.innerHeight - header - root.offsetHeight;
-      root.style.top = Math.round(header + Math.max(20, free / 2)) + 'px';
-      step = Math.round(window.innerHeight * 0.5);
+      root.style.top = Math.round(header + Math.max(gap, free / 2)) + 'px';
+      step = Math.round(window.innerHeight * (compact ? 0.45 : 0.5));
       // висота «доріжки» = картка + крок на кожну наступну вкладку; після останньої вкладки блок одразу відпускається
       pin.style.height = Math.round(root.offsetHeight + step * (tabs.length - 1)) + 'px';
       onScroll();
@@ -396,6 +410,8 @@
       raf = 0;
       if (!pinned || lockTimer) return;
       var offset = stickyTop() - pin.getBoundingClientRect().top; // > 0 — картка вже закріплена
+      // на телефоні, поки картка закріплена, ховаємо кнопку «нагору» — вона перекривала кнопку «Отримати консультацію»
+      document.documentElement.classList.toggle('is-formats-pinned', !wide.matches && offset > -40 && offset < pin.offsetHeight - root.offsetHeight + 40);
       var idx = Math.max(0, Math.min(tabs.length - 1, Math.round(offset / step)));
       if (!tabs[idx].classList.contains('is-active')) select(tabs[idx]);
     }
@@ -421,7 +437,12 @@
       });
     });
     moveBar();
-    window.addEventListener('resize', function () { moveBar(); layoutPin(); });
+    window.addEventListener('resize', function () {
+      moveBar();
+      // на телефоні панель браузера при прокрутці змінює висоту вікна — через це не перебудовуємо (інакше сторінка «стрибає»)
+      if (!wide.matches && window.innerWidth === lastW && Math.abs(window.innerHeight - lastH) < 160) return;
+      layoutPin();
+    });
     window.addEventListener('scroll', function () { if (pinned && !raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveBar(); layoutPin(); });
     window.addEventListener('load', layoutPin);
