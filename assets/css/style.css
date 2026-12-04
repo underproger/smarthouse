@@ -2245,6 +2245,8 @@ html.lenis, html.lenis body { height: auto; }
     display: flex; gap: 12px; padding: 0 var(--gutter); overflow-x: auto; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
+  .features__list { overflow-y: hidden; } /* лише горизонтальна прокрутка (overflow-x: auto інакше вмикає й вертикальну) */
+  .features__list .feature.rv { transform: none; } /* картки зʼявляються без зсуву вниз — інакше вони виходили за стрічку і та гортались вертикально */
   .features__list::-webkit-scrollbar { display: none; }
   .features__list.is-grab { scroll-snap-type: none; }
   .feature { flex: 0 0 100%; height: clamp(260px, 80vw, 360px); border-radius: 24px; scroll-snap-align: start; } /* без тіні: стрічка прокрутки обрізала її в сіру смугу з різкою межею */
