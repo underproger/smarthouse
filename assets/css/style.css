@@ -237,7 +237,7 @@ svg use { fill: currentColor; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 52px; }
 .hero__dots { position: absolute; left: var(--gutter); bottom: 101px; }
 /* Елементи мобільного першого екрана (макет 12.2026) — на десктопі сховані */
-.hero__arrow, .stats__icon--m, .stats__more, .stats__down { display: none; }
+.hero__arrow, .stats__icon.stats__icon--m, .stats__more, .stats__down { display: none; } /* --m — іконки лише для мобільної картки цифр (на десктопі за макетом іконка тільки в першій колонці) */
 
 /* Поява першого екрана */
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
@@ -285,7 +285,7 @@ svg use { fill: currentColor; }
    Про комплекс
    ========================================================================== */
 .about { padding: 77px 0 99px; }
-.about__grid { display: grid; grid-template-columns: minmax(0, calc(566 * var(--px))) minmax(0, calc(627 * var(--px))); justify-content: space-between; align-items: start; gap: 40px; }
+.about__grid { display: grid; grid-template-columns: minmax(0, calc(566 * var(--px))) minmax(0, calc(627 * var(--px))); justify-content: space-between; align-items: center; gap: 40px; } /* текст по центру висоти слайдера */
 .about__title { display: flex; flex-direction: column; font-weight: 600; }
 .about__brand { font-size: clamp(40px, 4.51vw, 65px); line-height: 1; text-transform: uppercase; color: var(--c-accent); }
 .about__lead { margin-top: 7px; max-width: 520px; font-size: clamp(24px, 2.5vw, 36px); line-height: 1.11; color: var(--c-dark); }
@@ -2161,7 +2161,6 @@ html.lenis, html.lenis body { height: auto; }
   .hero__brand { font-size: clamp(46px, 14.6vw, 62px); line-height: .96; font-weight: 700; letter-spacing: -.01em; }
   .hero__brand-accent { color: #f1e8d6; }
   .hero__dash { display: none; } /* тире в кінці заголовка на вузькому екрані переноситься окремим рядком — роль роздільника виконує лінія під підзаголовком */
-  .stats__card--3 .stats__icon { display: none; } /* «Про забудовника»: іконка лише в першій колонці — у рядку з трьох виглядає нерівно */
   .hero__subtitle { margin-top: 12px; font-size: clamp(19px, 5.6vw, 24px); line-height: 1.25; font-weight: 400; }
   .hero__text { margin-top: 16px; max-width: none; font-size: 15px; line-height: 22px; color: rgba(255, 255, 255, .84); }
   .hero--house .hero__text { margin-top: 16px; }
@@ -2220,6 +2219,13 @@ html.lenis, html.lenis body { height: auto; }
   .stats__card--links .stats__value b + .stats__unit--inline { margin-left: -2px; }
   .stats__card--links .stats__value b:has(+ .stats__unit--inline) { display: inline; }
   .stats__card--links .stats__label, .stats__card--3 .stats__label { margin-top: 4px; font-size: 12px; line-height: 15px; color: var(--c-muted); }
+  /* «Будинок»: підпис («Статус», «Планова здача»…) — під значенням, як на головній */
+  .stats__card--house.stats__card--links .stats__item { display: flex; }
+  .stats__card--house.stats__card--links .stats__item > div { display: flex; flex-direction: column-reverse; }
+  .stats__card--house.stats__card--links .stats__caption { margin-top: 4px; font-size: 12px; line-height: 15px; color: var(--c-muted); }
+  .stats__card--house.stats__card--links .stats__big, .stats__card--house.stats__card--links .stats__value { margin-top: 0; font-size: 15px; line-height: 19px; font-weight: 600; white-space: normal; }
+  .stats__card--house.stats__card--links .stats__value b { display: inline; font-size: 15px; line-height: 19px; }
+  .stats__card--houses .stats__value b { font-size: 17px; } /* «Smart-45» вміщується в колонку */
   .stats__down {
     display: flex; align-items: center; justify-content: center; width: 58px; height: 42px; margin: 18px auto 0;
     border-radius: 21px; color: var(--c-dark); background: var(--c-white); box-shadow: 0 8px 22px rgba(0, 30, 36, .12);
@@ -2236,19 +2242,19 @@ html.lenis, html.lenis body { height: auto; }
   }
   .features__list::-webkit-scrollbar { display: none; }
   .features__list.is-grab { scroll-snap-type: none; }
-  .feature { flex: 0 0 100%; height: clamp(320px, 104vw, 460px); border-radius: 24px; scroll-snap-align: start; box-shadow: 0 14px 34px rgba(0, 30, 36, .14); }
+  .feature { flex: 0 0 100%; height: clamp(260px, 80vw, 360px); border-radius: 24px; scroll-snap-align: start; box-shadow: 0 14px 34px rgba(0, 30, 36, .14); }
   .feature::after { background: linear-gradient(180deg, rgba(0, 24, 29, 0) 42%, rgba(0, 24, 29, .82) 100%); }
   .feature__body { left: 20px; right: 84px; bottom: 22px; flex-direction: column; align-items: flex-start; gap: 10px; }
   .feature__icon { width: 34px; height: 34px; }
-  .feature__title { font-size: 26px; line-height: 30px; font-weight: 600; text-transform: none; }
+  .feature__title { font-size: 22px; line-height: 26px; font-weight: 600; text-transform: none; }
   .features__next {
     position: absolute; right: calc(var(--gutter) + 18px); bottom: 44px; z-index: 3; display: grid; place-items: center;
-    width: 48px; height: 48px; border-radius: 50%; color: var(--c-dark); background: var(--c-white);
+    width: 44px; height: 44px; border-radius: 50%; color: var(--c-dark); background: var(--c-white);
     box-shadow: 0 8px 20px rgba(0, 24, 29, .25); transition: transform .25s var(--ease);
   }
   .features__next svg { fill: currentColor; }
   .features__next:active { transform: scale(.94); }
-  .features__dots { display: flex; justify-content: center; gap: 10px; margin-top: -4px; }
+  .features__dots { position: relative; z-index: 2; display: flex; justify-content: center; gap: 10px; margin-top: -4px; padding-bottom: 12px; }
   .features__dots .dots__btn { position: relative; width: 8px; height: 8px; padding: 0; border-radius: 4px; background-color: #c9d6d9; transition: width .3s, background-color .3s; }
   .features__dots .dots__btn::before { content: ""; position: absolute; inset: -10px -5px; } /* більша зона натискання */
   .features__dots .dots__btn.is-active { width: 26px; background-color: var(--c-dark); }
@@ -2285,6 +2291,9 @@ html.lenis, html.lenis body { height: auto; }
   .stats__pre, .stats__unit { display: inline; }
   .stats__card--links .stats__value { font-size: 16px; line-height: 22px; font-weight: 600; }
   .stats__card--links .stats__label { margin-top: 0; }
+  .stats__card--house.stats__card--links .stats__caption { margin-top: 0; }
+  .stats__card--house.stats__card--links .stats__big, .stats__card--house.stats__card--links .stats__value, .stats__card--house.stats__card--links .stats__value b { font-size: 17px; line-height: 22px; }
+  .stats__card--houses .stats__value b { font-size: 18px; }
   .stats__more { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; margin-left: auto; color: var(--c-muted); }
   .stats__more svg { fill: currentColor; }
   .stats__more::after { content: ""; position: absolute; inset: 0; } /* весь рядок клікабельний */

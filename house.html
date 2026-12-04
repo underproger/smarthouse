@@ -140,12 +140,41 @@
     <!-- ===== Ключові дані ===== -->
     <div class="stats">
       <div class="container">
-        <dl class="stats__card stats__card--house">
-          <div class="stats__item"><dt class="stats__caption">Статус</dt><dd class="stats__big">будується</dd></div>
-          <div class="stats__item"><dt class="stats__caption">Планова здача</dt><dd class="stats__big">IV квартал 2028</dd></div>
-          <div class="stats__item"><dt class="stats__caption">Поверховість</dt><dd class="stats__big">5 поверхів</dd></div>
-          <div class="stats__item"><dt class="stats__caption">Ціна за апартамент</dt><dd class="stats__value">від <b>18&nbsp;300&nbsp;$</b></dd></div>
-        </dl>
+        <!-- Як на головній: на телефоні в кожного пункту іконка, на вузьких — список із переходами (шеврон) -->
+        <ul class="stats__card stats__card--house stats__card--links">
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="28" height="24" aria-hidden="true"><use href="#i-spec-walls"/></svg></span>
+            <div>
+              <p class="stats__caption">Статус</p>
+              <p class="stats__big">будується</p>
+            </div>
+            <a class="stats__more" href="#stages" aria-label="Етапи будівництва"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="28" height="29" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+            <div>
+              <p class="stats__caption">Планова здача</p>
+              <p class="stats__big">IV квартал 2028</p>
+            </div>
+            <a class="stats__more" href="#stages" aria-label="Етапи будівництва"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="29" height="28" aria-hidden="true"><use href="#i-building"/></svg></span>
+            <div>
+              <p class="stats__caption">Поверховість</p>
+              <p class="stats__big">5 поверхів</p>
+            </div>
+            <a class="stats__more" href="#view" aria-label="Як виглядатиме будинок"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="30" height="30" aria-hidden="true"><use href="#i-coins"/></svg></span>
+            <div>
+              <p class="stats__caption">Ціна за апартамент</p>
+              <p class="stats__value">від <b>18&nbsp;300&nbsp;$</b></p>
+            </div>
+            <a class="stats__more" href="#formats" aria-label="Формати апартаментів і ціни"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </li>
+        </ul>
       </div>
     </div>
 

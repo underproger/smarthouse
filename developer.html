@@ -144,25 +144,31 @@
     <!-- ===== Цифри ===== -->
     <div class="stats">
       <div class="container">
-        <ul class="stats__card stats__card--3">
+        <!-- Як на головній: на телефоні в кожного пункту іконка, на вузьких — список із переходами (шеврон) -->
+        <ul class="stats__card stats__card--3 stats__card--links">
           <li class="stats__item">
             <span class="stats__icon"><svg width="32" height="31" aria-hidden="true"><use href="#i-building"/></svg></span>
             <div>
-              <p class="stats__value"><b>3</b> будинки</p>
+              <p class="stats__value"><b>3</b> <span class="stats__unit">будинки</span></p>
               <p class="stats__label">здано під час війни</p>
             </div>
+            <a class="stats__more" href="houses.html" aria-label="Здані будинки"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
           </li>
           <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="24" height="29" aria-hidden="true"><use href="#i-shield"/></svg></span>
             <div>
-              <p class="stats__value"><b>20</b> років</p>
+              <p class="stats__value"><b>20</b> <span class="stats__unit">років</span></p>
               <p class="stats__label">на ринку</p>
             </div>
+            <a class="stats__more" href="#trust" aria-label="Чому нам довіряють"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
           </li>
           <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="28" height="28" aria-hidden="true"><use href="#i-area"/></svg></span>
             <div>
               <p class="stats__value"><b>200&nbsp;000+</b></p>
               <p class="stats__label">м² реалізовано</p>
             </div>
+            <a class="stats__more" href="complex.html#objects" aria-label="Обʼєкти Smart House"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
           </li>
         </ul>
       </div>

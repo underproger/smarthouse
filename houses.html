@@ -137,11 +137,40 @@
     <!-- ===== Цифри ===== -->
     <div class="stats">
       <div class="container">
-        <ul class="stats__card stats__card--4 stats__card--houses">
-          <li class="stats__item"><div><p class="stats__value"><b>17</b></p><p class="stats__label">зданих будинків</p></div></li>
-          <li class="stats__item"><div><p class="stats__value"><b>2</b></p><p class="stats__label">будинки на етапі будівництва</p></div></li>
-          <li class="stats__item"><div><p class="stats__value"><b>5</b></p><p class="stats__label">проєктів у підготовці</p></div></li>
-          <li class="stats__item"><div><p class="stats__value"><b>Smart-45</b></p><p class="stats__label">soon</p></div></li>
+        <!-- Як на головній: на телефоні в кожного пункту іконка, на вузьких — список; шеврон вмикає відповідний фільтр нижче -->
+        <ul class="stats__card stats__card--4 stats__card--houses stats__card--links">
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="29" height="28" aria-hidden="true"><use href="#i-building"/></svg></span>
+            <div>
+              <p class="stats__value"><b>17</b></p>
+              <p class="stats__label">зданих будинків</p>
+            </div>
+            <button class="stats__more" type="button" data-filter-go="built" aria-label="Показати здані будинки"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="28" height="24" aria-hidden="true"><use href="#i-spec-walls"/></svg></span>
+            <div>
+              <p class="stats__value"><b>2</b></p>
+              <p class="stats__label">будинки на етапі будівництва</p>
+            </div>
+            <button class="stats__more" type="button" data-filter-go="building" aria-label="Показати будинки на етапі будівництва"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="29" height="28" aria-hidden="true"><use href="#i-docs"/></svg></span>
+            <div>
+              <p class="stats__value"><b>5</b></p>
+              <p class="stats__label">проєктів у підготовці</p>
+            </div>
+            <button class="stats__more" type="button" data-filter-go="soon" aria-label="Показати проєкти в підготовці"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="20" height="28" aria-hidden="true"><use href="#i-hourglass"/></svg></span>
+            <div>
+              <p class="stats__value"><b>Smart-45</b></p>
+              <p class="stats__label">soon</p>
+            </div>
+            <button class="stats__more" type="button" data-callback-open="request" data-topic="Smart-45 — старт продажів" aria-label="Дізнатися першим про Smart-45"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </li>
         </ul>
       </div>
     </div>

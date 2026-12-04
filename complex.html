@@ -137,11 +137,40 @@
     <!-- ===== Цифри ===== -->
     <div class="stats">
       <div class="container">
-        <ul class="stats__card stats__card--4">
-          <li class="stats__item"><div><p class="stats__value"><b>6</b></p><p class="stats__label">форматів житла</p></div></li>
-          <li class="stats__item"><div><p class="stats__value"><b>17+</b></p><p class="stats__label">зданих будинків</p></div></li>
-          <li class="stats__item"><div><p class="stats__value"><b>5</b></p><p class="stats__label">хвилин до моря</p></div></li>
-          <li class="stats__item"><div><p class="stats__value">до <b>3</b> років</p><p class="stats__label">розстрочка без переплат</p></div></li>
+        <!-- Як на головній: на телефоні в кожного пункту іконка, на вузьких — список із переходами (шеврон) -->
+        <ul class="stats__card stats__card--4 stats__card--links">
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="29" height="27" aria-hidden="true"><use href="#i-house"/></svg></span>
+            <div>
+              <p class="stats__value"><b>6</b></p>
+              <p class="stats__label">форматів житла</p>
+            </div>
+            <a class="stats__more" href="planning.html" aria-label="Формати та планування"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="29" height="28" aria-hidden="true"><use href="#i-building"/></svg></span>
+            <div>
+              <p class="stats__value"><b>17+</b></p>
+              <p class="stats__label">зданих будинків</p>
+            </div>
+            <a class="stats__more" href="houses.html" aria-label="Здані будинки"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="30" height="20" aria-hidden="true"><use href="#i-waves"/></svg></span>
+            <div>
+              <p class="stats__value"><b>5</b></p>
+              <p class="stats__label">хвилин до моря</p>
+            </div>
+            <a class="stats__more" href="houses.html#location" aria-label="Розташування"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </li>
+          <li class="stats__item">
+            <span class="stats__icon stats__icon--m"><svg width="28" height="29" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+            <div>
+              <p class="stats__value"><span class="stats__pre">до</span> <b>3</b> <span class="stats__unit stats__unit--inline">років</span></p>
+              <p class="stats__label">розстрочка без переплат</p>
+            </div>
+            <button class="stats__more" type="button" data-callback-open="request" data-topic="Розстрочка до 3 років" aria-label="Дізнатися про розстрочку"><svg width="8" height="13" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </li>
         </ul>
       </div>
     </div>

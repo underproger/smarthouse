@@ -450,6 +450,16 @@
         apply(current === f ? null : f);
       });
     });
+    // шеврони в картці цифр (телефон): вмикають фільтр і прокручують до списку
+    $$('[data-filter-go]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        apply(b.getAttribute('data-filter-go'));
+        var target = document.getElementById('objects');
+        if (!target) return;
+        if (lenis) lenis.scrollTo(target, { duration: 1.1 });
+        else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    });
   })();
 
   /* ---------- Фільтр і пагінація публікацій («Новини та акції») ----------
