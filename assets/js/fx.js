@@ -369,6 +369,8 @@
     var lab = t.closest && t.closest('[data-cursor]');
     if (lab && lab.closest('.carousel.is-static')) lab = null; // усі картки вміщаються — гортати нічого
     var hov = t.closest && t.closest('a, button, [role="button"], label, summary, .slot, .method, .filter, .tabs__btn');
+    // кнопки всередині блока з підписом (стрілки й точки слайдера в картці будинку) — звичайне наведення, без тексту
+    if (lab && hov && hov !== lab && lab.contains(hov) && hov.matches('button, [role="button"]') && !hov.hasAttribute('data-cursor')) lab = null;
     cur.classList.toggle('is-text', !!text);
     if (lab && !text) {
       label.textContent = lab.getAttribute('data-cursor');
