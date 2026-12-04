@@ -9,6 +9,9 @@
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/news/promo-15399.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
+    try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
+  </script>
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -477,6 +480,7 @@
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
 </body>
 </html>
 

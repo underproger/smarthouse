@@ -30,10 +30,12 @@
   if (window.Lenis && !reduceMotion) {
     lenis = new window.Lenis({
       autoRaf: true,
-      lerp: 0.1,
+      lerp: 0.075, // менше — плавніше «доїжджання» після колеса
+      wheelMultiplier: 0.95,
       allowNestedScroll: true,
       prevent: function (node) { return !!(node.closest && node.closest('dialog, .drawer, [data-lenis-prevent]')); }
     });
+    window.shLenis = lenis; // для assets/js/fx.js
   }
   // Якорі на цій же сторінці — плавно; відступ під шапку бере зі scroll-padding-top / scroll-margin-top (як і нативна прокрутка)
   document.addEventListener('click', function (e) {
@@ -140,13 +142,26 @@
     var dots = $$('.dots__btn', $('[data-hero-dots]', hero));
     var current = 0, timer = null, DELAY = 6500;
 
-    function go(i) {
+    // зміна слайда — «шторкою»: новий відкривається справа наліво (назад — зліва направо), попередній лишається під ним до кінця
+    function go(i, back) {
       i = (i + slides.length) % slides.length;
       if (i === current) return;
       var img = $('img', slides[i]);
       if (img && img.loading === 'lazy') img.loading = 'eager';
-      slides[current].classList.remove('is-active');
-      slides[i].classList.add('is-active');
+      var prev = slides[current], next = slides[i];
+      if (back && !reduceMotion) {
+        next.style.transition = 'none';
+        next.style.clipPath = 'inset(0 100% 0 0)';
+        void next.offsetWidth;
+        next.style.transition = '';
+        next.style.clipPath = '';
+      }
+      prev.classList.remove('is-active');
+      prev.classList.add('is-leaving');
+      clearTimeout(prev.__leave);
+      prev.__leave = setTimeout(function () { prev.classList.remove('is-leaving'); }, 1400);
+      next.classList.remove('is-leaving');
+      next.classList.add('is-active');
       dots[current].classList.remove('is-active');
       dots[current].removeAttribute('aria-current');
       dots[i].classList.add('is-active');
@@ -156,13 +171,13 @@
     function play() { stop(); if (!reduceMotion) timer = setInterval(function () { go(current + 1); }, DELAY); }
     function stop() { clearInterval(timer); timer = null; }
 
-    dots.forEach(function (dot, i) { dot.addEventListener('click', function () { go(i); play(); }); });
+    dots.forEach(function (dot, i) { dot.addEventListener('click', function () { go(i, i < current); play(); }); });
     dots[0].setAttribute('aria-current', 'true');
     // стрілки (мобільний перший екран)
     var prevBtn = $('[data-hero-prev]', hero), nextBtn = $('[data-hero-next]', hero);
-    if (prevBtn) prevBtn.addEventListener('click', function () { go(current - 1); play(); });
+    if (prevBtn) prevBtn.addEventListener('click', function () { go(current - 1, true); play(); });
     if (nextBtn) nextBtn.addEventListener('click', function () { go(current + 1); play(); });
-    swipe(hero, null, function (dx) { if (Math.abs(dx) > 50) { go(current + (dx < 0 ? 1 : -1)); play(); } });
+    swipe(hero, null, function (dx) { if (Math.abs(dx) > 50) { go(current + (dx < 0 ? 1 : -1), dx > 0); play(); } });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else play(); });
     // Решта слайдів підвантажується після завантаження сторінки
     window.addEventListener('load', function () {
