@@ -1241,6 +1241,7 @@ html.lenis, html.lenis body { height: auto; }
 .gp-pin--infra:hover, .gp-pin--infra.is-hover, .gp-pin--infra.is-active, .gp-pin--infra:focus-visible { width: auto; padding: 0 12px 0 7px; }
 .gp-pin:focus-visible { outline: 3px solid rgba(37, 177, 206, .45); outline-offset: 2px; }
 .gp__map:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 0; visibility: hidden; }
+.gp__map.is-infra:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 1; visibility: visible; } /* фільтр «Інфраструктура» — значки видно на всьому плані */
 .gp-pin.is-dim { opacity: 0; visibility: hidden; }
 
 /* Генплан на візуалізації (genplan-photo.html): фото + SVG-контури обʼєктів, масштаб і переміщення — JS (genplan-photo.js) */
