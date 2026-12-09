@@ -7,7 +7,7 @@
   <meta name="description" content="Усі будинки Smart House у місті Південне: здані будинки, обʼєкти на етапі будівництва та проєкти Smart soon. Статус, терміни здачі, формат і розташування на генплані.">
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/houses/hero.webp" as="image" imagesrcset="assets/img/houses/hero-1280.webp 1280w, assets/img/houses/hero-1920.webp 1920w, assets/img/houses/hero.webp 2560w" imagesizes="(max-width: 767px) 150vw, 100vw" fetchpriority="high">
+  <link rel="preload" href="assets/img/houses/hero.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/style.css">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
@@ -104,16 +104,16 @@
     <section class="hero hero--houses" data-hero aria-roledescription="carousel" aria-label="Будинки">
       <div class="hero__slides">
         <div class="hero__slide is-active" data-hero-slide>
-          <img class="hero__img" src="assets/img/houses/hero.webp" srcset="assets/img/houses/hero-1280.webp 1280w, assets/img/houses/hero-1920.webp 1920w, assets/img/houses/hero.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1920" alt="Житловий будинок Smart House з балконами" fetchpriority="high">
+          <img class="hero__img" src="assets/img/houses/hero.webp" width="1448" height="1086" alt="Житловий будинок Smart House з балконами" fetchpriority="high">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--2" src="assets/img/hero/slide-2.webp" srcset="assets/img/hero/slide-2-1280.webp 1280w, assets/img/hero/slide-2-1920.webp 1920w, assets/img/hero/slide-2.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1707" alt="Дитячий майданчик і зона відпочинку на території комплексу" loading="lazy">
+          <img class="hero__img hero__img--2" src="assets/img/hero/slide-2.webp" width="1536" height="1024" alt="Дитячий майданчик і зона відпочинку на території комплексу" loading="lazy">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--6" src="assets/img/hero/slide-6.webp" srcset="assets/img/hero/slide-6-1280.webp 1280w, assets/img/hero/slide-6-1920.webp 1920w, assets/img/hero/slide-6.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1766" alt="Озеленення між будинками комплексу" loading="lazy">
+          <img class="hero__img hero__img--6" src="assets/img/hero/slide-6.webp" width="1086" height="1448" alt="Озеленення між будинками комплексу" loading="lazy">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--5" src="assets/img/hero/slide-5.webp" srcset="assets/img/hero/slide-5-1280.webp 1280w, assets/img/hero/slide-5-1920.webp 1920w, assets/img/hero/slide-5.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1920" alt="Будинок комплексу з магазином на першому поверсі" loading="lazy">
+          <img class="hero__img hero__img--5" src="assets/img/hero/slide-5.webp" width="1448" height="1086" alt="Будинок комплексу з магазином на першому поверсі" loading="lazy">
         </div>
         <button class="hero__arrow hero__arrow--prev" type="button" data-hero-prev aria-label="Попередній слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
         <button class="hero__arrow hero__arrow--next" type="button" data-hero-next aria-label="Наступний слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
@@ -204,8 +204,8 @@
                 <div class="slider__viewport">
                   <div class="slider__track" data-slider-track>
                     <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img src="assets/img/complex/eco.webp" width="1258" height="958" alt="Smart House Eco Apartments" loading="lazy"></a></div>
-                    <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img src="assets/img/hero/slide-5.webp" srcset="assets/img/hero/slide-5-1280.webp 1280w, assets/img/hero/slide-5-1920.webp 1920w, assets/img/hero/slide-5.webp 2560w" sizes="(max-width: 1023px) 100vw, 60vw" width="2560" height="1920" alt="Будинок Eco Apartments з магазином «Копійка» на першому поверсі" loading="lazy"></a></div>
-                    <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img src="assets/img/developer/hero.webp" srcset="assets/img/developer/hero-1280.webp 1280w, assets/img/developer/hero-1920.webp 1920w, assets/img/developer/hero.webp 2880w" sizes="(max-width: 1023px) 100vw, 60vw" width="2880" height="1554" alt="Фасад будинку Eco Apartments" loading="lazy"></a></div>
+                    <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img src="assets/img/hero/slide-5.webp" width="1448" height="1086" alt="Будинок Eco Apartments з магазином «Копійка» на першому поверсі" loading="lazy"></a></div>
+                    <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img src="assets/img/developer/hero.webp" width="1707" height="921" alt="Фасад будинку Eco Apartments" loading="lazy"></a></div>
                   </div>
                 </div>
                 <button class="slider__arrow slider__arrow--prev" type="button" aria-label="Попереднє фото" data-slider-prev><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
@@ -275,9 +275,9 @@
                 <div class="slider__viewport">
                   <div class="slider__track" data-slider-track>
                     <!-- TODO: частина фото — дублі, замінити на інші фото цього обʼєкта -->
-                    <div class="slider__slide"><a class="slider__link" href="planning.html" tabindex="-1" aria-hidden="true"><img src="assets/img/complex/pool-terrace.webp" srcset="assets/img/complex/pool-terrace-1280.webp 1280w, assets/img/complex/pool-terrace-1920.webp 1920w, assets/img/complex/pool-terrace.webp 2560w" sizes="(max-width: 1023px) 100vw, 60vw" width="2560" height="1955" alt="Smart House Pool &amp; Terrace" loading="lazy"></a></div>
-                    <div class="slider__slide"><a class="slider__link" href="planning.html" tabindex="-1" aria-hidden="true"><img src="assets/img/complex/pool-terrace.webp" srcset="assets/img/complex/pool-terrace-1280.webp 1280w, assets/img/complex/pool-terrace-1920.webp 1920w, assets/img/complex/pool-terrace.webp 2560w" sizes="(max-width: 1023px) 100vw, 60vw" width="2560" height="1955" alt="Smart House Pool &amp; Terrace" loading="lazy"></a></div>
-                    <div class="slider__slide"><a class="slider__link" href="planning.html" tabindex="-1" aria-hidden="true"><img src="assets/img/complex/pool-terrace.webp" srcset="assets/img/complex/pool-terrace-1280.webp 1280w, assets/img/complex/pool-terrace-1920.webp 1920w, assets/img/complex/pool-terrace.webp 2560w" sizes="(max-width: 1023px) 100vw, 60vw" width="2560" height="1955" alt="Smart House Pool &amp; Terrace" loading="lazy"></a></div>
+                    <div class="slider__slide"><a class="slider__link" href="planning.html" tabindex="-1" aria-hidden="true"><img src="assets/img/complex/pool-terrace.webp" width="1232" height="941" alt="Smart House Pool &amp; Terrace" loading="lazy"></a></div>
+                    <div class="slider__slide"><a class="slider__link" href="planning.html" tabindex="-1" aria-hidden="true"><img src="assets/img/complex/pool-terrace.webp" width="1232" height="941" alt="Smart House Pool &amp; Terrace" loading="lazy"></a></div>
+                    <div class="slider__slide"><a class="slider__link" href="planning.html" tabindex="-1" aria-hidden="true"><img src="assets/img/complex/pool-terrace.webp" width="1232" height="941" alt="Smart House Pool &amp; Terrace" loading="lazy"></a></div>
                   </div>
                 </div>
                 <button class="slider__arrow slider__arrow--prev" type="button" aria-label="Попереднє фото" data-slider-prev><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
@@ -350,9 +350,9 @@
                 <div class="slider__viewport">
                   <div class="slider__track" data-slider-track>
                     <!-- TODO: частина фото — дублі, замінити на інші фото цього обʼєкта -->
-                    <div class="slider__slide"><img src="assets/img/houses/townhouse.webp" width="1749" height="1334" alt="TownHouse — таунхауси з гаражами" loading="lazy"></div>
+                    <div class="slider__slide"><img src="assets/img/houses/townhouse.webp" width="1166" height="889" alt="TownHouse — таунхауси з гаражами" loading="lazy"></div>
                     <div class="slider__slide"><img src="assets/img/complex/townhouse.webp" width="1258" height="958" alt="TownHouse — вулиця таунхаусів" loading="lazy"></div>
-                    <div class="slider__slide"><img src="assets/img/houses/townhouse.webp" width="1749" height="1334" alt="TownHouse — таунхауси з гаражами" loading="lazy"></div>
+                    <div class="slider__slide"><img src="assets/img/houses/townhouse.webp" width="1166" height="889" alt="TownHouse — таунхауси з гаражами" loading="lazy"></div>
                   </div>
                 </div>
                 <button class="slider__arrow slider__arrow--prev" type="button" aria-label="Попереднє фото" data-slider-prev><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
@@ -478,7 +478,7 @@
 
     <!-- ===== Консультація ===== -->
     <section class="cta" id="consultation">
-      <img class="cta__bg" src="assets/img/cta/bg.webp" srcset="assets/img/cta/bg-1280.webp 1280w, assets/img/cta/bg-1920.webp 1920w, assets/img/cta/bg.webp 2880w" sizes="(max-width: 767px) 560vw, 100vw" width="2880" height="1292" alt="" loading="lazy">
+      <img class="cta__bg" src="assets/img/cta/bg.webp" width="1600" height="718" alt="" loading="lazy">
       <div class="container cta__inner">
         <div class="cta__content">
           <h2 class="title title--light cta__title">Бажаєте дізнатися <span class="title__accent">більше?</span></h2>
@@ -526,7 +526,7 @@
   <footer class="footer">
     <div class="container footer__top">
       <a class="footer__logo" href="index.html" aria-label="Smart House — на головну">
-        <img src="assets/img/logo-footer.webp" width="248" height="200" alt="Smart House" loading="lazy">
+        <img src="assets/img/logo-footer.webp" width="124" height="100" alt="Smart House" loading="lazy">
       </a>
       <div class="footer__contacts">
         <span class="footer__label">Відділ продажу</span>
@@ -619,7 +619,7 @@
     <div class="rq">
       <button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>
       <div class="rq__aside">
-        <img class="rq__img" src="assets/img/hero/slide-3.webp" srcset="assets/img/hero/slide-3-1280.webp 1280w, assets/img/hero/slide-3-1920.webp 1920w, assets/img/hero/slide-3.webp 2880w" sizes="(max-width: 767px) 100vw, 45vw" width="2880" height="1626" alt="" loading="lazy" decoding="async">
+        <img class="rq__img" src="assets/img/hero/slide-3.webp" width="1669" height="942" alt="" loading="lazy" decoding="async">
         <div class="rq__aside-body">
           <p class="rq__kicker">Smart House · відділ продажу</p>
           <p class="rq__lead">Підберемо апартаменти саме під ваш запит</p>

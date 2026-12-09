@@ -7,7 +7,7 @@
   <meta name="description" content="Smart House — сучасний житловий комплекс апартаментів на березі моря в місті Південне (Одеська область). Апартаменти від 20 400 $, перший внесок від 25 %, розстрочка до 3 років без переплат.">
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/hero/slide-1.webp" as="image" imagesrcset="assets/img/hero/slide-1-1280.webp 1280w, assets/img/hero/slide-1-1920.webp 1920w, assets/img/hero/slide-1.webp 2880w" imagesizes="(max-width: 767px) 150vw, 100vw" fetchpriority="high">
+  <link rel="preload" href="assets/img/hero/slide-1.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/style.css">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
@@ -106,16 +106,16 @@
     <section class="hero" data-hero aria-roledescription="carousel" aria-label="Smart House">
       <div class="hero__slides">
         <div class="hero__slide is-active" data-hero-slide>
-          <img class="hero__img" src="assets/img/hero/slide-1.webp" srcset="assets/img/hero/slide-1-1280.webp 1280w, assets/img/hero/slide-1-1920.webp 1920w, assets/img/hero/slide-1.webp 2880w" sizes="(max-width: 767px) 150vw, 100vw" width="2880" height="1625" alt="Басейн і зона відпочинку з видом на море в комплексі Smart House" fetchpriority="high">
+          <img class="hero__img" src="assets/img/hero/slide-1.webp" width="1670" height="942" alt="Басейн і зона відпочинку з видом на море в комплексі Smart House" fetchpriority="high">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--2" src="assets/img/hero/slide-2.webp" srcset="assets/img/hero/slide-2-1280.webp 1280w, assets/img/hero/slide-2-1920.webp 1920w, assets/img/hero/slide-2.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1707" alt="Дитячий майданчик і зона відпочинку на території комплексу" loading="lazy">
+          <img class="hero__img hero__img--2" src="assets/img/hero/slide-2.webp" width="1536" height="1024" alt="Дитячий майданчик і зона відпочинку на території комплексу" loading="lazy">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img" src="assets/img/hero/slide-3.webp" srcset="assets/img/hero/slide-3-1280.webp 1280w, assets/img/hero/slide-3-1920.webp 1920w, assets/img/hero/slide-3.webp 2880w" sizes="(max-width: 767px) 150vw, 100vw" width="2880" height="1626" alt="Вечірній басейн і кафе комплексу Smart House" loading="lazy">
+          <img class="hero__img" src="assets/img/hero/slide-3.webp" width="1669" height="942" alt="Вечірній басейн і кафе комплексу Smart House" loading="lazy">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--4" src="assets/img/hero/slide-4.webp" srcset="assets/img/hero/slide-4-1280.webp 1280w, assets/img/hero/slide-4-1920.webp 1920w, assets/img/hero/slide-4.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1920" alt="Будинок комплексу з комерційними приміщеннями на першому поверсі" loading="lazy">
+          <img class="hero__img hero__img--4" src="assets/img/hero/slide-4.webp" width="1448" height="1086" alt="Будинок комплексу з комерційними приміщеннями на першому поверсі" loading="lazy">
         </div>
         <button class="hero__arrow hero__arrow--prev" type="button" data-hero-prev aria-label="Попередній слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
         <button class="hero__arrow hero__arrow--next" type="button" data-hero-next aria-label="Наступний слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
@@ -243,7 +243,7 @@
                 <!-- TODO: слайди 2–4 — фото з інших макетів, замінити на потрібні -->
                 <div class="slider__slide"><a class="zoom" href="assets/img/about/slide-1.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Житловий будинок комплексу Smart House"><img src="assets/img/about/slide-1.webp" width="1254" height="940" alt="Житловий будинок комплексу Smart House" loading="lazy"></a></div>
                 <div class="slider__slide"><a class="zoom" href="assets/img/about/slide-2.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Будинок з комерційними приміщеннями на першому поверсі"><img src="assets/img/about/slide-2.webp" width="1254" height="940" alt="Будинок з комерційними приміщеннями на першому поверсі" loading="lazy"></a></div>
-                <div class="slider__slide"><a class="zoom" href="assets/img/about/slide-3.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Озеленення території комплексу"><img src="assets/img/about/slide-3.webp" width="1629" height="1052" alt="Озеленення території комплексу" loading="lazy"></a></div>
+                <div class="slider__slide"><a class="zoom" href="assets/img/about/slide-3.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Озеленення території комплексу"><img src="assets/img/about/slide-3.webp" width="1086" height="701" alt="Озеленення території комплексу" loading="lazy"></a></div>
                 <div class="slider__slide"><a class="zoom" href="assets/img/about/slide-4.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Дитячий майданчик на території комплексу"><img src="assets/img/about/slide-4.webp" width="1254" height="836" alt="Дитячий майданчик на території комплексу" loading="lazy"></a></div>
               </div>
             </div>
@@ -267,7 +267,7 @@
         <!-- Тимчасово — відеоогляд-слайдшоу з рендерів комплексу (assets/video/smart-house-tour.mp4, 26 с, 2,7 МБ).
              TODO: замінити на справжнє відео — посилання YouTube / Vimeo або .mp4 у data-video -->
         <button class="video__poster" type="button" data-video="assets/video/smart-house-tour.mp4" aria-label="Дивитися відео про комплекс Smart House">
-          <img class="video__img" src="assets/img/video/poster.webp" srcset="assets/img/video/poster-1280.webp 1280w, assets/img/video/poster-1920.webp 1920w, assets/img/video/poster.webp 2880w" sizes="(max-width: 767px) 100vw, 90vw" width="2880" height="1267" alt="" loading="lazy">
+          <img class="video__img" src="assets/img/video/poster.webp" width="1891" height="832" alt="" loading="lazy">
           <span class="video__play"><svg width="17" height="20" aria-hidden="true"><use href="#i-play"/></svg></span>
         </button>
       </div>
@@ -275,7 +275,7 @@
 
     <!-- ===== Переваги ===== -->
     <section class="advantages" id="advantages">
-      <img class="advantages__bg" src="assets/img/advantages/bg.webp" srcset="assets/img/advantages/bg-1280.webp 1280w, assets/img/advantages/bg-1920.webp 1920w, assets/img/advantages/bg.webp 2880w" sizes="(max-width: 767px) 400vw, 100vw" width="2880" height="1207" alt="" loading="lazy">
+      <img class="advantages__bg" src="assets/img/advantages/bg.webp" width="1938" height="812" alt="" loading="lazy">
       <div class="container advantages__inner">
         <div class="advantages__head">
           <h2 class="title title--light">Переваги <span class="title__accent">Smart House</span></h2>
@@ -348,9 +348,9 @@
             <div class="slider format__slider" data-slider role="region" aria-roledescription="carousel" aria-label="Фото: Smart-апартамент">
               <div class="slider__viewport">
                 <div class="slider__track" data-slider-track>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/smart.webp" data-lightbox="gallery-2" aria-label="Збільшити фото: Smart-апартамент: кухня та вхідна зона"><img class="format__img--smart" src="assets/img/formats/smart.webp" width="1440" height="1920" alt="Smart-апартамент: кухня та вхідна зона" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/smart-2.webp" data-lightbox="gallery-2" aria-label="Збільшити фото: Smart-апартамент: спальна зона та вікно на всю висоту"><img src="assets/img/formats/smart-2.webp" width="1440" height="1920" alt="Smart-апартамент: спальна зона та вікно на всю висоту" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/smart-3.webp" data-lightbox="gallery-2" aria-label="Збільшити фото: Smart-апартамент: шафа з полицями та ТВ-зона"><img src="assets/img/formats/smart-3.webp" width="1440" height="1920" alt="Smart-апартамент: шафа з полицями та ТВ-зона" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/smart.webp" data-lightbox="gallery-2" aria-label="Збільшити фото: Smart-апартамент: кухня та вхідна зона"><img class="format__img--smart" src="assets/img/formats/smart.webp" width="960" height="1280" alt="Smart-апартамент: кухня та вхідна зона" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/smart-2.webp" data-lightbox="gallery-2" aria-label="Збільшити фото: Smart-апартамент: спальна зона та вікно на всю висоту"><img src="assets/img/formats/smart-2.webp" width="960" height="1280" alt="Smart-апартамент: спальна зона та вікно на всю висоту" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/smart-3.webp" data-lightbox="gallery-2" aria-label="Збільшити фото: Smart-апартамент: шафа з полицями та ТВ-зона"><img src="assets/img/formats/smart-3.webp" width="960" height="1280" alt="Smart-апартамент: шафа з полицями та ТВ-зона" loading="lazy"></a></div>
                 </div>
               </div>
               <button class="slider__arrow slider__arrow--prev" type="button" aria-label="Попереднє фото" data-slider-prev><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
@@ -410,10 +410,10 @@
             <div class="slider format__slider" data-slider role="region" aria-roledescription="carousel" aria-label="Фото: Дворівневий апартамент">
               <div class="slider__viewport">
                 <div class="slider__track" data-slider-track>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/duplex.webp" data-lightbox="gallery-4" aria-label="Збільшити фото: Дворівневий апартамент: кухня та сходи на другий рівень"><img class="format__img--duplex" src="assets/img/formats/duplex.webp" width="1440" height="1920" alt="Дворівневий апартамент: кухня та сходи на другий рівень" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/duplex.webp" data-lightbox="gallery-4" aria-label="Збільшити фото: Дворівневий апартамент: кухня та сходи на другий рівень"><img class="format__img--duplex" src="assets/img/formats/duplex.webp" width="960" height="1280" alt="Дворівневий апартамент: кухня та сходи на другий рівень" loading="lazy"></a></div>
                   <div class="slider__slide"><a class="zoom" href="assets/img/formats/duplex-2.webp" data-lightbox="gallery-4" aria-label="Збільшити фото: Дворівневий апартамент: візуалізація двох рівнів"><img src="assets/img/formats/duplex-2.webp" width="1280" height="1280" alt="Дворівневий апартамент: візуалізація двох рівнів" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/vip-1.webp" data-lightbox="gallery-4" aria-label="Збільшити фото: VIP дворівневий апартамент: простір із другим світлом"><img src="assets/img/formats/vip-1.webp" width="1440" height="1920" alt="VIP дворівневий апартамент: простір із другим світлом" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/vip-2.webp" data-lightbox="gallery-4" aria-label="Збільшити фото: VIP дворівневий апартамент: сходи на другий рівень"><img src="assets/img/formats/vip-2.webp" width="1440" height="1920" alt="VIP дворівневий апартамент: сходи на другий рівень" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/vip-1.webp" data-lightbox="gallery-4" aria-label="Збільшити фото: VIP дворівневий апартамент: простір із другим світлом"><img src="assets/img/formats/vip-1.webp" width="960" height="1280" alt="VIP дворівневий апартамент: простір із другим світлом" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/vip-2.webp" data-lightbox="gallery-4" aria-label="Збільшити фото: VIP дворівневий апартамент: сходи на другий рівень"><img src="assets/img/formats/vip-2.webp" width="960" height="1280" alt="VIP дворівневий апартамент: сходи на другий рівень" loading="lazy"></a></div>
                 </div>
               </div>
               <button class="slider__arrow slider__arrow--prev" type="button" aria-label="Попереднє фото" data-slider-prev><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
@@ -442,12 +442,12 @@
             <div class="slider format__slider" data-slider role="region" aria-roledescription="carousel" aria-label="Фото: Smart-конструктор">
               <div class="slider__viewport">
                 <div class="slider__track" data-slider-track>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: вільне планування з вікном на всю висоту"><img src="assets/img/formats/constructor.webp" width="1440" height="1920" alt="Smart-конструктор: вільне планування з вікном на всю висоту" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-2.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: перегородка та вхідна зона"><img src="assets/img/formats/constructor-2.webp" width="1440" height="1920" alt="Smart-конструктор: перегородка та вхідна зона" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-3.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: світлий простір без перегородок"><img src="assets/img/formats/constructor-3.webp" width="1440" height="1920" alt="Smart-конструктор: світлий простір без перегородок" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-4.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: простір під власне планування"><img src="assets/img/formats/constructor-4.webp" width="1440" height="1920" alt="Smart-конструктор: простір під власне планування" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-5.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: вхідна зона"><img src="assets/img/formats/constructor-5.webp" width="1440" height="1920" alt="Smart-конструктор: вхідна зона" loading="lazy"></a></div>
-                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-6.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: світла кімната з вікном на всю висоту"><img src="assets/img/formats/constructor-6.webp" width="1440" height="1920" alt="Smart-конструктор: світла кімната з вікном на всю висоту" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: вільне планування з вікном на всю висоту"><img src="assets/img/formats/constructor.webp" width="960" height="1280" alt="Smart-конструктор: вільне планування з вікном на всю висоту" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-2.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: перегородка та вхідна зона"><img src="assets/img/formats/constructor-2.webp" width="960" height="1280" alt="Smart-конструктор: перегородка та вхідна зона" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-3.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: світлий простір без перегородок"><img src="assets/img/formats/constructor-3.webp" width="960" height="1280" alt="Smart-конструктор: світлий простір без перегородок" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-4.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: простір під власне планування"><img src="assets/img/formats/constructor-4.webp" width="960" height="1280" alt="Smart-конструктор: простір під власне планування" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-5.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: вхідна зона"><img src="assets/img/formats/constructor-5.webp" width="960" height="1280" alt="Smart-конструктор: вхідна зона" loading="lazy"></a></div>
+                  <div class="slider__slide"><a class="zoom" href="assets/img/formats/constructor-6.webp" data-lightbox="gallery-5" aria-label="Збільшити фото: Smart-конструктор: світла кімната з вікном на всю висоту"><img src="assets/img/formats/constructor-6.webp" width="960" height="1280" alt="Smart-конструктор: світла кімната з вікном на всю висоту" loading="lazy"></a></div>
                 </div>
               </div>
               <button class="slider__arrow slider__arrow--prev" type="button" aria-label="Попереднє фото" data-slider-prev><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
@@ -463,7 +463,7 @@
 
     <!-- ===== Консультація ===== -->
     <section class="cta" id="consultation">
-      <img class="cta__bg" src="assets/img/cta/bg.webp" srcset="assets/img/cta/bg-1280.webp 1280w, assets/img/cta/bg-1920.webp 1920w, assets/img/cta/bg.webp 2880w" sizes="(max-width: 767px) 560vw, 100vw" width="2880" height="1292" alt="" loading="lazy">
+      <img class="cta__bg" src="assets/img/cta/bg.webp" width="1600" height="718" alt="" loading="lazy">
       <div class="container cta__inner">
         <div class="cta__content">
           <h2 class="title title--light cta__title">Бажаєте дізнатися <span class="title__accent">більше?</span></h2>
@@ -511,7 +511,7 @@
   <footer class="footer">
     <div class="container footer__top">
       <a class="footer__logo" href="index.html" aria-label="Smart House — на головну">
-        <img src="assets/img/logo-footer.webp" width="248" height="200" alt="Smart House" loading="lazy">
+        <img src="assets/img/logo-footer.webp" width="124" height="100" alt="Smart House" loading="lazy">
       </a>
       <div class="footer__contacts">
         <span class="footer__label">Відділ продажу</span>
@@ -604,7 +604,7 @@
     <div class="rq">
       <button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>
       <div class="rq__aside">
-        <img class="rq__img" src="assets/img/hero/slide-3.webp" srcset="assets/img/hero/slide-3-1280.webp 1280w, assets/img/hero/slide-3-1920.webp 1920w, assets/img/hero/slide-3.webp 2880w" sizes="(max-width: 767px) 100vw, 45vw" width="2880" height="1626" alt="" loading="lazy" decoding="async">
+        <img class="rq__img" src="assets/img/hero/slide-3.webp" width="1669" height="942" alt="" loading="lazy" decoding="async">
         <div class="rq__aside-body">
           <p class="rq__kicker">Smart House · відділ продажу</p>
           <p class="rq__lead">Підберемо апартаменти саме під ваш запит</p>
