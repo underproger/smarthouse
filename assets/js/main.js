@@ -925,6 +925,13 @@
       $('[data-success-number]', form).textContent = 'Заявка № ' + data.number;
       text.innerHTML = firstName + ', підготуємо добірку «<b>' + esc(data.interest) + '</b>» і звʼяжемося з вами '
         + esc(METHOD_TEXT[data.contact_method] || 'телефоном') + ' ' + esc(when) + '.';
+    } else {
+      // «Бажаєте консультацію?» — строк відповіді теж залежить від графіка відділу продажу
+      var note = $('.lead-form__success > p:last-child', form);
+      var now = kyivNow();
+      if (note) note.textContent = officeOpen(now)
+        ? 'Заявку отримано. Спеціаліст Smart House звʼяжеться з вами протягом 15 хвилин.'
+        : 'Заявку отримано. Зараз неробочий час — спеціаліст Smart House звʼяжеться з вами ' + dayFor(now, OFFICE_TO) + ' з 10:00.';
     }
   }
   $$('[data-lead-form]').forEach(function (form) {
