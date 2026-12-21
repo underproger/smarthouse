@@ -28,6 +28,7 @@
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   var pinPos = pins.map(function (p) { return [+p.getAttribute('data-x'), +p.getAttribute('data-y')]; });
+  pins.forEach(function (p) { var r = p.getAttribute('data-rot'); if (r) p.style.setProperty('--rot', r + 'rad'); }); // стрілка напрямку на мітках «Поруч із комплексом»
   // детальніші версії фото (2×, 3×, 4×) — підвантажуються лише при наближенні з урахуванням щільності екрана; на телефоні не більше 2× (обмеження памʼяті)
   var tiers = (photo.getAttribute('data-hires') || '').split(',').map(function (t) {
     var p = t.trim().split(/\s+/); return { url: p[0], f: +p[1] };
