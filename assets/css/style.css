@@ -1243,6 +1243,22 @@ html.lenis, html.lenis body { height: auto; }
 .gp__map:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 0; visibility: hidden; }
 .gp__map.is-infra:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 1; visibility: visible; } /* фільтр «Інфраструктура» — значки видно на всьому плані */
 .gp-pin.is-dim { opacity: 0; visibility: hidden; }
+/* Поруч із комплексом (правки 18.12, етап 3): мітки-підписи місць і напрямків до міської інфраструктури */
+.gp-pin--ext { --c: var(--c-dark); gap: 8px; height: auto; min-height: 34px; padding: 6px 12px 6px 8px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .95); text-align: left; color: var(--c-dark); }
+.gp-pin--ext > svg { color: var(--c-accent); }
+.gp-pin__label { display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
+.gp-pin__label b { font-size: 14px; font-weight: 700; }
+.gp-pin__label small { font-size: 11px; font-weight: 500; color: #5d6870; }
+.gp-pin--ext:hover, .gp-pin--ext.is-hover, .gp-pin--ext.is-active, .gp-pin--ext:focus-visible { background: var(--c-dark); color: var(--c-white); }
+.gp-pin--ext:hover > svg, .gp-pin--ext.is-hover > svg, .gp-pin--ext.is-active > svg, .gp-pin--ext:focus-visible > svg { color: var(--c-white); }
+.gp-pin--ext:hover small, .gp-pin--ext.is-hover small, .gp-pin--ext.is-active small, .gp-pin--ext:focus-visible small { color: rgba(255, 255, 255, .75); }
+.gp-pin--far { min-height: 30px; padding: 4px 8px 4px 7px; border-radius: 10px; }
+.gp-pin--far .gp-pin__label b { font-size: 13px; }
+.gp-pin__dir { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; background: var(--c-accent); color: var(--c-white); transform: rotate(var(--rot, 0rad)); }
+.gp-tag { position: absolute; left: 0; top: 0; z-index: 0; font-size: 12px; line-height: 1; font-weight: 600; color: #fff; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 0 10px rgba(0, 0, 0, .25); transform: translate(-50%, -50%); pointer-events: none; will-change: transform; }
+.gp-tag--area { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.gp-tag.is-off { visibility: hidden; }
+.gp__map:not(.is-ready) .gp-tag { opacity: 0; }
 
 /* Генплан на візуалізації (genplan-photo.html): фото + SVG-контури обʼєктів, масштаб і переміщення — JS (genplan-photo.js) */
 /* ширина — завжди весь контейнер; висота — за пропорцією фото, але не вища за екран (тоді фото підрізається зверху й знизу, де ліс) */
@@ -1325,7 +1341,7 @@ html.lenis, html.lenis body { height: auto; }
 .gp-card__actions .btn { height: 44px; padding: 0 16px; font-size: 12px; gap: 8px; }
 
 /* Список обʼєктів під картою */
-.gp-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin-top: 40px; }
+.gp-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 40px; }
 .gp-list__title { font-size: 24px; line-height: 30px; font-weight: 600; color: var(--c-dark); }
 .gp-list__items { display: grid; gap: 10px; margin-top: 16px; }
 .gp-obj.is-dim { opacity: .4; }
@@ -1860,6 +1876,10 @@ html.lenis, html.lenis body { height: auto; }
   .gp__hint { bottom: 64px; font-size: 12px; }
   .gp-pin { height: 30px; min-width: 30px; font-size: 14px; }
   .gp-pin--infra { width: 30px; }
+  .gp-pin--ext { gap: 6px; min-height: 28px; padding: 4px 9px 4px 6px; }
+  .gp-pin__label b { font-size: 12px; }
+  .gp-pin__label small { font-size: 10px; }
+  .gp-tag { font-size: 11px; }
   /* картка — нижня шторка поверх сторінки */
   .gp-card { position: fixed; top: auto; left: 10px; right: 10px; bottom: 10px; z-index: 95; width: auto; max-height: 72vh; max-height: 72dvh; animation-name: gp-sheet-in; }
   @keyframes gp-sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
