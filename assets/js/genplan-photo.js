@@ -70,16 +70,48 @@
     clearTimeout(idleTimer);
     idleTimer = setTimeout(settle, 200);
   }
+  // мітки «Поруч із комплексом»: якщо підпис налазить на іншу мітку чи кнопки карти — лишаємо лише значок (підпис — при наведенні)
+  var EXT_PRIO = ['sea', 'm33', 'portovyk', 'sea-descent', 'ext-centre', 'ext-school', 'ext-hospital', 'ext-kinder', 'ext-pharmacy', 'ext-np', 'ext-bank', 'ext-ukrposhta', 'ext-magic'];
+  var SHIFTS = [[0, 0], [0, -26], [0.18, 0], [-0.18, 0], [0, -50], [0.36, 0], [-0.36, 0], [0.2, -30], [-0.2, -30]];
+  function declutter(list, vpEl) {
+    var vr = vpEl.getBoundingClientRect(), obst = [], ext = [];
+    $$('.gp__controls, .gp__legend, .gp-switch', root).forEach(function (c) {
+      var r = c.getBoundingClientRect(); if (r.width) obst.push([r.left - vr.left, r.top - vr.top, r.right - vr.left, r.bottom - vr.top]);
+    });
+    list.forEach(function (p) {
+      if (p.el.classList.contains('gp-pin--ext')) { ext.push(p); return; }
+      if (getComputedStyle(p.el).visibility !== 'visible') return;
+      var w = p.el.offsetWidth, h = p.el.offsetHeight; obst.push([p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2]);
+    });
+    ext.sort(function (a, b) { return EXT_PRIO.indexOf(a.el.getAttribute('data-gp-open')) - EXT_PRIO.indexOf(b.el.getAttribute('data-gp-open')); });
+    ext.forEach(function (p) {
+      var el = p.el;
+      if (!el.classList.contains('is-collapsed')) { el._w = el.offsetWidth; el._h = el.offsetHeight; }
+      var w = el._w || 120, h = el._h || 36, dx = 0, dy = 0, hit = true;
+      for (var k = 0; k < SHIFTS.length && hit; k++) { // спершу пробуємо трохи зсунути підпис убік, і лише потім згортаємо до значка
+        dx = SHIFTS[k][0] * w; dy = SHIFTS[k][1];
+        var r = [p.x + dx - w / 2 - 3, p.y + dy - h / 2 - 3, p.x + dx + w / 2 + 3, p.y + dy + h / 2 + 3];
+        hit = r[0] < 0 || r[1] < 0 || r[2] > vr.width || r[3] > vr.height || obst.some(function (q) { return r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]; });
+      }
+      if (hit) dx = dy = 0;
+      if (el.classList.contains('is-collapsed') !== hit) el.classList.toggle('is-collapsed', hit);
+      if (dx || dy) el.style.transform = 'translate3d(' + (p.x + dx).toFixed(1) + 'px,' + (p.y + dy).toFixed(1) + 'px,0) translate(-50%,-50%)';
+      var cw = hit ? 52 : w, ch = hit ? 36 : h; obst.push([p.x + dx - cw / 2, p.y + dy - ch / 2, p.x + dx + cw / 2, p.y + dy + ch / 2]);
+    });
+  }
   function paint() {
     canvas.style.transform = moving
       ? 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')'
       : 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+    var vis = [];
     for (var i = 0; i < pins.length; i++) {
       var x = tx + pinPos[i][0] * s, y = ty + pinPos[i][1] * s;
       pins[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-50%)';
+      if (!pins[i].classList.contains('is-dim')) vis.push({ el: pins[i], x: x, y: y });
     }
     // мітки інфраструктури — на великих екранах завжди, на телефоні після наближення або у фільтрі
     root.classList.toggle('is-detail', !isPhone.matches || s > minS * 1.35 || filter === 'infra');
+    declutter(vis, vp);
     zoomIn.disabled = s >= MAX - 1e-3;
     zoomOut.disabled = s <= minS + 1e-3;
     upgrade();

@@ -1254,6 +1254,11 @@ html.lenis, html.lenis body { height: auto; }
 .gp-pin--ext:hover small, .gp-pin--ext.is-hover small, .gp-pin--ext.is-active small, .gp-pin--ext:focus-visible small { color: rgba(255, 255, 255, .75); }
 .gp-pin--far { min-height: 30px; padding: 4px 8px 4px 7px; border-radius: 10px; }
 .gp-pin--far .gp-pin__label b { font-size: 13px; }
+.gp-pin--ext:not(.is-collapsed) { z-index: 2; }
+.gp-pin--ext.is-collapsed .gp-pin__label { display: none; }
+.gp-pin--ext.is-collapsed { padding-right: 8px; }
+.gp-pin--ext.is-collapsed:hover .gp-pin__label, .gp-pin--ext.is-collapsed:focus-visible .gp-pin__label, .gp-pin--ext.is-collapsed.is-active .gp-pin__label { display: flex; }
+.gp-pin--ext.is-collapsed:hover, .gp-pin--ext.is-collapsed:focus-visible, .gp-pin--ext.is-collapsed.is-active { z-index: 4; }
 .gp-pin__dir { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; background: var(--c-accent); color: var(--c-white); transform: rotate(var(--rot, 0rad)); }
 .gp-tag { position: absolute; left: 0; top: 0; z-index: 0; font-size: 12px; line-height: 1; font-weight: 600; color: #fff; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 0 10px rgba(0, 0, 0, .25); transform: translate(-50%, -50%); pointer-events: none; will-change: transform; }
 .gp-tag--area { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
