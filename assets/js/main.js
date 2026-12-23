@@ -192,14 +192,16 @@
     var viewport = $('.slider__viewport', root);
     var slides = $$('.slider__slide', track);
     var dotsWrap = $('[data-slider-dots]', root);
-    var count = slides.length, current = 0, dots = [];
+    var per = root.hasAttribute('data-slider-pair') ? 2 : 1; // вертикальні фото: два кадри поруч, крок — один кадр
+    var count = slides.length - per + 1, current = 0, dots = [];
 
     if (count < 2) { root.classList.add('is-single'); return; }
 
     slides.forEach(function (s, i) {
       s.setAttribute('role', 'group');
       s.setAttribute('aria-roledescription', 'slide');
-      s.setAttribute('aria-label', (i + 1) + ' з ' + count);
+      s.setAttribute('aria-label', (i + 1) + ' з ' + slides.length);
+      if (i >= count) return;
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'dots__btn' + (i === 0 ? ' is-active' : '');
@@ -210,16 +212,18 @@
     });
 
     function render(offset) {
-      track.style.transform = 'translate3d(calc(' + (-current * 100) + '% + ' + (offset || 0) + 'px), 0, 0)';
+      var gap = per > 1 ? 4 * current : 0;
+      track.style.transform = 'translate3d(calc(' + (-current * 100 / per) + '% + ' + ((offset || 0) - gap) + 'px), 0, 0)';
     }
     function go(i) {
       current = (i + count) % count;
       dots.forEach(function (d, k) { d.classList.toggle('is-active', k === current); });
       slides.forEach(function (s, k) {
-        s.setAttribute('aria-hidden', String(k !== current));
-        s.inert = k !== current; // приховані слайди не потрапляють у фокус
+        var shown = k >= current && k < current + per;
+        s.setAttribute('aria-hidden', String(!shown));
+        s.inert = !shown; // приховані слайди не потрапляють у фокус
         var img = $('img', s);
-        if (img && Math.abs(k - current) <= 1) img.loading = 'eager';
+        if (img && k >= current - 1 && k <= current + per) img.loading = 'eager';
       });
       render(0);
     }

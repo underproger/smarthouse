@@ -423,8 +423,12 @@ svg use { fill: currentColor; }
 .format__slider .slider__arrow--prev { left: 15px; }
 .format__slider .slider__arrow--next { right: 15px; }
 .format__slider .slider__dots { left: 31px; bottom: 24px; }
-.slider__slide .format__img--smart { object-position: 50% 64%; }
-.slider__slide .format__img--duplex { object-position: 50% 76%; }
+/* вертикальні фото (правки 22.12): два кадри поруч — стеля, сходи й підлога в кадрі, без сильного збільшення */
+.slider--pair .slider__track { gap: 8px; }
+.slider--pair .slider__slide { flex-basis: calc(50% - 4px); }
+.slider--pair .slider__viewport { background: var(--c-white); }
+.slider--pair .slider__arrow { background: rgba(16, 30, 36, .26); }
+.slider--pair .slider__arrow:hover { background: var(--c-white); }
 
 /* ==========================================================================
    Консультація
@@ -1279,7 +1283,7 @@ html.lenis, html.lenis body { height: auto; }
 .gp__zones { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .55)); }
 .gp-zone {
   --c: var(--st-infra);
-  fill: var(--c); fill-opacity: .14; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer;
+  fill: var(--c); fill-opacity: .1; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer;
   transition: fill-opacity .25s, stroke-width .25s, opacity .3s;
 }
 .gp-zone--built { --c: var(--st-built); }
