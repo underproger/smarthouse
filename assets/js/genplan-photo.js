@@ -95,6 +95,11 @@
         gx *= need / d / 2; gy *= need / d / 2; a.x -= gx; a.y -= gy; b.x += gx; b.y += gy; a.mv = b.mv = 1; more = true;
       }
     }); }
+    var act = list.filter(function (p) { return p.el.classList.contains('is-active') && !p.el.classList.contains('gp-pin--ext'); })[0];
+    if (act) { // підпис вибраного обʼєкта широкий — сусідні значки відсуваємо вгору або вниз, щоб він їх не закривав
+      var aw = act.el.offsetWidth / 2, ah = act.el.offsetHeight / 2;
+      hs.forEach(function (p) { var dy = p.y - act.y; if (Math.abs(p.x - act.x) < aw + p.h / 2 - 3 && Math.abs(dy) < ah + p.h / 2) { p.y = act.y + (dy < 0 ? -1 : 1) * (ah + p.h / 2 + 2); p.mv = 1; } });
+    }
     hs.forEach(function (p) { if (p.mv) p.el.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-50%)'; });
     list.forEach(function (p) {
       if (p.el.classList.contains('gp-pin--ext')) { ext.push(p); return; }
@@ -112,7 +117,12 @@
         hit = r[0] < 0 || r[1] < 0 || r[2] > vr.width || r[3] > vr.height || obst.some(function (q) { return r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]; });
       }
       var gone = false, ch2 = el.querySelector('.gp-pin__dir') ? 33 : 20; // півширини згорнутого значка: зі стрілкою він ширший
-      if (hit) { // лише значок: теж шукаємо вільне місце поруч; якщо він під кнопками чи обрізаний краєм — ховаємо
+      if (hit && p.alts) { // «Море»: якщо звичне місце не вміщується, шукаємо інше — але тільки над водою
+        var fit = function (c, a, b) { return !(c[0] - a < 0 || c[1] - b < 0 || c[0] + a > vr.width || c[1] + b > vr.height || obst.some(function (o) { return c[0] - a < o[2] && c[0] + a > o[0] && c[1] - b < o[3] && c[1] + b > o[1]; })); };
+        var alts = p.alts().sort(function (a, b) { return Math.hypot(a[0] - p.x, a[1] - p.y) - Math.hypot(b[0] - p.x, b[1] - p.y); });
+        var c = alts.filter(function (q) { return fit(q, w / 2 + 3, h / 2 + 3); })[0]; hit = !c; c = c || alts.filter(function (q) { return fit(q, 22, 20); })[0];
+        if (c) { dx = c[0] - p.x; dy = c[1] - p.y; } else gone = true;
+      } else if (hit) { // лише значок: теж шукаємо вільне місце поруч; якщо він під кнопками чи обрізаний краєм — ховаємо
         dx = dy = 0;
         var sm = function (sx, sy, n) { var q = [p.x + sx - ch2, p.y + sy - 18, p.x + sx + ch2, p.y + sy + 18]; return q[0] < 0 || q[1] < 0 || q[2] > vr.width || q[3] > vr.height || obst.slice(0, n).some(function (o) { return q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]; }); };
         var fr = SMALL.filter(function (t) { return !sm(t[0], t[1], obst.length); })[0];
@@ -125,6 +135,9 @@
     });
     return obst;
   }
+  // місця для мітки «Море» — лише над водою (координати візуалізації 1672×941)
+  var SEA = []; for (var sx = 60; sx <= 300; sx += 12) for (var sy = 20; sy <= 260; sy += 10) if (sx / 318 + sy / 280 < 0.94) SEA.push([sx, sy]);
+  function seaSpots() { return SEA.map(function (q) { return [tx + q[0] * s, ty + q[1] * s]; }); }
   function paint() {
     canvas.style.transform = moving
       ? 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')'
@@ -133,7 +146,7 @@
     for (var i = 0; i < pins.length; i++) {
       var x = tx + pinPos[i][0] * s, y = ty + pinPos[i][1] * s;
       pins[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-50%)';
-      if (!pins[i].classList.contains('is-dim')) vis.push({ el: pins[i], x: x, y: y });
+      if (!pins[i].classList.contains('is-dim')) vis.push({ el: pins[i], x: x, y: y, alts: pins[i].getAttribute('data-gp-open') === 'sea' ? seaSpots : null });
     }
     // мітки інфраструктури — після наближення або у фільтрі (як на 3D-моделі): на загальному вигляді вони закривали б номери будинків
     root.classList.toggle('is-detail', s > minS * 1.35 || filter === 'infra');
@@ -308,6 +321,7 @@
     card.hidden = false;
     card.scrollTop = 0;
     if (opts && opts.fly) flyTo(id, !pins.some(function (p) { return p.getAttribute('data-gp-open') === id && p.classList.contains('gp-pin--far'); })); else ensureVisible(id); // до міток-напрямків — без наближення
+    setTimeout(paint, 340); // підпис мітки розгортається 0,3 с — після цього ще раз розставляємо сусідні
     if (opts && opts.focus) $('[data-gp-close]', card).focus({ preventScroll: true });
     if (history.replaceState) history.replaceState(null, '', '#' + id);
   }
@@ -318,6 +332,7 @@
     activeId = null;
     card.hidden = true;
     set({ s: s, tx: tx, ty: ty }, true); // повертаємо фото з-під картки
+    setTimeout(paint, 340);
     if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
     return id;
   }
