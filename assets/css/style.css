@@ -946,12 +946,8 @@ svg use { fill: currentColor; }
 .carousel.is-static .carousel__progress { display: none; }
 .biz-card { position: relative; height: calc(257 * var(--px)); overflow: hidden; border: 1px solid var(--c-light); border-radius: var(--radius); background: var(--c-deep); color: var(--c-white); }
 .biz-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: transform 1s var(--ease); }
-.biz-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 24, 29, 0) 55%, rgba(0, 24, 29, .85) 100%); pointer-events: none; }
+.biz-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 24, 29, 0) 40%, rgba(0, 24, 29, .56) 67%, rgba(0, 24, 29, .92) 100%); pointer-events: none; } /* підпис має читатися й поверх вивісок на фото */
 .biz-card:hover .biz-card__img { transform: scale(1.04); }
-/* Картка без фото: іконка на фірмовому тлі */
-.biz-card--icon { border-color: transparent; background: radial-gradient(120% 130% at 78% 0%, #14606f 0%, #0a3a45 42%, var(--c-deep) 100%); }
-.biz-card--icon::after { content: none; }
-.biz-card__icon { position: absolute; top: 22px; left: 20px; width: clamp(48px, 4.2vw, 60px); height: auto; aspect-ratio: 1; color: var(--c-accent); }
 .biz-card__body { position: absolute; left: 20px; right: 16px; bottom: 19px; z-index: 1; }
 .biz-card__title { font-size: 20px; line-height: 24px; font-weight: 600; }
 .biz-card__text { margin-top: 3px; font-size: 14px; line-height: 18px; }
