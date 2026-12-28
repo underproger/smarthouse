@@ -246,6 +246,35 @@
   }
   $$('[data-slider]').forEach(initSlider);
 
+  /* ---------- «Про комплекс» на головній: кнопки під фото перемикають чотири каруселі ---------- */
+  (function () {
+    var list = $('[data-about-tabs]');
+    if (!list) return;
+    var tabs = $$('[role="tab"]', list);
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (!panel) return;
+        if (on && panel.hidden) { panel.hidden = false; panel.classList.add('is-shown'); $$('img', panel).slice(0, 2).forEach(function (img) { img.loading = 'eager'; }); }
+        else if (!on) { panel.hidden = true; panel.classList.remove('is-shown'); }
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (next) { e.preventDefault(); select(next, true); }
+      });
+    });
+  })();
+
   /* ---------- Карусель карток (команда тощо) ----------
      Нативна прокрутка зі scroll-snap: на тачах свайп з рідною інерцією, мишею — перетягування.
      Стрілки й точки ховаються, якщо всі картки вміщаються. Точок = кроків прокрутки. */
@@ -369,7 +398,7 @@
       }
     }
     /* Картка закріплюється, вкладки змінюються прокруткою сторінки (десктоп і телефон, якщо картка вміщується у вікно;
-       на телефоні — компактний вигляд і стиснуте фото). Крок — ~половина висоти вікна. Клік по вкладці прокручує до її «кроку». */
+       на телефоні — компактний вигляд і стиснуте фото). Крок — ~третина висоти вікна. Клік по вкладці прокручує до її «кроку». */
     var pin = $('[data-formats-pin]');
     var section = root.closest('.formats');
     var wide = window.matchMedia('(min-width: 1024px)');
@@ -404,7 +433,7 @@
       // картка закріплюється по центру вільної висоти під шапкою — без порожнечі лише знизу
       var free = window.innerHeight - header - root.offsetHeight;
       root.style.top = Math.round(header + Math.max(gap, free / 2)) + 'px';
-      step = Math.round(window.innerHeight * (compact ? 0.45 : 0.5));
+      step = Math.round(window.innerHeight * (compact ? 0.32 : 0.36)); // сім форматів: коротший крок, щоб блок не затримував сторінку
       // висота «доріжки» = картка + крок на кожну наступну вкладку; після останньої вкладки блок одразу відпускається
       pin.style.height = Math.round(root.offsetHeight + step * (tabs.length - 1)) + 'px';
       onScroll();
@@ -483,6 +512,9 @@
         title.innerHTML = parts && parts[0] ? '<span class="title__accent">' + parts[0] + '</span> ' + (parts[1] || '') : defaultTitle;
       }
       if (empty) empty.hidden = shown > 0;
+      // блок «Розташування обʼєктів» нижче підсвічує ту саму категорію
+      var onMap = f && $('[data-map-filter="' + f + '"]');
+      if (onMap && !onMap.classList.contains('is-active')) onMap.click();
     }
     btns.forEach(function (b) {
       b.addEventListener('click', function () {

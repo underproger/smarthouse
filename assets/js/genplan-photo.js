@@ -293,7 +293,10 @@
     var free = vw() - cardSpace(), ns = s;
     if (zoom) ns = Math.max(s, Math.min(MAX, 1.6, free * 0.45 / (b.x1 - b.x0), vh() * 0.5 / (b.y1 - b.y0)));
     var cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-    set({ s: ns, tx: free / 2 - cx * ns, ty: vh() / 2 - cy * ns }, true);
+    // біля правого краю фото: зсуваємо рівно настільки, щоб обʼєкт не ховався під карткою, — без порожнього поля за межами фото
+    var x = free / 2 - cx * ns, cover = vw() - W * ns;
+    if (x < cover) x = Math.max(x, Math.min(cover, free - 24 - b.x1 * ns));
+    set({ s: ns, tx: x, ty: vh() / 2 - cy * ns }, true);
   }
   function ensureVisible(id) { // обʼєкт не має ховатися під карткою
     var b = bbox(id);

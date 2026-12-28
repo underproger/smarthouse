@@ -233,6 +233,8 @@ svg use { fill: currentColor; }
 .hero__img--4 { object-position: 50% 36%; }
 .hero__img--5 { object-position: 50% 74%; }
 .hero__img--6 { object-position: 50% 38%; }
+.hero__img--street { object-position: 50% 62%; }
+.hero__img--gable { object-position: 50% 34%; }
 .hero__content { position: relative; z-index: 3; height: 100%; padding-top: calc(199 * var(--px)); }
 .hero__title { display: flex; flex-direction: column; font-weight: 600; }
 .hero__brand { font-size: clamp(44px, 5.9vw, 85px); line-height: 1; text-transform: uppercase; }
@@ -317,6 +319,24 @@ svg use { fill: currentColor; }
 .slider__arrow--next { right: 14px; }
 .slider__dots { position: absolute; left: 29px; bottom: 23px; z-index: 2; }
 .slider.is-single .slider__arrow, .slider.is-single .slider__dots { display: none; }
+/* вертикальні фото у горизонтальному слайдері: яка частина кадру видна */
+.slider__img--roof { object-position: 50% 26%; }
+.slider__img--low { object-position: 50% 62%; }
+.slider__img--table { object-position: 50% 66%; }
+.object__img--right { object-position: 100% 50%; transform-origin: 100% 50%; } /* Low Cost: вивіска АТБ — у кадрі повністю, і під час збільшення теж */
+
+/* Чотири каруселі під кнопками «Апартаменти / TownHouse / Cottages / Комерція» */
+.about__slider[hidden] { display: none; }
+.about__slider.is-shown .slider__viewport { animation: about-show .5s var(--ease); }
+@keyframes about-show { from { opacity: 0; } to { opacity: 1; } }
+.about__more {
+  position: absolute; right: 20px; bottom: 18px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 9px; height: 36px; padding: 0 16px;
+  border-radius: 999px; background: rgba(0, 24, 29, .52); color: var(--c-white);
+  font-size: 14px; line-height: 1; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: background-color .25s;
+}
+.about__more:hover, .about__more:focus-visible { background: var(--c-accent); }
 
 .pills { display: grid; grid-template-columns: 157fr 157fr 133fr 142fr; gap: 13px; margin-top: 29px; }
 .pill {
@@ -379,23 +399,24 @@ svg use { fill: currentColor; }
 .formats { padding: 74px 0 95px; background: var(--c-bg); }
 .formats__head { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
 .formats__text { flex: 0 1 calc(580 * var(--px)); font-size: 20px; line-height: 30px; color: var(--c-text); }
-.formats__card { margin-top: 39px; padding: 0 27px 71px; background: var(--c-white); box-shadow: 0 16px 40px rgba(0, 24, 29, .07); }
+.formats__card { margin-top: 39px; padding: 0 27px 60px; background: var(--c-white); box-shadow: 0 16px 40px rgba(0, 24, 29, .07); }
 /* Десктоп: картка форматів закріплюється, вкладки змінюються прокруткою (JS задає висоту .formats__pin) */
 .formats__pin { margin-top: 39px; }
 .formats__pin > .formats__card { margin-top: 0; }
 .formats.is-pinned .formats__card { position: sticky; top: calc(var(--header-h) + 20px); }
 
-.tabs { position: relative; display: flex; justify-content: space-between; padding-top: 35px; border-bottom: 2px solid var(--c-line); }
-.tabs__btn {
-  padding: 0 27px 21px;
-  font-size: 20px; line-height: 24px; font-weight: 600; text-transform: uppercase; color: var(--c-muted);
+.tabs { position: relative; display: flex; justify-content: space-between; align-items: flex-end; padding-top: 30px; border-bottom: 2px solid var(--c-line); }
+.tabs__btn { /* сім форматів у ряд: довгі назви — у два рядки (.tabs__br) */
+  padding: 0 14px 18px;
+  font-size: 18px; line-height: 22px; font-weight: 600; text-transform: uppercase; color: var(--c-muted);
   white-space: nowrap; transition: color .25s;
 }
 .tabs__btn:hover, .tabs__btn.is-active { color: var(--c-dark); }
 .tabs__btn:focus-visible { outline-offset: -2px; }
+.tabs__br { display: block; }
 .tabs__bar { position: absolute; left: 0; bottom: -4px; width: 0; height: 4px; background: var(--c-dark); transition: transform .4s var(--ease), width .4s var(--ease); pointer-events: none; }
 
-.format { display: grid; grid-template-columns: minmax(0, calc(452 * var(--px))) minmax(0, calc(712 * var(--px))); justify-content: space-between; gap: 40px; padding: 53px 0 0 21px; }
+.format { display: grid; grid-template-columns: minmax(0, calc(452 * var(--px))) minmax(0, calc(712 * var(--px))); justify-content: space-between; gap: 40px; padding: 42px 0 0 21px; }
 /* Плавна зміна вкладок: усі панелі лежать в одній комірці сітки (висота картки не стрибає),
    попередня розчиняється, нова проявляється — опис підіймається, фото розкривається справа наліво з легким наближенням */
 .formats__card { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -635,6 +656,8 @@ svg use { fill: currentColor; }
 .chip--done { background: #1f8a5b; border-color: #1f8a5b; color: var(--c-white); }
 .chip--sold { border-color: #c51932; color: #c51932; }
 .chip--plan { border-style: dashed; border-color: var(--c-muted); color: var(--c-muted); }
+.chip.chip--access { padding-top: 8px; padding-bottom: 8px; }
+.chip--access .icon { flex: none; }
 .object__features { display: flex; flex-wrap: wrap; gap: 16px 33px; margin-top: 26px; }
 .object__feature { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 20px; color: var(--c-dark); }
 .object__feature svg { flex-shrink: 0; color: var(--c-accent); }
@@ -781,9 +804,16 @@ svg use { fill: currentColor; }
 .cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 30px; }
 .format-card { display: flex; flex-direction: column; min-height: calc(566 * var(--px)); overflow: hidden; border: 1px solid var(--c-light); border-radius: var(--radius); background: var(--c-white); transition: box-shadow .3s, transform .4s var(--ease); }
 .format-card:hover { box-shadow: 0 16px 40px rgba(0, 24, 29, .08); transform: translateY(-3px); }
-.format-card__img { width: 100%; height: calc(257 * var(--px)); object-fit: cover; }
+.format-card__media { display: block; overflow: hidden; }
+.format-card__img { width: 100%; height: calc(257 * var(--px)); object-fit: cover; transition: transform .6s var(--ease); }
+.format-card__media:hover .format-card__img { transform: scale(1.03); }
+.format-card__title a { transition: color .25s; }
+.format-card__title a:hover { color: var(--c-accent); }
+.house-formats__carousel { min-width: 0; margin-top: 30px; }
+.house-formats__carousel .carousel__track > .format-card { min-height: calc(566 * var(--px)); }
 .format-card__img--smart { object-position: 50% 62%; }
 .format-card__img--duplex { object-position: 50% 79%; }
+.format-card__img--vip { object-position: 50% 52%; }
 .format-card__body { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding: 19px 20px 26px; }
 .format-card__title { font-size: 24px; line-height: 28px; font-weight: 600; color: var(--c-dark); }
 .format-card__chips { margin-top: 20px; }
@@ -957,8 +987,8 @@ svg use { fill: currentColor; }
 .adv-card--biz { min-height: 345px; }
 
 .terms { padding: 87px 0 91px; background: var(--c-bg); }
-.terms__card { display: grid; grid-template-columns: 317fr 326fr 211fr 436fr; margin-top: 39px; border-radius: var(--radius); background: var(--c-white); }
-.terms__item { padding: 39px 20px 44px 48px; border-left: 1px solid var(--c-light); color: var(--c-dark); }
+.terms__card { display: grid; grid-template-columns: 440fr 294fr 182fr 374fr; margin-top: 39px; border-radius: var(--radius); background: var(--c-white); }
+.terms__item { padding: 39px 10px 44px 48px; border-left: 1px solid var(--c-light); color: var(--c-dark); }
 .terms__item:first-child { padding-left: 50px; border-left: 0; }
 .terms__item dt { font-size: 16px; line-height: 20px; }
 .terms__item dd { margin-top: 2px; font-size: 30px; line-height: 38px; font-weight: 600; }
@@ -1598,7 +1628,9 @@ html.lenis, html.lenis body { height: auto; }
   .nav__list { gap: 16px; }
   .nav__link { font-size: 15px; }
   .cta__inner { padding-left: calc(var(--gutter) + 40px); padding-right: calc(var(--gutter) + 40px); }
-  .tabs__btn { padding: 0 14px 21px; font-size: 18px; }
+  .tabs__btn { padding: 0 12px 18px; font-size: 17px; line-height: 21px; }
+  .terms__item, .terms__item:first-child { padding-left: 28px; }
+  .terms__item dd { font-size: 25px; line-height: 33px; }
 }
 
 @media (max-width: 1279px) {
@@ -1614,7 +1646,7 @@ html.lenis, html.lenis body { height: auto; }
   .feature__title { font-size: 17px; line-height: 21px; }
   .feature__body { left: 18px; gap: 12px; }
   .format__specs { grid-template-columns: 1fr 1fr; column-gap: 24px; }
-  .tabs__btn { padding: 0 12px 21px; font-size: 17px; }
+  .tabs__btn { padding: 0 10px 17px; font-size: 16px; line-height: 20px; }
   .cta__inner { padding-left: var(--gutter); padding-right: var(--gutter); }
 }
 
@@ -1651,8 +1683,8 @@ html.lenis, html.lenis body { height: auto; }
   .rest__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .rest__text { text-align: left; font-size: 16px; line-height: 23px; }
   .specs { padding: 32px 20px 20px; }
-  .specs__table th { padding-left: 12px; white-space: normal; }
-  .specs__table th svg { margin-right: 12px; }
+  .specs__table th { padding-left: 12px; }
+  .specs__table th svg { margin-right: 10px; }
   .specs__table td { padding-left: 12px; }
   .format-card__title { font-size: 20px; line-height: 24px; }
   .format-card__text { font-size: 16px; line-height: 22px; }
@@ -1694,7 +1726,7 @@ html.lenis, html.lenis body { height: auto; }
   .formats__card { padding: 0 20px 48px; }
   .format { grid-template-columns: 1fr 1.2fr; padding-left: 8px; }
   .format__info { min-height: 0; }
-  .tabs__btn { font-size: 15px; padding: 0 8px 18px; }
+  .tabs__btn { font-size: 14px; line-height: 18px; padding: 0 8px 16px; }
   .lead-form { flex-basis: 460px; padding: 32px 36px; }
   .footer__top { flex-wrap: wrap; row-gap: 48px; }
   .footer__nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 32px; }
@@ -1736,7 +1768,7 @@ html.lenis, html.lenis body { height: auto; }
   .biz { padding: 64px 0 72px; }
   .faces { padding: 64px 0 72px; }
   .faces__text { margin-top: 0; }
-  .faces__carousel { margin-top: 28px; }
+  .faces__carousel, .house-formats__carousel { margin-top: 28px; }
   .carousel--3 .carousel__track { gap: 20px; }
   .carousel--3 .carousel__track > * { flex-basis: calc((100% - 20px) / 2); }
   .adv-card--biz { min-height: 0; }
@@ -1863,6 +1895,7 @@ html.lenis, html.lenis body { height: auto; }
   .formats__text { flex: none; font-size: 18px; line-height: 27px; }
   .tabs { justify-content: flex-start; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
   .tabs::-webkit-scrollbar { display: none; }
+  .tabs__br { display: inline; } /* гортаються вбік — в один рядок */
   .tabs__bar { bottom: 0; }
   .tabs { border-bottom: 0; box-shadow: inset 0 -2px 0 var(--c-line); }
   .format { grid-template-columns: 1fr; gap: 28px; padding: 28px 0 0; }
@@ -2016,7 +2049,7 @@ html.lenis, html.lenis body { height: auto; }
   .rest__chips { gap: 8px; }
   .rest__chips .chip, .format-card__chips .chip { min-height: 34px; padding: 0 14px; }
   .specs__table { font-size: 14px; line-height: 18px; }
-  .specs__table th { width: 48%; }
+  .specs__table th { width: 50%; }
   .section-head--btn { flex-direction: column; align-items: flex-start; }
   .section-head--btn .btn { width: 100%; height: 52px; }
   .cards-3 { grid-template-columns: minmax(0, 1fr); }
@@ -2492,3 +2525,10 @@ html.fx-cursor-on select, html.fx-cursor-on iframe, html.fx-cursor-on .map, html
   html.intro body::before, html.intro body::after { display: none; }
 }
 
+/* дуже вузькі екрани: таблиця характеристик будинку */
+@media (max-width: 359px) {
+  .specs__table { font-size: 13px; line-height: 17px; }
+  .specs__table th { width: 54%; padding-left: 6px; }
+  .specs__table th svg { width: 18px; height: 18px; margin-right: 8px; }
+  .specs__table td { padding-left: 8px; }
+}
