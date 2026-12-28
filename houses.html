@@ -436,14 +436,23 @@
           <a class="btn btn--outline btn--lg filters__link" href="genplan.html">Перейти до повного генплану <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
         </div>
         <figure class="map" data-map>
-          <img class="map__img" src="assets/img/houses/map.webp" width="1693" height="832" alt="Генеральний план Smart House: аерофото комплексу" loading="lazy">
+          <img class="map__img" src="assets/img/houses/map.webp" srcset="assets/img/houses/map.webp 1290w, assets/img/houses/map-2x.webp 2580w" sizes="(min-width: 1320px) 1290px, 96vw" width="1290" height="634" alt="Візуалізація комплексу Smart House з висоти: котеджі, будинки Eco Apartments, таунхауси, Low Cost, Pool &amp; Terrace і Smart-45 уздовж вулиці" loading="lazy">
           <svg class="map__layers" viewBox="0 0 1290 634" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g class="map__layer is-active" data-map-layer="built">
-              <polygon points="316.5,264 316.5,226 1033.5,125 1055.5,136.5 1063,162.5 1063,212 332,319.5 316.5,309"/>
+              <polygon points="134.8,269.1 113.3,260.6 51.6,252.3 44.6,254.2 40.7,259.2 33.6,279.1 31.8,302.2 68.8,310.3 124.2,310.3 127.5,307.4 136.8,287.7"/>
+              <polygon points="232,302 232.6,284.9 211,277.2 169,271.1 148.5,272.9 141.7,280.4 139,306.1 141.3,311.8 217,322.2 224.9,320.8"/>
+              <polygon points="334.5,312 331.3,299.9 308.9,291.9 265.8,285.6 245.9,287.3 241.2,292.7 235,319.5 242.4,324.6 324.8,337.7"/>
+              <polygon points="431.2,317.9 352,305 343,307.3 337.6,326.6 336.3,344 423.9,357.1 430.3,330.2"/>
+              <polygon points="455.5,285.3 457.4,275.8 442.2,265.9 359.3,236.4 186.5,184.1 105.5,161.8 89.9,162.5 76.3,180.2 79.3,187 88.4,191.5 399.6,286.2 447.5,299.1"/>
             </g>
-            <!-- TODO: контури будинків «На етапі будівництва» і «Smart soon» — у макеті є тільки «Здані будинки» -->
-            <g class="map__layer" data-map-layer="building"></g>
-            <g class="map__layer" data-map-layer="soon"></g>
+            <g class="map__layer" data-map-layer="building">
+              <polygon points="814.1,357.7 787.7,349.1 747.6,343.3 720.7,344.1 712.1,408.5 802.1,423.7 806.3,422.6 810,412.3"/>
+              <polygon points="962.1,398.7 938.4,389.5 891.2,382.7 866.6,385.1 861.8,403.7 859.1,435 958.6,449.4 962.7,430.4 964.3,409.1"/>
+            </g>
+            <g class="map__layer" data-map-layer="soon">
+              <polygon points="148,249.8 142.4,222.8 63.2,211.2 56.7,217.8 52.8,234.2 56,244.3 79.3,252.1 143.1,261.3"/>
+              <polygon points="1278.7,414.4 1271,394.8 1257.5,386.2 1130.5,415.9 1122.7,432.6 1128.5,445.9 1143.1,464.2 1270.3,433.3"/>
+            </g>
           </svg>
         </figure>
       </div>
