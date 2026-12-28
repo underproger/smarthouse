@@ -142,6 +142,7 @@
     canvas.style.transform = moving
       ? 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')'
       : 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+    if (!moving) canvas.style.setProperty('--s', s.toFixed(3)); // товщина контурів — після зупинки, щоб не перемальовувати карту щокадру
     var vis = [];
     for (var i = 0; i < pins.length; i++) {
       var x = tx + pinPos[i][0] * s, y = ty + pinPos[i][1] * s;

@@ -1317,18 +1317,20 @@ html.lenis, html.lenis body { height: auto; }
 .gp__canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .gp__canvas.is-moving { will-change: transform; }
 .gp__photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
-.gp__zones { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .55)); }
+/* --s — поточний масштаб карти (ставить JS): контури однаково тонкі за будь-якого наближення.
+   Без заливки у спокої: вона підфарбовувала дахи, і вони здавалися різного кольору */
+.gp__zones { --w: 2.2px; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 calc(1.5px / var(--s, 1)) rgba(0, 0, 0, .6)); }
 .gp-zone {
   --c: var(--st-infra);
-  fill: var(--c); fill-opacity: .1; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer;
+  fill: var(--c); fill-opacity: 0; stroke: var(--c); stroke-width: calc(var(--w) / var(--s, 1)); stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer;
   transition: fill-opacity .25s, stroke-width .25s, opacity .3s;
 }
 .gp-zone--built { --c: var(--st-built); }
 .gp-zone--building { --c: var(--st-building); }
 .gp-zone--soon { --c: var(--st-soon); }
-.gp-zone--infra { --c: #fff; fill-opacity: .08; stroke-dasharray: 6 4; }
-.gp-zone.is-hover, .gp-zone.is-active { fill-opacity: .4; stroke-width: 3; }
-.gp-zone--infra.is-hover, .gp-zone--infra.is-active { --c: var(--c-accent); fill-opacity: .32; stroke-dasharray: none; }
+.gp-zone--infra { --c: #fff; stroke-dasharray: calc(6px / var(--s, 1)) calc(4px / var(--s, 1)); }
+.gp-zone.is-hover, .gp-zone.is-active { fill-opacity: .24; stroke-width: calc(var(--w) * 1.5 / var(--s, 1)); }
+.gp-zone--infra.is-hover, .gp-zone--infra.is-active { --c: var(--c-accent); fill-opacity: .26; stroke-dasharray: none; }
 .gp-zone.is-dim { opacity: 0; pointer-events: none; }
 .gp-card__note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--c-bg); font-size: 14px; line-height: 19px; color: var(--c-muted); }
 .gp-card__note a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 2px; }
