@@ -843,14 +843,20 @@ svg use { fill: currentColor; }
 .layout__title { font-size: clamp(28px, 3.13vw, 45px); line-height: 1; font-weight: 600; color: var(--c-dark); }
 .layout__tag { margin-left: .9em; font-size: clamp(20px, 2.08vw, 30px); line-height: 1; color: var(--c-accent); white-space: nowrap; }
 .layout__grid { display: grid; grid-template-columns: minmax(0, calc(629 * var(--px))) minmax(0, calc(588 * var(--px))); justify-content: space-between; align-items: center; gap: 40px; margin-top: 28px; } /* опис — по центру висоти плану */
-.plan-card { position: relative; height: calc(480 * var(--px)); overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
+.plan-card { position: relative; container-type: inline-size; height: calc(480 * var(--px)); overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
 .plan-card__slider, .plan-card__slider .slider__viewport { height: 100%; }
 .plan-card__slider .slider__viewport { border-radius: 0; background: none; }
-.plan-card__slider .slider__dots { left: 29px; bottom: 24px; }
+.plan-card__slider .slider__dots { left: clamp(12px, calc(5.4cqw - 5px), 29px); bottom: clamp(2px, calc(7.17cqw - 21px), 24px); }
+.plan-card__slider .dots__btn { width: clamp(16px, calc(3.6cqw + 5px), 28px); } /* на вузькій картці смужки не заходять на підпис рівня */
 .plan-card__link { position: relative; display: block; height: 100%; cursor: zoom-in; }
 .plan-card__link img { -webkit-user-drag: none; }
 .plan-card__link img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 .plan-card__link::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(100, 110, 116, 0) 64%, rgba(100, 110, 116, .85) 100%); pointer-events: none; }
+/* Слайд із планом: без затемнення знизу — площі й підписи рівнів мають читатися; смужки й стрілки натомість темніші */
+.plan-card__link--plan::after { content: none; }
+.plan-card__slider:has(.slider__slide:not([aria-hidden="true"]) .plan-card__link--plan) .dots__btn:not(.is-active) { background-color: rgba(84, 97, 105, .42); }
+.plan-card__slider:has(.slider__slide:not([aria-hidden="true"]) .plan-card__link--plan) .slider__arrow { border-color: rgba(45, 56, 64, .45); background: rgba(255, 255, 255, .62); color: var(--c-dark); }
+.plan-card__slider:has(.slider__slide:not([aria-hidden="true"]) .plan-card__link--plan) .slider__arrow:hover { background: var(--c-white); }
 .plan-card__link:hover img { transform: scale(1.03); }
 .plan-card__zoom {
   position: absolute; top: 50%; left: 50%; z-index: 2; width: 60px; height: 60px; margin: -30px 0 0 -30px;
@@ -859,7 +865,8 @@ svg use { fill: currentColor; }
 .plan-card__zoom::before, .plan-card__zoom::after { content: ""; position: absolute; top: 29px; left: 20px; width: 20px; height: 2px; background: var(--c-white); }
 .plan-card__zoom::after { transform: rotate(90deg); }
 .plan-card__link:hover .plan-card__zoom, .plan-card__link:focus-visible .plan-card__zoom { opacity: 1; transform: none; }
-.plan-card__badge { position: absolute; top: 18px; left: 17px; z-index: 2; display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 20px; background: #c51932; font-size: 16px; line-height: 1; color: var(--c-white); pointer-events: none; }
+.plan-card__badge { /* масштабується разом із карткою, щоб не закривати план */
+  position: absolute; top: clamp(6px, 2.86cqw, 18px); left: clamp(8px, 2.7cqw, 17px); z-index: 2; display: inline-flex; align-items: center; height: clamp(24px, 6.36cqw, 40px); padding: 0 clamp(11px, 3.18cqw, 20px); border-radius: 20px; background: #c51932; font-size: clamp(11.5px, 2.54cqw, 16px); line-height: 1; color: var(--c-white); pointer-events: none; }
 .layout__info { display: flex; flex-direction: column; align-items: flex-start; }
 .layout__specs { display: grid; grid-template-columns: 152fr 189fr 247fr; align-self: stretch; padding: 6px 0 21px; border-bottom: 2px solid var(--c-light); color: var(--c-dark); }
 .layout__specs dt { font-size: 16px; line-height: 20px; }
@@ -1987,7 +1994,6 @@ html.lenis, html.lenis body { height: auto; }
   .hero--planning .hero__actions .btn, .hero--commercial .hero__actions .btn { width: 100%; }
   .layout__tag { display: block; margin: 8px 0 0; white-space: normal; }
   .plan-card { border-radius: 14px; }
-  .plan-card__badge { top: 10px; left: 10px; height: 32px; padding: 0 14px; font-size: 13px; }
   .layout__specs { grid-template-columns: 1fr 1fr; padding-bottom: 16px; }
   .layout__specs dt { font-size: 13px; line-height: 17px; }
   .layout__specs dd { font-size: 17px; line-height: 22px; }
