@@ -8,7 +8,7 @@
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/houses/hero.webp" as="image" imagesrcset="assets/img/houses/hero-1280.webp 1280w, assets/img/houses/hero-1920.webp 1920w, assets/img/houses/hero.webp 2560w" imagesizes="(max-width: 767px) 150vw, 100vw" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=612ed68c">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -237,7 +237,7 @@
                   <div class="slider__track" data-slider-track>
                     <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img class="object__img--right" src="assets/img/complex/lowcost.webp" width="1233" height="941" alt="Smart House Low Cost: будинок із супермаркетом на першому поверсі, візуалізація" loading="lazy"></a></div>
                     <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img src="assets/img/houses/lowcost-2.webp" width="1258" height="943" alt="Smart House Low Cost: вхід до супермаркету «АТБ», візуалізація" loading="lazy"></a></div>
-                    <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img src="assets/img/developer/smart-41.webp" width="1110" height="716" alt="Smart 41: будинок на етапі введення в експлуатацію, фото" loading="lazy"></a></div>
+                    <div class="slider__slide"><a class="slider__link" href="house.html" tabindex="-1" aria-hidden="true"><img src="assets/img/developer/smart-41.webp?v=53c5208b" width="1110" height="716" alt="Smart 41: будинок на етапі введення в експлуатацію, фото" loading="lazy"></a></div>
                   </div>
                 </div>
                 <button class="slider__arrow slider__arrow--prev" type="button" aria-label="Попереднє фото" data-slider-prev><svg width="26" height="13" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
@@ -428,7 +428,7 @@
           <a class="btn btn--outline btn--lg filters__link" href="genplan.html">Перейти до повного генплану <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
         </div>
         <figure class="map" data-map>
-          <img class="map__img" src="assets/img/houses/map.webp" srcset="assets/img/houses/map.webp 1290w, assets/img/houses/map-2x.webp 2580w" sizes="(min-width: 1320px) 1290px, 96vw" width="1290" height="634" alt="Візуалізація комплексу Smart House з висоти: Cottages, будинки Eco Apartments, TownHouse, Low Cost, Pool &amp; Terrace і Smart-45 уздовж вулиці" loading="lazy">
+          <img class="map__img" src="assets/img/houses/map.webp?v=63016cfb" srcset="assets/img/houses/map.webp?v=63016cfb 1290w, assets/img/houses/map-2x.webp?v=3d864025 2580w" sizes="(min-width: 1320px) 1290px, 96vw" width="1290" height="634" alt="Візуалізація комплексу Smart House з висоти: Cottages, будинки Eco Apartments, TownHouse, Low Cost, Pool &amp; Terrace і Smart-45 уздовж вулиці" loading="lazy">
           <svg class="map__layers" viewBox="0 0 1290 634" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g class="map__layer is-active" data-map-layer="built">
               <polygon points="134.8,269.1 113.3,260.6 51.6,252.3 44.6,254.2 40.7,259.2 33.6,279.1 31.8,302.2 68.8,310.3 124.2,310.3 127.5,307.4 136.8,287.7"/>
@@ -703,8 +703,8 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js" defer></script>
-  <script src="assets/js/fx.js" defer></script>
+  <script src="assets/js/main.js?v=a6a2e9f9" defer></script>
+  <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>
 
