@@ -329,15 +329,6 @@ svg use { fill: currentColor; }
 .about__slider[hidden] { display: none; }
 .about__slider.is-shown .slider__viewport { animation: about-show .5s var(--ease); }
 @keyframes about-show { from { opacity: 0; } to { opacity: 1; } }
-.about__more {
-  position: absolute; right: 20px; bottom: 18px; z-index: 2;
-  display: inline-flex; align-items: center; gap: 9px; height: 36px; padding: 0 16px;
-  border-radius: 999px; background: rgba(0, 24, 29, .52); color: var(--c-white);
-  font-size: 14px; line-height: 1; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  transition: background-color .25s;
-}
-.about__more:hover, .about__more:focus-visible { background: var(--c-accent); }
-
 .pills { display: grid; grid-template-columns: 157fr 157fr 133fr 142fr; gap: 13px; margin-top: 29px; }
 .pill {
   display: flex; align-items: center; justify-content: center; height: 42px; padding: 0 12px;
