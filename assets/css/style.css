@@ -439,8 +439,9 @@ svg use { fill: currentColor; }
 .slider--pair .slider__track { gap: 8px; }
 .slider--pair .slider__slide { flex-basis: calc(50% - 4px); }
 .slider--pair .slider__viewport { background: var(--c-white); }
-.slider--pair .slider__arrow { background: rgba(16, 30, 36, .26); }
-.slider--pair .slider__arrow:hover { background: var(--c-white); }
+.slider--pair .slider__arrow, .plan-card__slider .slider__arrow { background: rgba(16, 30, 36, .26); }
+.slider--pair .slider__arrow:hover, .plan-card__slider .slider__arrow:hover { background: var(--c-white); }
+.slider--pair .dots__btn:not(.is-active) { filter: drop-shadow(0 0 1px rgba(16, 30, 36, .55)); } /* світлі візуалізації: смужки не губляться на білому */
 
 /* ==========================================================================
    Консультація
