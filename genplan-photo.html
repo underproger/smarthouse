@@ -10,7 +10,7 @@
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/genplan/render-map.webp?v=b6fe75b6" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css?v=9ee7699f">
+  <link rel="stylesheet" href="assets/css/style.css?v=79f94357">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -222,7 +222,7 @@
                 <button class="gp-pin gp-pin--ext gp-pin--far" type="button" data-gp-open="ext-ukrposhta" data-status="infra ext" data-x="1116" data-y="680.6" data-rot="2.12" aria-label="Укрпошта — 350 м від будинку №41"><svg width="18" height="18" aria-hidden="true"><use href="#i-gp-mail"/></svg><span class="gp-pin__label" aria-hidden="true"><b>Укрпошта</b><small>350 м</small></span><span class="gp-pin__dir" aria-hidden="true"><svg width="12" height="12"><use href="#i-gp-dir"/></svg></span></button>
                 <button class="gp-pin gp-pin--ext gp-pin--far" type="button" data-gp-open="ext-magic" data-status="infra ext" data-x="880.7" data-y="604.1" data-rot="3.044" aria-label="Дитяча студія «Magic Room» — 450 м від будинку №41"><svg width="18" height="18" aria-hidden="true"><use href="#i-gp-magic"/></svg><span class="gp-pin__label" aria-hidden="true"><b>Дитяча студія «Magic Room»</b><small>450 м</small></span><span class="gp-pin__dir" aria-hidden="true"><svg width="12" height="12"><use href="#i-gp-dir"/></svg></span></button>
             </div>
-            <p class="gp__state gp__state--loading">Завантажуємо карту комплексу…</p>
+            <p class="gp__state gp__state--loading"><span>Завантажуємо карту комплексу…</span></p>
           </div>
           <nav class="gp-switch" aria-label="Вигляд генплану"><a class="gp-switch__btn" href="genplan.html">3D-модель</a><a class="gp-switch__btn" href="genplan-photo.html" aria-current="page">Візуалізація</a></nav>
           <p class="gp__hint" id="gp-help" data-gp-hint><span class="gp__hint-desk">Перетягуйте — рух, Ctrl + колесо або подвійний клік — масштаб</span><span class="gp__hint-touch">Гортайте карту вбік, двома пальцями — масштаб</span></p>
@@ -355,7 +355,7 @@
     </section>
 
   </main>
-  <script src="assets/js/genplan-photo.js?v=bd261df7" defer></script>
+  <script src="assets/js/genplan-photo.js?v=1dd817e1" defer></script>
 
   <!-- ===== Футер ===== -->
   <footer class="footer">
@@ -537,7 +537,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=623e142c" defer></script>
+  <script src="assets/js/main.js?v=43c22fcf" defer></script>
   <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>

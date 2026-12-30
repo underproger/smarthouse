@@ -9,7 +9,7 @@
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/data/genplan3d.json?v=9a1ab341" as="fetch" type="application/json" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=9ee7699f">
+  <link rel="stylesheet" href="assets/css/style.css?v=79f94357">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -199,8 +199,8 @@
                 <span class="gp-tag gp-tag--street" data-tag="shevchenka" aria-hidden="true">вул. Тараса Шевченка</span>
                 <span class="gp-tag gp-tag--street" data-tag="khimikiv" aria-hidden="true">вул. Хіміків</span>
             </div>
-            <p class="gp__state gp__state--loading">Завантажуємо 3D-модель комплексу…</p>
-            <p class="gp__state gp__state--nogl">3D-карта недоступна у вашому браузері — оберіть обʼєкт у списку нижче.</p>
+            <p class="gp__state gp__state--loading"><span>Завантажуємо <span class="gp__nowrap">3D-модель</span> комплексу…</span></p>
+            <p class="gp__state gp__state--nogl"><span>3D-карта зараз недоступна. Відкрийте <a href="genplan-photo.html">візуалізацію</a> або оберіть обʼєкт у списку нижче.</span></p>
           </div>
           <nav class="gp-switch" aria-label="Вигляд генплану"><a class="gp-switch__btn" href="genplan.html" aria-current="page">3D-модель</a><a class="gp-switch__btn" href="genplan-photo.html">Візуалізація</a></nav>
           <p class="gp__hint" id="gp-help" data-gp-hint><span class="gp__hint-desk">Перетягуйте — рух, права кнопка миші — поворот, Ctrl + колесо або подвійний клік — масштаб</span><span class="gp__hint-touch">Гортайте карту вбік, двома пальцями — масштаб і поворот</span></p>
@@ -333,7 +333,7 @@
     </section>
 
   </main>
-  <script src="assets/js/genplan3d.js?v=e9b7b19a" defer></script>
+  <script src="assets/js/genplan3d.js?v=93daff7b" onerror="document.querySelector('.gp__map').classList.add('is-nogl')" defer></script>
 
   <!-- ===== Футер ===== -->
   <footer class="footer">
@@ -515,7 +515,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=623e142c" defer></script>
+  <script src="assets/js/main.js?v=43c22fcf" defer></script>
   <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>

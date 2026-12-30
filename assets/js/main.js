@@ -217,7 +217,7 @@
     });
 
     function render(offset) {
-      var gap = per > 1 ? 4 * current : 0;
+      var gap = 4 * current; // зазор між кадрами (style.css): без нього на краю на піксель визирав сусідній кадр
       track.style.transform = 'translate3d(calc(' + (-current * 100 / per) + '% + ' + ((offset || 0) - gap) + 'px), 0, 0)';
     }
     function go(i) {
@@ -425,9 +425,9 @@
         // компактний вигляд закріпленої картки (кнопки в ряд, менші відступи) + фото стискається,
         // щоб уся картка вміщалась між шапкою і низом екрана; якщо фото вийшло б надто низьким — без закріплення
         section.classList.add('is-pinned');
-        var vp = $('.format:not([hidden]) .slider__viewport', root);
-        if (vp) {
-          var imgH = vp.offsetHeight;
+        var vps = $$('.format .slider__viewport', root);
+        if (vps.length) {
+          var imgH = Math.min.apply(null, vps.map(function (v) { return v.offsetHeight; })); // у найвищій вкладці фото не розтягнуте — від неї й рахуємо
           var fit = Math.floor(window.innerHeight - header - gap * 2 - (root.offsetHeight - imgH));
           if (fit < imgH) root.style.setProperty('--fmt-h', Math.max(fit, 0) + 'px');
           if (fit < 150) { section.classList.remove('is-pinned'); root.style.removeProperty('--fmt-h'); pinned = false; return; }
@@ -968,8 +968,10 @@
     try { document.dispatchEvent(new CustomEvent('smarthouse:lead', { detail: { type: type, data: data } })); } catch (err) { /* IE */ }
     if (window.dataLayer) window.dataLayer.push({ event: 'lead_' + type, lead_source: data.source || '' });
     if (!LEAD_ENDPOINT || !window.fetch) return new Promise(function (resolve) { setTimeout(resolve, 500); });
-    return fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, data: data }) })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); });
+    var stop = window.AbortController && new AbortController();
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 20000); // мережа зависла — показуємо повідомлення, а не нескінченне очікування
+    return fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, data: data }), signal: stop ? stop.signal : undefined })
+      .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); }, function (e) { clearTimeout(timer); throw e; });
   }
   var METHOD_TEXT = { phone: 'телефоном', viber: 'у Viber', telegram: 'у Telegram', whatsapp: 'у WhatsApp' };
   function leadNumber() {

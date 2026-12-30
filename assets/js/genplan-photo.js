@@ -52,8 +52,11 @@
   function vw() { return vp.clientWidth; }
   function vh() { return vp.clientHeight; }
   function cardSpace() { return !card.hidden && !isPhone.matches ? card.offsetWidth + 32 : 0; }
-  // фото завжди заповнює вікно карти (без порожніх смуг)
+  // звичайний масштаб: фото заповнює вікно карти
   function coverScale() { return Math.max(vw() / W, vh() / H); }
+  // телефон: у такий кадр влазить лише половина комплексу — дозволяємо зменшити так, щоб було видно всі будинки, від №31 до №45 (смуги вгорі й унизу закриває розмита підкладка)
+  var ALL = { x0: 450, x1: 1660 }, base = 0.1;
+  function minScale() { base = coverScale(); return isPhone.matches ? Math.min(base, vw() / (ALL.x1 - ALL.x0)) : base; }
   function clampView(v) {
     v.s = Math.max(minS, Math.min(MAX, v.s));
     var cw = W * v.s, ch = H * v.s, a = vw() - cardSpace();
@@ -90,10 +93,10 @@
     var ui = obst.length;
     // значки, що налізли один на одного (31 і 37 здалеку, заклади в будинку №31, зона біля №43), розсуваємо
     var hs = list.filter(function (p) { return !p.el.classList.contains('gp-pin--ext') && !p.el.classList.contains('is-active') && shown(p.el); });
-    hs.forEach(function (p) { p.h = p.el.offsetHeight; });
+    hs.forEach(function (p) { p.h = p.el.offsetHeight; p.w = p.el.offsetWidth; });
     for (var it = 0, more = true; it < 40 && more; it++) { more = false; hs.forEach(function (a, i) {
-      for (var j = i + 1; j < hs.length; j++) {
-        var b = hs[j], gx = b.x - a.x, gy = b.y - a.y, d = Math.hypot(gx, gy) || 1, need = Math.min(a.h, b.h) + 1 - d; if (need <= 0.4) continue;
+      for (var j = i + 1; j < hs.length; j++) { // d — відстань у частках розміру самих міток (показник 2,6 — овал із заокругленими кутами): менше 1 — налазять
+        var b = hs[j], gx = b.x - a.x, gy = b.y - a.y, d = Math.pow(Math.pow(Math.abs(gx) * 2 / (a.w + b.w), 2.6) + Math.pow(Math.abs(gy) * 2 / (a.h + b.h), 2.6), 1 / 2.6) || 0.1, need = 1.03 - d; if (need <= 0.02) continue;
         gx *= need / d / 2; gy *= need / d / 2; a.x -= gx; a.y -= gy; b.x += gx; b.y += gy; a.mv = b.mv = 1; more = true;
       }
     }); }
@@ -153,14 +156,16 @@
       ? 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')'
       : 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
     if (!moving) canvas.style.setProperty('--s', s.toFixed(3)); // товщина контурів — після зупинки, щоб не перемальовувати карту щокадру
-    var vis = [];
+    var vis = [], far = isPhone.matches && s < base * 0.9 && filter !== 'infra';
+    root.classList.toggle('is-far', far);
     for (var i = 0; i < pins.length; i++) {
       var x = tx + pinPos[i][0] * s, y = ty + pinPos[i][1] * s;
       pins[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-50%)';
-      if (!pins[i].classList.contains('is-dim')) vis.push({ el: pins[i], x: x, y: y, alts: pins[i].getAttribute('data-gp-open') === 'sea' ? seaSpots : null });
+      var c = pins[i].classList;
+      if (!c.contains('is-dim') && (!far || !c.contains('gp-pin--far') || c.contains('is-active'))) vis.push({ el: pins[i], x: x, y: y, alts: pins[i].getAttribute('data-gp-open') === 'sea' ? seaSpots : null });
     }
     // мітки інфраструктури — після наближення або у фільтрі (як на 3D-моделі): на загальному вигляді вони закривали б номери будинків
-    root.classList.toggle('is-detail', s > minS * 1.35 || filter === 'infra');
+    root.classList.toggle('is-detail', s > base * 1.35 || filter === 'infra');
     declutter(vis, vp);
     zoomIn.disabled = s >= MAX - 1e-3;
     zoomOut.disabled = s <= minS + 1e-3;
@@ -192,11 +197,11 @@
     set({ s: ns, tx: cx - (cx - g.tx) * ns / g.s, ty: cy - (cy - g.ty) * ns / g.s }, true);
   }
   function panBy(dx, dy) { var g = goal(); set({ s: g.s, tx: g.tx + dx, ty: g.ty + dy }, true); }
-  function overview(animate) { minS = coverScale(); set({ s: minS, tx: (vw() - W * minS) / 2, ty: (vh() - H * minS) / 2 }, animate); }
+  function overview(animate) { minS = minScale(); set({ s: minS, tx: vw() / 2 - (ALL.x0 + ALL.x1) / 2 * minS, ty: (vh() - H * minS) / 2 }, animate); }
   function startView() {
-    minS = coverScale();
+    minS = minScale();
     // телефон: фото ширше за екран — стартуємо з будинків Eco й котеджів так, щоб ліворуч лишалося море (п. 4.3, 7.1)
-    if (isCompact.matches) set({ s: minS, tx: vw() / 2 - 440 * minS, ty: (vh() - H * minS) / 2 }, false);
+    if (isCompact.matches) set({ s: base, tx: vw() / 2 - 440 * base, ty: (vh() - H * base) / 2 }, false);
     else overview(false);
   }
   function showHint() {
@@ -277,7 +282,7 @@
   }, { passive: false });
   vp.addEventListener('dblclick', function (e) { if (e.target.closest('.gp-pin')) return; var p = local(e); zoomAt(s * 1.8, p.x, p.y, true); });
   var hints = 0; // на телефоні підказка зʼявляється лише кілька перших разів і не від дотику до міток
-  vp.addEventListener('touchstart', function (e) { if (e.touches.length === 1 && s <= minS * 1.05 && !e.target.closest('.gp-pin') && hints++ < 3) showHint(); }, { passive: true });
+  vp.addEventListener('touchstart', function (e) { if (e.touches.length === 1 && s <= base * 1.05 && !e.target.closest('.gp-pin') && hints++ < 3) showHint(); }, { passive: true });
   vp.addEventListener('keydown', function (e) {
     var step = 80;
     if (e.target.closest('.gp-pin')) return;
@@ -332,6 +337,7 @@
     });
     if (!B || visible === ids.length) return;
     var fit = Math.min((vw() - cardSpace()) * 0.86 / (B.x1 - B.x0), vh() * 0.6 / (B.y1 - B.y0));
+    if (fit < minS && minS < base && B.x0 >= ALL.x0 && B.x1 <= ALL.x1) { overview(true); return; } // телефон: будинки в різних кінцях комплексу — показуємо його весь
     if (fit < minS && visible) return; // усі разом не вміщуються, а частину вже видно
     var ns = Math.max(minS, Math.min(MAX, 1.6, fit)), one = fit < minS ? bbox(ids[0]) : B;
     set({ s: ns, tx: (vw() - cardSpace()) / 2 - (one.x0 + one.x1) / 2 * ns, ty: vh() / 2 - (one.y0 + one.y1) / 2 * ns }, true);
@@ -352,7 +358,7 @@
     var b = bbox(id);
     if (!b) return;
     var x = tx + (b.x0 + b.x1) / 2 * s, y = ty + (b.y0 + b.y1) / 2 * s;
-    if (x < 40 || x > vw() - cardSpace() - 40 || y < 40 || y > vh() - cov - 40) flyTo(id, false);
+    if (x < 40 || x > vw() - cardSpace() - (cardSpace() ? 90 : 40) || y < 40 || y > vh() - cov - 40) flyTo(id, false);
   }
   function mark(id, cls, on) {
     zones.concat(pins).forEach(function (el) {
@@ -382,7 +388,7 @@
     if (opts && opts.focus) $('[data-gp-close]', card).focus({ preventScroll: true });
     if (history.replaceState) history.replaceState(null, '', '#' + id);
   }
-  function closeCard() {
+  function closeCard(e) {
     if (!activeId) return null;
     mark(activeId, 'is-active', false);
     var id = activeId;
@@ -392,7 +398,7 @@
     opener = null;
     cov = 0;
     card.hidden = true;
-    if (byMouse && back === document.activeElement) back.blur(); // відкрили мишею, закрили Esc — підпис мітки не лишається розгорнутим поверх сусідніх
+    if (e && e.key === 'Escape' && byMouse && back === document.activeElement) back.blur(); // відкрили мишею, закрили Esc — підпис мітки не лишається розгорнутим поверх сусідніх
     else if (inside && back) back.focus({ preventScroll: true });
     set({ s: s, tx: tx, ty: ty }, true); // повертаємо фото з-під картки
     setTimeout(paint, 340);
@@ -400,7 +406,7 @@
     return id;
   }
   $('[data-gp-close]', card).addEventListener('click', closeCard);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && activeId && !document.querySelector('dialog[open]')) closeCard(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && activeId && !document.querySelector('dialog[open]')) closeCard(e); });
   root.addEventListener('click', function (e) {
     var z = e.target.closest('.gp-zone, .gp-pin');
     if (z) { openCard(z.getAttribute('data-gp-id') || z.getAttribute('data-gp-open'), { mouse: e.detail > 0 }); return; }
@@ -456,13 +462,15 @@
   $$('.gp-switch__btn', root).forEach(function (a) { a.addEventListener('click', function () { a.hash = activeId ? '#' + activeId : ''; }); });
   if (photo.complete && photo.naturalWidth) ready(); else { photo.addEventListener('load', ready); photo.addEventListener('error', ready); }
   // розмір карти може змінитися не лише від вікна (шрифти, смуга прокрутки, повноекранний режим) — стежимо за самою картою
-  var rw = vw(), rh = vh();
+  var rw = vw(), rh = vh(), turnTimer;
   function onResize() {
     if (vw() === rw && vh() === rh) return;
     rw = vw(); rh = vh();
-    var wasFit = s <= minS + 1e-3;
-    minS = coverScale();
-    if (wasFit) overview(false); else set({ s: s, tx: tx, ty: ty }, false);
+    var wasFit = s <= minS + 1e-3, wasBase = Math.abs(s - base) < 1e-3, cx = (vw() / 2 - tx) / s;
+    minS = minScale();
+    if (wasFit) overview(false); else if (wasBase) set({ s: base, tx: vw() / 2 - cx * base, ty: (vh() - H * base) / 2 }, false); else set({ s: s, tx: tx, ty: ty }, false);
+    clearTimeout(turnTimer);
+    turnTimer = setTimeout(function () { if (activeId) { cov = dock(); ensureVisible(activeId); } }, 250); // повернули телефон з відкритою карткою — вибраний обʼєкт лишається на видному місці
   }
   if (window.ResizeObserver) new ResizeObserver(onResize).observe(vp); else window.addEventListener('resize', onResize);
 })();
