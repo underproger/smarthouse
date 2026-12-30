@@ -1304,6 +1304,10 @@ html.lenis, html.lenis body { height: auto; }
 .gp-pin:hover .gp-pin__name, .gp-pin.is-hover .gp-pin__name, .gp-pin.is-active .gp-pin__name, .gp-pin:focus-visible .gp-pin__name { max-width: 260px; opacity: 1; margin-left: 8px; }
 .gp-pin--infra:hover, .gp-pin--infra.is-hover, .gp-pin--infra.is-active, .gp-pin--infra:focus-visible { width: auto; padding: 0 12px 0 7px; }
 .gp-pin:focus-visible { outline: 3px solid rgba(37, 177, 206, .45); outline-offset: 2px; }
+/* номер відсунуто від свого будинку — лінія з крапкою показує, чий він (кут і довжину рахує lead() у скриптах карт) */
+.gp-pin.has-lead:not(:hover):not(.is-hover):not(.is-active):not(:focus-visible) { z-index: 0; }
+.gp-pin.has-lead::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--ll); height: 2px; margin-top: -1px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 24, 29, .45); transform-origin: 0 50%; transform: rotate(var(--la)) translateX(var(--l0)); pointer-events: none; }
+.gp-pin.has-lead::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid #fff; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 .5px rgba(0, 24, 29, .45); transform: translate(var(--lx), var(--ly)); pointer-events: none; }
 .gp__map:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 0; visibility: hidden; }
 .gp__map.is-infra:not(.is-detail) .gp-pin--infra:not(.is-active):not(.is-off) { opacity: 1; visibility: visible; } /* фільтр «Інфраструктура» — значки видно на всьому плані */
 .gp-pin.is-dim { opacity: 0; visibility: hidden; }

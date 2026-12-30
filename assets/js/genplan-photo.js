@@ -101,13 +101,22 @@
     }
     return uiR;
   }
+  // номер довелося відсунути від свого будинку (поруч інші мітки чи кнопки карти) — тонка лінія показує, чий він
+  function lead(p) {
+    var dx = p.x0 - p.x, dy = p.y0 - p.y, d = Math.hypot(dx, dy) || 1, st = p.el.style;
+    var from = Math.min(p.w / 2 / (Math.abs(dx) / d + 1e-6), p.h / 2 / (Math.abs(dy) / d + 1e-6)), on = !p.gone && d - from > 5 && !p.el.classList.contains('gp-pin--infra');
+    if (p.el.classList.contains('has-lead') !== on) p.el.classList.toggle('has-lead', on);
+    if (!on) return;
+    st.setProperty('--la', Math.atan2(dy, dx).toFixed(3) + 'rad'); st.setProperty('--l0', from.toFixed(1) + 'px'); st.setProperty('--ll', (d - from).toFixed(1) + 'px');
+    st.setProperty('--lx', dx.toFixed(1) + 'px'); st.setProperty('--ly', dy.toFixed(1) + 'px');
+  }
   function declutter(list, vpEl) {
     var vr = vpEl.getBoundingClientRect(), obst = uiBoxes(vr).slice(), ext = [];
     var ui = obst.length;
     // значки, що налізли один на одного (31 і 37 здалеку, заклади в будинку №31, зона біля №43), розсуваємо
     var hs = list.filter(function (p) { return !p.el.classList.contains('gp-pin--ext') && !p.el.classList.contains('is-active') && shown(p.el); });
     hs.forEach(function (p) { box(p.el); p.h = p.el._bh; p.w = p.el._bw; p.x0 = p.x; p.y0 = p.y; });
-    // мітка під кнопками, перемикачем чи легендою: виводимо її на вільне місце поруч, а якщо поруч місця немає — ховаємо
+    // мітка під кнопками, перемикачем чи легендою: трохи зсуваємо, щоб було видно; якщо сам будинок під кнопками — ховаємо
     function clear(p, lim) {
       for (var k = 0, ok = true; k < ui; k++) {
         var q = obst[k], hw = p.w / 2 + 3, hh = p.h / 2 + 3;
@@ -139,10 +148,11 @@
         var dy = p.y - act.y, lim = ah + p.h / 2 + 2;
         if (Math.abs(p.x - act.x) < aw + p.w / 2 - 1 && Math.abs(dy) < lim - 1) { p.y = act.y + (dy < 0 ? -1 : 1) * lim; p.mv = 1; more = true; }
       });
-      hs.forEach(function (p) { var x = p.x, y = p.y; p.gone = !clear(p, 64); if (Math.abs(p.x - x) + Math.abs(p.y - y) > 0.5) more = true; });
+      hs.forEach(function (p) { var x = p.x, y = p.y; p.gone = !clear(p, 28); if (Math.abs(p.x - x) + Math.abs(p.y - y) > 0.5) more = true; });
     }
     hs.forEach(function (p) { if (p.el.classList.contains('is-off') !== p.gone) p.el.classList.toggle('is-off', p.gone); });
     hs.forEach(function (p) { if (p.mv) p.el.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-50%)'; });
+    hs.forEach(lead); if (act) lead(act);
     list.forEach(function (p) {
       if (p.el.classList.contains('gp-pin--ext')) { ext.push(p); return; }
       if (!shown(p.el) || p.gone) return;
