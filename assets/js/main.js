@@ -49,6 +49,9 @@
     if (history.pushState) history.pushState(null, '', url.hash);
     if (lenis) lenis.scrollTo(target, { duration: 1.2 });
     else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    // разом із прокруткою переносимо фокус клавіатури («Перейти до змісту» та інші якорі)
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
   });
 
   /* ---------- Кнопка «Нагору» ---------- */
@@ -96,6 +99,7 @@
       onScroll();
     }
     lockScroll(open);
+    $$('main, .footer').forEach(function (el) { el.inert = open; }); // Tab не йде під відкрите меню
   }
   if (burger) burger.addEventListener('click', function () { setDrawer(burger.getAttribute('aria-expanded') !== 'true'); });
   if (drawer) drawer.addEventListener('click', function (e) { if (e.target.closest('a')) setDrawer(false); });
@@ -107,8 +111,8 @@
   function swipe(el, onMove, onEnd) {
     var x0 = null, y0 = 0, dx = 0, locked = null, id = null, dragged = false;
     el.addEventListener('pointerdown', function (e) {
-      // з кнопок і полів не тягнемо; з посилань (напр. план → лайтбокс) — можна, клік після свайпу гаситься нижче
-      if (e.button !== 0 || e.target.closest('button, input')) return;
+      // мишею з кнопок і полів не тягнемо; пальцем з кнопки — можна (на телефоні вони на всю ширину), як і з посилань: клік після свайпу гаситься нижче
+      if (e.button !== 0 || e.target.closest(e.pointerType === 'touch' ? 'input' : 'button, input')) return;
       x0 = e.clientX; y0 = e.clientY; dx = 0; locked = null; id = e.pointerId; dragged = false;
     });
     el.addEventListener('click', function (e) {
@@ -125,12 +129,13 @@
     });
     function end(e) {
       if (x0 === null || (e && e.pointerId !== id)) return;
-      if (locked) { dragged = Math.abs(dx) > 6; if (onEnd) onEnd(dx); }
+      if (locked) { dragged = Math.abs(dx) > 10; if (onEnd) onEnd(dx); }
       x0 = null; locked = null;
     }
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
-    el.addEventListener('lostpointercapture', end);
+    // палець браузер сам «захоплює» за картинкою; коли захоплення переходить до слайдера, картинка надсилає lostpointercapture — це не кінець свайпу
+    el.addEventListener('lostpointercapture', function (e) { if (e.target === el) end(e); });
     el.addEventListener('dragstart', function (e) { e.preventDefault(); });
   }
 
@@ -294,6 +299,7 @@
       var maxScroll = track.scrollWidth - track.clientWidth;
       pages = maxScroll > 2 ? Math.round(maxScroll / step) + 1 : 1;
       root.classList.toggle('is-static', pages < 2);
+      if (pages > 1 && !$('a[href], button', track)) track.tabIndex = 0; else track.removeAttribute('tabindex'); // без посилань усередині — гортається стрілками клавіатури
       if (thumb) thumb.style.width = (100 / Math.max(1, pages)) + '%';
       if (dotsWrap && dots.length !== pages) {
         dotsWrap.innerHTML = '';
@@ -859,11 +865,16 @@
   if (videoModal) videoModal.addEventListener('close', function () { videoFrame.innerHTML = ''; });
 
   /* ---------- Форми заявок ---------- */
-  // Маска телефону: +38 (0XX) XXX-XX-XX
+  // Маска телефону: +38 (0XX) XXX-XX-XX. Номер іншої країни (починається з «+» і не з +38) лишається як є: «+40721234567»
   function formatPhone(value) {
+    var plus = value.lastIndexOf('+');
+    if (plus > 0) value = value.slice(plus); // у полі вже стоїть «+38 (0», а вставили повний номер — беремо вставлений
     var d = value.replace(/\D/g, '');
     if (d.indexOf('380') === 0) d = d.slice(3);
     else if (d.indexOf('38') === 0) d = d.slice(2);
+    else if (value.charAt(0) === '+' && d !== '3') return { text: '+' + d.slice(0, 15), digits: d, ok: d.length > 7 && d.length < 16 };
+    if (/^00[1-9]/.test(d) && d.length > 10) return formatPhone('+' + d.slice(2)); // міжнародний формат через 00
+    while (d.length > 9 && /^(380|80|0)/.test(d)) d = d.replace(/^(380|80|0)/, ''); // зайві коди: 380…, 80…, 0…
     if (d.charAt(0) === '0') d = d.slice(1);
     d = d.slice(0, 9);
     var out = '+38 (0';
@@ -872,36 +883,56 @@
     if (d.length > 2) out += d.slice(2, 5);
     if (d.length > 5) out += '-' + d.slice(5, 7);
     if (d.length > 7) out += '-' + d.slice(7, 9);
-    return { text: out, digits: d };
+    return { text: out, digits: d, ok: d.length === 9 };
   }
   $$('[data-phone]').forEach(function (input) {
     input.addEventListener('focus', function () { if (!input.value) input.value = '+38 (0'; });
     input.addEventListener('blur', function () { if (formatPhone(input.value).digits.length === 0) input.value = ''; });
     input.addEventListener('input', function () {
-      var r = formatPhone(input.value);
+      var raw = input.value, pos = input.selectionStart, end = pos === null || pos >= raw.length;
+      var r = formatPhone(raw);
       input.value = r.text;
-      input.setSelectionRange(input.value.length, input.value.length);
-      if (r.digits.length === 9) { input.classList.remove('is-invalid'); input.removeAttribute('aria-invalid'); }
+      pos = pos === null ? 0 : pos;
+      if (end) pos = r.text.length;
+      else { // виправляють цифру посередині — курсор лишається біля неї
+        for (var n = raw.slice(0, pos).replace(/\D/g, '').length, k = 0; k < r.text.length && n > 0; k++) if (/\d/.test(r.text.charAt(k))) n--;
+        pos = r.text.indexOf('+38 (0') === 0 ? Math.max(k, 6) : k;
+      }
+      input.setSelectionRange(pos, pos);
+      if (r.ok) clearInvalid(input);
     });
     input.addEventListener('keydown', function (e) {
+      var at = input.selectionStart;
+      if (at !== input.selectionEnd) return;
       // Backspace одразу за ")" або "-" стирає цифру, а не роздільник
-      if (e.key === 'Backspace' && input.selectionStart === input.value.length && /[)\-\s]$/.test(input.value)) {
+      if (e.key === 'Backspace' && at === input.value.length && /[)\-\s]$/.test(input.value)) {
         e.preventDefault();
         var r = formatPhone(input.value);
         input.value = formatPhone(r.digits.slice(0, -1)).text;
       }
+      // Delete перед роздільником — теж стирає наступну цифру
+      if (e.key === 'Delete') { while (/[()\-\s]/.test(input.value.charAt(at))) at++; input.setSelectionRange(at, at); }
     });
   });
 
-  function markInvalid(el) { el.classList.add('is-invalid'); el.setAttribute('aria-invalid', 'true'); }
-  function clearInvalid(el) { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); }
+  var ERROR_TEXT = { name: 'Вкажіть ім’я', phone: 'Вкажіть номер повністю', interest: 'Оберіть варіант зі списку' };
+  function markInvalid(el) {
+    el.classList.add('is-invalid'); el.setAttribute('aria-invalid', 'true');
+    var box = el.closest('label');
+    if (box && !$('.field__error', box)) { var t = document.createElement('span'); t.className = 'field__error'; t.textContent = ERROR_TEXT[el.name] || ''; box.appendChild(t); }
+  }
+  function clearInvalid(el) {
+    el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid');
+    var t = el.closest('label') && $('.field__error', el.closest('label'));
+    if (t) t.parentNode.removeChild(t);
+  }
   function validate(form) {
     var ok = true;
     var name = form.elements.name;
     var phone = form.elements.phone;
     var topic = form.elements.interest;
     if (name && name.value.trim().length < 2) { markInvalid(name); ok = false; }
-    if (phone && formatPhone(phone.value).digits.length !== 9) { markInvalid(phone); ok = false; }
+    if (phone && !formatPhone(phone.value).ok) { markInvalid(phone); ok = false; }
     if (topic && !topic.value) { markInvalid(topic); ok = false; }
     var firstBad = $('.is-invalid', form);
     if (firstBad) firstBad.focus();

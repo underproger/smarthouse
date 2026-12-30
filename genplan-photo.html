@@ -6,10 +6,11 @@
   <title>Генплан Smart House — інтерактивна карта на візуалізації комплексу</title>
   <meta name="description" content="Генплан Smart House на візуалізації з висоти: будинки Eco Apartments, клубний будинок, котеджі, таунхауси, Low Cost, Pool &amp; Terrace, Smart-45, басейни, майданчики, а поруч — море, «Портовик» і міська інфраструктура.">
   <meta name="robots" content="noindex">
+  <script>if (/\.github\.io$/.test(location.hostname)) document.write('<meta name="robots" content="noindex">'); /* тестова копія не потрапляє в пошук; на домені сайту цей рядок нічого не робить */</script>
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/genplan/render-map.webp?v=b6fe75b6" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css?v=b7a39350">
+  <link rel="stylesheet" href="assets/css/style.css?v=9ee7699f">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -89,7 +90,7 @@
           <li><a class="nav__link" href="contacts.html">Контакти</a></li>
         </ul>
       </nav>
-      <a class="header__phone" href="tel:+380631013333">
+      <a class="header__phone" href="tel:+380631013333" aria-label="Зателефонувати: +38 063 101 33 33">
         <svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-phone"/></svg>
         <span>+38&nbsp;063&nbsp;101&nbsp;33&nbsp;33</span>
       </a>
@@ -354,7 +355,7 @@
     </section>
 
   </main>
-  <script src="assets/js/genplan-photo.js?v=159d264b" defer></script>
+  <script src="assets/js/genplan-photo.js?v=bd261df7" defer></script>
 
   <!-- ===== Футер ===== -->
   <footer class="footer">
@@ -393,7 +394,7 @@
       <div class="container footer__bottom-inner">
         <p class="footer__copy">© <span data-year>2026</span> Smart House</p>
         <a class="footer__policy" href="#">Політика конфіденційності</a>
-        <a class="footer__dev" href="https://impulse-design.com.ua/" target="_blank">Розробка сайту — <span class="footer__dev-name">Impulse Design</span></a>
+        <a class="footer__dev" href="https://impulse-design.com.ua/" target="_blank" rel="noopener">Розробка сайту — <span class="footer__dev-name">Impulse Design</span></a>
         <!-- TODO: посилання на соцмережі -->
         <ul class="socials">
           <li><a class="socials__link" href="https://www.instagram.com/smarthouse_reserve/" aria-label="Instagram" target="_blank" rel="noopener"><svg width="22" height="22" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
@@ -536,7 +537,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=a6a2e9f9" defer></script>
+  <script src="assets/js/main.js?v=623e142c" defer></script>
   <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>

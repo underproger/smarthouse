@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Генплан Smart House — інтерактивна 3D-карта комплексу</title>
   <meta name="description" content="Інтерактивний генплан Smart House у місті Південне: будинки Eco Apartments, Low Cost, Pool &amp; Terrace, Smart-45, таунхауси й котеджі, басейн, Cafe 43, спортивний і дитячі майданчики. Статус кожного обʼєкта.">
+  <script>if (/\.github\.io$/.test(location.hostname)) document.write('<meta name="robots" content="noindex">'); /* тестова копія не потрапляє в пошук; на домені сайту цей рядок нічого не робить */</script>
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/genplan/yard.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css?v=b7a39350">
+  <link rel="preload" href="assets/data/genplan3d.json?v=9a1ab341" as="fetch" type="application/json" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=9ee7699f">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -88,7 +89,7 @@
           <li><a class="nav__link" href="contacts.html">Контакти</a></li>
         </ul>
       </nav>
-      <a class="header__phone" href="tel:+380631013333">
+      <a class="header__phone" href="tel:+380631013333" aria-label="Зателефонувати: +38 063 101 33 33">
         <svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-phone"/></svg>
         <span>+38&nbsp;063&nbsp;101&nbsp;33&nbsp;33</span>
       </a>
@@ -202,7 +203,7 @@
             <p class="gp__state gp__state--nogl">3D-карта недоступна у вашому браузері — оберіть обʼєкт у списку нижче.</p>
           </div>
           <nav class="gp-switch" aria-label="Вигляд генплану"><a class="gp-switch__btn" href="genplan.html" aria-current="page">3D-модель</a><a class="gp-switch__btn" href="genplan-photo.html">Візуалізація</a></nav>
-          <p class="gp__hint" id="gp-help" data-gp-hint><span class="gp__hint-desk">Перетягуйте — рух, права кнопка миші — поворот, Ctrl + колесо — масштаб</span><span class="gp__hint-touch">Гортайте карту вбік, двома пальцями — масштаб і поворот</span></p>
+          <p class="gp__hint" id="gp-help" data-gp-hint><span class="gp__hint-desk">Перетягуйте — рух, права кнопка миші — поворот, Ctrl + колесо або подвійний клік — масштаб</span><span class="gp__hint-touch">Гортайте карту вбік, двома пальцями — масштаб і поворот</span></p>
           <ul class="gp__legend">
             <li><span class="gp__swatch gp__swatch--built"></span>Здано</li>
             <li><span class="gp__swatch gp__swatch--building"></span>Будується</li>
@@ -332,7 +333,7 @@
     </section>
 
   </main>
-  <script src="assets/js/genplan3d.js?v=6ce9f4f8" defer></script>
+  <script src="assets/js/genplan3d.js?v=e9b7b19a" defer></script>
 
   <!-- ===== Футер ===== -->
   <footer class="footer">
@@ -371,7 +372,7 @@
       <div class="container footer__bottom-inner">
         <p class="footer__copy">© <span data-year>2026</span> Smart House</p>
         <a class="footer__policy" href="#">Політика конфіденційності</a>
-        <a class="footer__dev" href="https://impulse-design.com.ua/" target="_blank">Розробка сайту — <span class="footer__dev-name">Impulse Design</span></a>
+        <a class="footer__dev" href="https://impulse-design.com.ua/" target="_blank" rel="noopener">Розробка сайту — <span class="footer__dev-name">Impulse Design</span></a>
         <!-- TODO: посилання на соцмережі -->
         <ul class="socials">
           <li><a class="socials__link" href="https://www.instagram.com/smarthouse_reserve/" aria-label="Instagram" target="_blank" rel="noopener"><svg width="22" height="22" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
@@ -514,7 +515,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=a6a2e9f9" defer></script>
+  <script src="assets/js/main.js?v=623e142c" defer></script>
   <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>

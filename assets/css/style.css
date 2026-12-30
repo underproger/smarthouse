@@ -17,6 +17,7 @@
   --c-dark: #282828;        /* заголовки, цифри */
   --c-text: #383838;        /* основний текст */
   --c-muted: #719198;       /* неактивні вкладки, номери карток */
+  --c-muted-sm: #547479;    /* те саме для дрібного тексту 13–14px: контраст 4,7:1 замість 3,2:1 */
   --c-light: #e0eaed;       /* світлий текст на темному, неактивні точки */
   --c-line: #dbe0e2;
   --c-bg: #f5f8f9;
@@ -89,6 +90,7 @@ svg use { fill: currentColor; }
   transition: top .2s;
 }
 .skip-link:focus { top: 12px; }
+main[tabindex="-1"]:focus, section[tabindex="-1"]:focus, div[tabindex="-1"]:focus { outline: none; } /* ціль якоря отримує фокус без рамки */
 
 .container {
   width: 100%;
@@ -141,6 +143,8 @@ svg use { fill: currentColor; }
   background: var(--c-light); background-clip: content-box;
   transition: background-color .3s;
 }
+.dots__btn { position: relative; }
+.dots__btn::before { content: ""; position: absolute; inset: -8px -2px; } /* зона дотику більша за саму смужку */
 .dots__btn:hover { background-color: var(--c-white); }
 .dots__btn.is-active { background-color: var(--c-accent); }
 
@@ -217,7 +221,7 @@ svg use { fill: currentColor; }
 /* ==========================================================================
    Hero
    ========================================================================== */
-.hero { position: relative; height: 777px; height: max(777px, min(calc(777 * var(--px)), calc(100svh - 40px))); overflow: hidden; background: var(--c-deep); color: var(--c-white); }
+.hero { position: relative; height: 777px; height: max(777px, min(calc(777 * var(--px)), calc(100svh - 40px))); overflow: hidden; background: var(--c-deep); color: var(--c-white); touch-action: pan-y pinch-zoom; } /* свайп убік гортає слайди, вгору-вниз — сторінку */
 .hero__slides { position: absolute; inset: 0; }
 .hero__slides::after {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
@@ -303,7 +307,7 @@ svg use { fill: currentColor; }
 
 /* Слайдер (фото) */
 .slider { position: relative; }
-.slider__viewport { overflow: hidden; border-radius: var(--radius); background: var(--c-light); touch-action: pan-y; }
+.slider__viewport { overflow: hidden; border-radius: var(--radius); background: var(--c-light); touch-action: pan-y pinch-zoom; }
 .slider__track { display: flex; height: 100%; transition: transform .7s var(--ease); will-change: transform; }
 .slider.is-dragging .slider__track { transition: none; }
 .slider__slide { flex: 0 0 100%; height: 100%; overflow: hidden; user-select: none; } /* зум фото при ховері не виходить за межі свого слайда */
@@ -471,6 +475,8 @@ svg use { fill: currentColor; }
 .field__input::placeholder { color: var(--c-light); opacity: 1; }
 .field__input:focus { border-bottom-color: var(--c-accent); }
 .field__input.is-invalid { border-bottom-color: #ff5c74; animation: shake .4s; }
+.field__error { display: block; margin-top: 6px; font-size: 13px; line-height: 16px; color: #ff9dac; }
+.box-field .field__error { color: #c8304a; }
 @keyframes shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 .messengers { margin-top: 21px; }
 .messengers__label { font-size: 16px; line-height: 20px; }
@@ -1141,7 +1147,7 @@ a.pagination__item:hover, button.pagination__item:hover { border-color: var(--c-
 .office__phone { display: inline-block; font-size: 24px; line-height: 24px; white-space: nowrap; transition: color .25s; }
 .office__phone:hover { color: var(--c-accent); }
 .office__hours { margin-top: 7px; font-size: 18px; line-height: 24px; }
-.office__note { max-width: 230px; margin-top: 5px; font-size: 14px; line-height: 16px; color: var(--c-muted); }
+.office__note { max-width: 230px; margin-top: 5px; font-size: 14px; line-height: 16px; color: var(--c-muted-sm); }
 .office__btn { flex-shrink: 0; margin-top: 6px; }
 .contacts__photo { overflow: hidden; border-radius: var(--radius); background: var(--c-light); }
 .contacts__photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -1201,7 +1207,7 @@ a.object__media, a.promo__media, .slider__link { display: block; }
 .lightbox__count { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, .85); pointer-events: none; }
 .lightbox.is-gallery .lightbox__box { padding: 64px 104px; }
 .lightbox.is-gallery .lightbox__img { max-width: min(1400px, calc(100vw - 208px)); }
-.lightbox__img { touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.lightbox__img { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-drag: none; }
 
 /* Плавна прокрутка (Lenis) */
 html.lenis, html.lenis body { height: auto; }
@@ -1241,7 +1247,7 @@ html.lenis, html.lenis body { height: auto; }
   border-radius: var(--radius); background: var(--c-white); box-shadow: 0 16px 40px rgba(0, 24, 29, .08);
 }
 .gp__map:fullscreen { height: 100%; border-radius: 0; }
-.gp__viewport { position: absolute; inset: 0; overflow: hidden; outline: none; -webkit-user-select: none; user-select: none; background: linear-gradient(180deg, #a9c8e2 0%, #cddde9 38%, #e4ebef 70%); }
+.gp__viewport { position: absolute; inset: 0; overflow: hidden; outline: none; touch-action: pan-y; -webkit-user-select: none; user-select: none; background: linear-gradient(180deg, #a9c8e2 0%, #cddde9 38%, #e4ebef 70%); }
 .gp__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; }
 .gp__gl:active { cursor: grabbing; }
 .gp__state { position: absolute; left: 50%; top: 50%; z-index: 2; max-width: calc(100% - 48px); transform: translate(-50%, -50%); font-size: 15px; line-height: 21px; color: var(--c-muted); text-align: center; }
@@ -1324,7 +1330,7 @@ html.lenis, html.lenis body { height: auto; }
 .gp-zone.is-hover, .gp-zone.is-active { fill-opacity: .24; stroke-width: calc(var(--w) * 1.5 / var(--s, 1)); }
 .gp-zone--infra.is-hover, .gp-zone--infra.is-active { --c: var(--c-accent); fill-opacity: .26; stroke-dasharray: none; }
 .gp-zone.is-dim { opacity: 0; pointer-events: none; }
-.gp-card__note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--c-bg); font-size: 14px; line-height: 19px; color: var(--c-muted); }
+.gp-card__note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--c-bg); font-size: 14px; line-height: 19px; color: var(--c-muted-sm); }
 .gp-card__note a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 2px; }
 
 /* Перемикач «3D-модель / Візуалізація» — для порівняння варіантів генплану */
@@ -1371,7 +1377,7 @@ html.lenis, html.lenis body { height: auto; }
 .gp-card .gp-card__close:hover { background: var(--c-white); }
 .gp-card__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .gp-card__content { padding: 16px 20px 20px; }
-.gp-card__group { padding-right: 36px; font-size: 13px; line-height: 16px; color: var(--c-muted); }
+.gp-card__group { padding-right: 36px; font-size: 13px; line-height: 16px; color: var(--c-muted-sm); }
 .gp-card__img + .gp-card__content .gp-card__group { padding-right: 0; }
 .gp-card__title { margin-top: 4px; font-size: 22px; line-height: 26px; font-weight: 600; color: var(--c-dark); }
 .gp-card__chips { margin-top: 12px; gap: 6px; }
@@ -1405,7 +1411,7 @@ html.lenis, html.lenis body { height: auto; }
 .gp-obj__mark--infra { --c: var(--c-accent); color: var(--c-accent); }
 .gp-obj__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .gp-obj__name { font-size: 17px; line-height: 22px; font-weight: 600; }
-.gp-obj__sub { font-size: 14px; line-height: 18px; color: var(--c-muted); }
+.gp-obj__sub { font-size: 14px; line-height: 18px; color: var(--c-muted-sm); }
 
 /* Візуалізації */
 
@@ -1926,6 +1932,7 @@ html.lenis, html.lenis body { height: auto; }
   /* картка — нижня шторка поверх сторінки */
   .gp-card { position: fixed; top: auto; left: 10px; right: 10px; bottom: 10px; z-index: 95; width: auto; max-height: 72vh; max-height: 72dvh; animation-name: gp-sheet-in; }
   @keyframes gp-sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  .gp-card__img { aspect-ratio: auto; height: 150px; } /* шторка нижча — над нею видно карту з вибраним обʼєктом */
   .gp-list__title { font-size: 20px; line-height: 26px; }
   .gp-obj__btn { padding: 10px 14px 10px 10px; gap: 12px; }
   .gp-obj__name { font-size: 16px; }
@@ -2289,6 +2296,7 @@ html.lenis, html.lenis body { height: auto; }
   .hero__dots { order: 6; position: absolute; left: 50%; right: auto; bottom: calc(var(--overlap) + 58px); z-index: 4; gap: 8px; transform: translateX(-50%); animation: none; }
   .hero__dots .dots__btn { width: 8px; height: 8px; padding: 0; border-radius: 4px; background: rgba(255, 255, 255, .6); transition: width .3s, background-color .3s; }
   .hero__dots .dots__btn.is-active { width: 26px; background: var(--c-white); }
+  .hero__dots .dots__btn::before { inset: -16px -4px; }
   .hero__arrow {
     position: absolute; z-index: 4; bottom: calc(var(--overlap) + 46px); display: grid; place-items: center;
     width: 44px; height: 44px; border-radius: 50%; transition: transform .25s var(--ease), background-color .25s;
