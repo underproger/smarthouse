@@ -1041,7 +1041,7 @@ body:not(.header-light) .header:not(.is-scrolled) :is(.nav__link:hover, .nav__li
 .promo__btn { margin-top: 32px; }
 
 .news__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 99px; }
-.promo[hidden] + .news__grid { margin-top: 0; } /* акцію сховано фільтром — сітка одразу під фільтрами */
+.promo[hidden] + .news__grid, .promo[hidden] + .news__list .news__grid { margin-top: 0; } /* акцію сховано фільтром — сітка одразу під фільтрами */
 .news-card {
   position: relative; display: flex; flex-direction: column;
   overflow: hidden; border: 1px solid var(--c-light); border-radius: var(--radius); background: var(--c-white);
@@ -1305,7 +1305,7 @@ html.lenis, html.lenis body { height: auto; }
 .gp-pin--infra:hover, .gp-pin--infra.is-hover, .gp-pin--infra.is-active, .gp-pin--infra:focus-visible { width: auto; padding: 0 12px 0 7px; }
 .gp-pin:focus-visible { outline: 3px solid rgba(37, 177, 206, .45); outline-offset: 2px; }
 .gp__map:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 0; visibility: hidden; }
-.gp__map.is-infra:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 1; visibility: visible; } /* фільтр «Інфраструктура» — значки видно на всьому плані */
+.gp__map.is-infra:not(.is-detail) .gp-pin--infra:not(.is-active):not(.is-off) { opacity: 1; visibility: visible; } /* фільтр «Інфраструктура» — значки видно на всьому плані */
 .gp-pin.is-dim { opacity: 0; visibility: hidden; }
 /* Поруч із комплексом (правки 18.12, етап 3): мітки-підписи місць і напрямків до міської інфраструктури */
 .gp-pin--ext { --c: var(--c-dark); gap: 8px; height: auto; min-height: 34px; padding: 6px 12px 6px 8px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .95); text-align: left; color: var(--c-dark); }

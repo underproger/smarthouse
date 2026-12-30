@@ -24,7 +24,7 @@
   var isPhone = window.matchMedia('(max-width: 767px)');
   var isCompact = window.matchMedia('(max-width: 1023px)');
   var s = 1, tx = 0, ty = 0, minS = 0.1, MAX = isPhone.matches ? 2.6 : 4;
-  var activeId = null, filter = 'all', hintTimer, tween = null;
+  var activeId = null, filter = 'all', hintTimer, tween = null, isReady = false;
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   var pinPos = pins.map(function (p) { return [+p.getAttribute('data-x'), +p.getAttribute('data-y')]; });
@@ -35,6 +35,7 @@
   }).filter(function (t) { return t.url && t.f && (t.f <= 2 || !isPhone.matches); });
   var curF = 1, loadingF = 0;
   function upgrade() {
+    if (!isReady) return; // спершу основне фото
     var need = s * (window.devicePixelRatio || 1);
     if (need <= curF * 1.05 || loadingF) return;
     var t = null;
@@ -54,9 +55,9 @@
   function cardSpace() { return !card.hidden && !isPhone.matches ? card.offsetWidth + 32 : 0; }
   // звичайний масштаб: фото заповнює вікно карти
   function coverScale() { return Math.max(vw() / W, vh() / H); }
-  // телефон: у такий кадр влазить лише половина комплексу — дозволяємо зменшити так, щоб було видно всі будинки, від №31 до №45 (смуги вгорі й унизу закриває розмита підкладка)
+  // телефон і планшет на весь екран: у такий кадр влазить лише половина комплексу — дозволяємо зменшити так, щоб було видно всі будинки, від №31 до №45 (смуги вгорі й унизу закриває розмита підкладка)
   var ALL = { x0: 450, x1: 1660 }, base = 0.1;
-  function minScale() { base = coverScale(); return isPhone.matches ? Math.min(base, vw() / (ALL.x1 - ALL.x0)) : base; }
+  function minScale() { base = coverScale(); return Math.min(base, vw() / (ALL.x1 - ALL.x0)); }
   function clampView(v) {
     v.s = Math.max(minS, Math.min(MAX, v.s));
     var cw = W * v.s, ch = H * v.s, a = vw() - cardSpace();
@@ -69,6 +70,7 @@
   // Під час руху — окремий шар (translate3d + will-change), плавно; через 200 мс після зупинки — звичайний 2D-transform без will-change:
   // браузер перемальовує фото в поточному масштабі з найдетальнішої версії, без розмиття від розтягнутого шару.
   var moving = false, idleTimer;
+  var whole = false, keep = null; // whole — на карті зараз увесь план; keep — вигляд до повороту телефона: повернули назад — він той самий
   function settle() { moving = false; canvas.classList.remove('is-moving'); paint(); }
   function touch() {
     if (!moving) { moving = true; canvas.classList.add('is-moving'); }
@@ -191,7 +193,7 @@
       ? 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')'
       : 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
     if (!moving) canvas.style.setProperty('--s', s.toFixed(3)); // товщина контурів — після зупинки, щоб не перемальовувати карту щокадру
-    var vis = [], far = isPhone.matches && s < base * 0.9 && filter !== 'infra';
+    var vis = [], far = s < base * 0.9 && filter !== 'infra';
     root.classList.toggle('is-far', far);
     for (var i = 0; i < pins.length; i++) {
       var x = tx + pinPos[i][0] * s, y = ty + pinPos[i][1] * s;
@@ -207,6 +209,7 @@
     upgrade();
   }
   function set(v, animate) {
+    whole = false; keep = null;
     v = clampView(v);
     if (tween) { cancelAnimationFrame(tween.raf); tween = null; }
     touch();
@@ -232,7 +235,7 @@
     set({ s: ns, tx: cx - (cx - g.tx) * ns / g.s, ty: cy - (cy - g.ty) * ns / g.s }, true);
   }
   function panBy(dx, dy) { var g = goal(); set({ s: g.s, tx: g.tx + dx, ty: g.ty + dy }, true); }
-  function overview(animate) { minS = minScale(); set({ s: minS, tx: (vw() - cardSpace()) / 2 - (ALL.x0 + ALL.x1) / 2 * minS, ty: (vh() - H * minS) / 2 }, animate); }
+  function overview(animate) { minS = minScale(); set({ s: minS, tx: (vw() - cardSpace()) / 2 - (ALL.x0 + ALL.x1) / 2 * minS, ty: (vh() - H * minS) / 2 }, animate); whole = true; }
   function startView() {
     minS = minScale();
     // телефон: фото ширше за екран — стартуємо з будинків Eco й котеджів так, щоб ліворуч лишалося море (п. 4.3, 7.1)
@@ -266,16 +269,17 @@
   // ---- перетягування і щипок ----
   var ptrs = {}, last = null, moved = 0, pinch = null;
   function pts() { return Object.keys(ptrs).map(function (k) { return ptrs[k]; }); }
+  function grip() { // два пальці: запамʼятовуємо відстань і центр між ними. Склад пальців змінився — рахуємо заново, інакше карта стрибає
+    var l = pts(), a = l[0], b = l[1];
+    pinch = l.length === 2 ? { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: s, tx: tx, ty: ty, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : null;
+  }
   vp.addEventListener('pointerdown', function (e) {
     if (e.button !== 0) return;
     ptrs[e.pointerId] = local(e);
     moved = 0;
-    if (pts().length === 2) {
-      var a = pts()[0], b = pts()[1];
-      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: s, tx: tx, ty: ty, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    }
-    last = local(e);
     if (tween) { cancelAnimationFrame(tween.raf); tween = null; }
+    grip();
+    last = local(e);
   });
   vp.addEventListener('pointermove', function (e) {
     if (!ptrs[e.pointerId]) return;
@@ -300,8 +304,9 @@
     last = p;
   });
   function up(e) {
+    if (!ptrs[e.pointerId]) return; // pointerup і lostpointercapture приходять парою
     delete ptrs[e.pointerId];
-    if (pts().length < 2) pinch = null;
+    grip();
     last = pts()[0] || null;
     if (!pts().length) vp.classList.remove('is-grabbing');
   }
@@ -418,6 +423,7 @@
   function openCard(id, opts) {
     var item = items.filter(function (it) { return it.getAttribute('data-gp-obj') === id; })[0];
     if (!item) return;
+    drop();
     if (item.classList.contains('is-dim')) setFilter('all'); // вибрали в списку обʼєкт, який приховав фільтр: показуємо всі, інакше картка відкрита, а на карті його не видно
     var from = document.activeElement;
     if (from && from.closest && from.closest('.gp-pin, .gp-obj__btn')) opener = from;
@@ -439,8 +445,12 @@
     if (history.replaceState) history.replaceState(null, '', '#' + id);
     linkViews();
   }
-  // перемикач «3D-модель / Візуалізація» зберігає вибраний обʼєкт — і в новій вкладці теж
-  function linkViews() { $$('.gp-switch__btn, .gp__state a', root).forEach(function (a) { a.hash = activeId ? '#' + activeId : ''; }); }
+  // обʼєкт з адреси (genplan-photo.html#b45): картку відкриває таймер; якщо людина встигла вибрати щось сама — вже не відкриває
+  var start = readHash(), first = 0;
+  function known(h) { return !!h && items.some(function (it) { return it.getAttribute('data-gp-obj') === h; }); }
+  function drop() { clearTimeout(first); start = ''; }
+  // перемикач «3D-модель / Візуалізація» зберігає вибраний обʼєкт — і в новій вкладці, і з повідомлення, що фото не завантажилося
+  function linkViews() { var id = activeId || known(start) && start; $$('.gp-switch__btn, .gp__state a', root).forEach(function (a) { a.hash = id ? '#' + id : ''; }); }
   function closeCard(e) {
     if (!activeId) return null;
     mark(activeId, 'is-active', false);
@@ -485,7 +495,7 @@
 
   // ---- фільтр за статусом ----
   function setFilter(f) {
-      filter = f;
+      filter = f; drop(); linkViews();
       filterBtns.forEach(function (x) { var on = x.getAttribute('data-gp-filter') === f; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', String(on)); });
       function ok(el) { return filter === 'all' || (el.getAttribute('data-status') || '').split(' ').indexOf(filter) > -1; }
       items.forEach(function (it) {
@@ -499,25 +509,30 @@
         if (cur && cur.classList.contains('is-dim')) closeCard();
       }
       paint();
-      if (filter !== 'all' && filter !== 'infra' && !activeId) fitTo(items.filter(ok).map(function (it) { return it.getAttribute('data-gp-obj'); }));
+      if (!activeId) fitFilter();
   }
+  function fitFilter() { if (filter !== 'all' && filter !== 'infra') fitTo(items.filter(function (it) { return !it.classList.contains('is-dim'); }).map(function (it) { return it.getAttribute('data-gp-obj'); })); }
   filterBtns.forEach(function (b) { b.addEventListener('click', function () { setFilter(b.getAttribute('data-gp-filter')); }); });
 
-  var isReady = false, tries = 0, src0 = photo.getAttribute('src');
+  linkViews();
+  if (known(start)) first = setTimeout(function () { openCard(start, { fly: true }); }, 250);
+  // якір змінили на відкритій сторінці (посилання, адресний рядок)
+  window.addEventListener('hashchange', function () { var h = readHash(); if (known(h)) openCard(h, { fly: true }); else if (!h) { drop(); linkViews(); closeCard(); } });
+
+  // список, картки й фільтр працюють одразу; карта підхоплює вибране, щойно завантажиться фото. До того мітки не потрапляють у фокус клавіатури
+  var tries = 0, again = 0, src0 = photo.getAttribute('src'), layer = $('.gp__pins', root);
   function ready() {
     if (isReady || !photo.naturalWidth) return; // детальніші версії фото теж дають подію load — вигляд скидати не можна
     isReady = true;
+    clearTimeout(again);
     root.classList.remove('is-fail');
     startView();
     root.classList.add('is-ready');
-    var known = function (h) { return !!h && items.some(function (it) { return it.getAttribute('data-gp-obj') === h; }); };
-    var hash = readHash();
-    if (known(hash)) setTimeout(function () { openCard(hash, { fly: true }); }, 250);
-    // якір змінили на відкритій сторінці (посилання, адресний рядок)
-    window.addEventListener('hashchange', function () { var h = readHash(); if (known(h)) openCard(h, { fly: true }); else if (!h) closeCard(); });
+    layer.inert = false;
+    if (activeId) flyTo(activeId, true); else fitFilter();
   }
-  function reload() { root.classList.remove('is-fail'); photo.src = src0 + (src0.indexOf('?') > -1 ? '&' : '?') + 'r=' + (++tries); }
-  function fail() { if (isReady) return; if (tries < 2) setTimeout(reload, 1500); else root.classList.add('is-fail'); }
+  function reload() { if (isReady) return; root.classList.remove('is-fail'); photo.src = src0 + (src0.indexOf('?') > -1 ? '&' : '?') + 'r=' + (++tries); }
+  function fail() { if (isReady) return; if (tries < 2) again = setTimeout(reload, 1500); else root.classList.add('is-fail'); }
   var retry = $('[data-gp-retry]', root);
   if (retry) retry.addEventListener('click', reload);
   photo.addEventListener('load', ready); photo.addEventListener('error', fail);
@@ -526,10 +541,12 @@
   var rw = vw(), rh = vh(), turnTimer;
   function onResize() {
     if (vw() === rw && vh() === rh) return;
-    var wasFit = s <= minS + 1e-3, wasBase = Math.abs(s - base) < 1e-3, cx = (rw / 2 - tx) / s;
+    var wasBase = Math.abs(s - base) < 1e-3, k = keep || { whole: whole || s <= minS + 1e-3 && !wasBase, base: wasBase, s: s, cx: (rw / 2 - tx) / s, cy: (rh / 2 - ty) / s };
     rw = vw(); rh = vh();
     minS = minScale();
-    if (wasBase) set({ s: base, tx: vw() / 2 - cx * base, ty: (vh() - H * base) / 2 }, false); else if (wasFit) overview(false); else set({ s: s, tx: tx, ty: ty }, false);
+    var ns = k.base ? base : k.s;
+    if (k.whole) overview(false); else set({ s: ns, tx: rw / 2 - k.cx * ns, ty: rh / 2 - k.cy * ns }, false);
+    keep = k;
     clearTimeout(turnTimer);
     turnTimer = setTimeout(function () { if (activeId) { cov = dock(); ensureVisible(activeId); } }, 250); // повернули телефон з відкритою карткою — вибраний обʼєкт лишається на видному місці
   }

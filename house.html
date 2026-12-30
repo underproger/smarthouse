@@ -9,9 +9,22 @@
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/hero/slide-1.webp" as="image" imagesrcset="assets/img/hero/slide-1-m.webp 1280w, assets/img/hero/slide-1.webp 1670w" imagesizes="(max-width: 767px) 419px, 150vw" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css?v=af8b41fd">
+  <link rel="stylesheet" href="assets/css/style.css?v=e1ae7045">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
+  </script>
+  <script>/* заявку натиснули раніше, ніж завантажився main.js: порожній POST на цю ж сторінку не відправляємо, а притримуємо форму й віддаємо скрипту, щойно він готовий; не завантажився зовсім — показуємо телефон */
+    (function (d) {
+      var form = null, live = false, dead = false;
+      function call() {
+        form.classList.remove('is-sending');
+        if (!form.querySelector('.lead-form__error')) form.querySelector('.lead-form__submit').insertAdjacentHTML('afterend', '<p class="lead-form__error" role="alert">Не вдалося надіслати заявку. Зателефонуйте нам: <a href="tel:+380631013333">+38&nbsp;063&nbsp;101&nbsp;33&nbsp;33</a></p>');
+      }
+      function fail() { if (live) return; dead = true; if (form) call(); }
+      d.addEventListener('submit', function (e) { if (live) return; e.preventDefault(); form = e.target; if (dead) call(); else form.classList.add('is-sending'); }, true);
+      window.addEventListener('load', fail); // main.js виконується до цієї події; якщо не виконався — вже й не виконається
+      window.shForms = { fail: fail, ready: function () { live = true; if (form) { form.classList.remove('is-sending'); form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); } } };
+    })(document);
   </script>
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -677,7 +690,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=18ddc24d" onerror="document.addEventListener('submit',function(e){e.preventDefault();location.href='tel:+380631013333'},true)" defer></script>
+  <script src="assets/js/main.js?v=f9804046" onerror="shForms.fail()" defer></script>
   <script src="assets/js/fx.js?v=4fd14a51" defer></script>
 </body>
 </html>

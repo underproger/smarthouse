@@ -120,7 +120,8 @@
       x0 = e.clientX; y0 = e.clientY; dx = 0; locked = null; id = e.pointerId; dragged = false;
     });
     el.addEventListener('click', function (e) {
-      if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+      if (dragged && e.detail) { e.preventDefault(); e.stopPropagation(); } // detail 0 — це Enter чи пробіл з клавіатури
+      dragged = false;
     }, true);
     el.addEventListener('pointermove', function (e) {
       if (x0 === null || e.pointerId !== id) return;
@@ -133,7 +134,8 @@
     });
     function end(e) {
       if (x0 === null || (e && e.pointerId !== id)) return;
-      if (locked) { dragged = Math.abs(dx) > 10; if (onEnd) onEnd(dx); }
+      var cancelled = !!e && e.type === 'pointercancel'; // жест перервала система — кадр повертається на місце
+      if (locked) { dragged = !cancelled && Math.abs(dx) > 10; if (onEnd) onEnd(cancelled ? 0 : dx); }
       x0 = null; locked = null;
     }
     el.addEventListener('pointerup', end);
@@ -149,7 +151,7 @@
     if (!hero) return;
     var slides = $$('[data-hero-slide]', hero);
     var dots = $$('.dots__btn', $('[data-hero-dots]', hero));
-    var current = 0, timer = null, DELAY = 6500, manual = false, held = false, wait = -1;
+    var current = 0, timer = null, DELAY = 6500, manual = false, hover = false, focus = false, wait = -1, auto = false;
     slides.forEach(function (s) { // фото, яке не завантажилось, з показу пропускаємо
       var m = $('img', s); if (!m) return;
       if (m.complete && !m.naturalWidth && m.loading !== 'lazy') m.__bad = true;
@@ -159,8 +161,7 @@
 
     // зміна слайда — «шторкою»: новий відкривається справа наліво (назад — зліва направо), попередній лишається під ним до кінця
     function go(i, back) {
-      i = (i + slides.length) % slides.length;
-      wait = -1;
+      wait = -1; auto = false;
       if (i === current) return;
       var img = $('img', slides[i]);
       if (img && img.loading === 'lazy') img.loading = 'eager';
@@ -192,26 +193,32 @@
       hush();
     }
     function hush() { slides.forEach(function (s, k) { s.setAttribute('aria-hidden', String(k !== current)); }); } // зчитувач екрана чує лише фото, яке видно
+    // наступне (d = 1) чи попереднє (d = -1) фото; ті, що не завантажились, пропускаємо
+    function step(d) { for (var k = 1; k < slides.length; k++) { var i = (current + d * k + slides.length) % slides.length; if (!broken(i)) return i; } return current; }
     // автопрокрутка: пауза, поки на перший екран перейшли клавіатурою чи навели мишу на смужки; вибрали фото самі — більше не перемикаємо
-    function next() { for (var k = 1; k < slides.length; k++) if (!broken((current + k) % slides.length)) return go(current + k); }
-    function play() { stop(); if (!reduceMotion && !manual && !held) timer = setInterval(next, DELAY); }
-    function stop() { clearInterval(timer); timer = null; }
-    function pick(i, back) { manual = true; stop(); go(i, back); }
-    hero.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) { held = true; stop(); } });
-    hero.addEventListener('focusout', function () { if (held) { held = false; play(); } });
+    function next() { go(step(1)); auto = wait >= 0; }
+    function play() { stop(); if (!reduceMotion && !manual && !hover && !focus) timer = setInterval(next, DELAY); }
+    function stop() { clearInterval(timer); timer = null; if (auto) { wait = -1; auto = false; } } // пауза скасовує й перемикання, що чекало на завантаження фото
+    function pick(i, back) {
+      manual = true; stop();
+      if (broken(i)) { var m = $('img', slides[i]); m.__bad = false; m.src = m.src; } // вибрали смужкою фото, яке не завантажилось, — пробуємо ще раз
+      go(i, back);
+    }
+    hero.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) { focus = true; stop(); } });
+    hero.addEventListener('focusout', function () { if (focus) { focus = false; play(); } });
 
     dots.forEach(function (dot, i) { dot.addEventListener('click', function () { pick(i, i < current); }); });
     if (dots[0]) {
-      dots[0].parentNode.addEventListener('mouseenter', function () { held = true; stop(); });
-      dots[0].parentNode.addEventListener('mouseleave', function () { held = false; play(); });
+      dots[0].parentNode.addEventListener('mouseenter', function () { hover = true; stop(); });
+      dots[0].parentNode.addEventListener('mouseleave', function () { hover = false; play(); });
     }
     dots[0].setAttribute('aria-current', 'true');
     hush();
     // стрілки (мобільний перший екран)
     var prevBtn = $('[data-hero-prev]', hero), nextBtn = $('[data-hero-next]', hero);
-    if (prevBtn) prevBtn.addEventListener('click', function () { pick(current - 1, true); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { pick(current + 1); });
-    swipe(hero, null, function (dx) { if (Math.abs(dx) > 50) pick(current + (dx < 0 ? 1 : -1), dx > 0); });
+    if (prevBtn) prevBtn.addEventListener('click', function () { pick(step(-1), true); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { pick(step(1)); });
+    swipe(hero, null, function (dx) { if (Math.abs(dx) > 50) pick(step(dx < 0 ? 1 : -1), dx > 0); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else play(); });
     // Решта слайдів підвантажується після завантаження сторінки
     window.addEventListener('load', function () {
@@ -229,6 +236,15 @@
     var per = root.hasAttribute('data-slider-pair') ? 2 : 1; // вертикальні фото: два кадри поруч, крок — один кадр
     var count = slides.length - per + 1, current = 0, dots = [];
 
+    // після закриття збільшеного фото показуємо той самий кадр, на якому зупинилися (викликає лайтбокс)
+    root.__show = function (href, from) {
+      if (from.getAttribute('href') === href) return from; // те саме фото, з якого відкривали
+      var best = -1;
+      slides.forEach(function (s, k) { if ($('a[href="' + href + '"]', s) && (best < 0 || Math.abs(k - current) < Math.abs(best - current))) best = k; });
+      if (best < 0) return null;
+      if (best < current || best >= current + per) go(Math.min(best, count - 1));
+      return $('a[href="' + href + '"]', slides[best]);
+    };
     if (count < 2) { root.classList.add('is-single'); return; }
 
     slides.forEach(function (s, i) {
@@ -264,13 +280,6 @@
       warm();
       render(0);
     }
-    // після закриття збільшеного фото показуємо той самий кадр, на якому зупинилися (викликає лайтбокс)
-    root.__show = function (href) {
-      var k = slides.findIndex(function (s) { return $('a[href="' + href + '"]', s); });
-      if (k < 0) return null;
-      if (k < current || k >= current + per) go(Math.min(k, count - 1));
-      return $('a[href="' + href + '"]', slides[k]);
-    };
     // сусідні кадри вантажимо наперед, але лише коли слайдер уже близько до екрана: інакше сторінка одразу тягнула б фото всіх блоків і прихованих вкладок
     var near = false;
     function warm() {
@@ -621,8 +630,18 @@
     var promo = $('.news .promo');
     var empty = $('[data-news-empty]');
     var pager = $('[data-news-pager]');
-    var filter = 'all';
-    var page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1);
+    var filter = 'all', page = 1;
+    var region = document.createElement('div'); // область навколо списку: сюди переходить фокус після зміни сторінки, а сам список лишається списком
+    region.className = 'news__list'; region.tabIndex = -1; region.setAttribute('role', 'region');
+    grid.parentNode.insertBefore(region, grid); region.appendChild(grid);
+    // що показати, каже запис в історії браузера (категорія і сторінка), а якщо його немає — ?page=N в адресі
+    function restore(state) {
+      var v = state && state.news;
+      if (v) filter = v[0];
+      page = v ? v[1] : Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1);
+      mark();
+    }
+    function mark() { btns.forEach(function (x) { var on = x.getAttribute('data-news-filter') === filter; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', String(on)); }); }
     var ARROW = function (dir) { return '<svg width="18" height="9" aria-hidden="true"><use href="#i-arrow-' + dir + '"/></svg>'; };
 
     function render(scroll, push) {
@@ -652,11 +671,11 @@
       try {
         var url = new URL(location.href);
         if (page > 1) url.searchParams.set('page', page); else url.searchParams.delete('page');
-        history[push ? 'pushState' : 'replaceState'](null, '', url.pathname + url.search + url.hash);
+        history[push ? 'pushState' : 'replaceState']({ news: [filter, page] }, '', url.pathname + url.search + url.hash);
       } catch (err) { /* file:// або старий браузер */ }
+      region.setAttribute('aria-label', 'Новини, сторінка ' + page + ' з ' + pages);
       if (scroll) {
-        // номери сторінок щойно перемалювали — фокус переходить на початок нового списку
-        grid.tabIndex = -1; grid.setAttribute('role', 'region'); grid.setAttribute('aria-label', 'Сторінка ' + page + ' з ' + pages); grid.focus({ preventScroll: true });
+        region.focus({ preventScroll: true }); // номери сторінок щойно перемалювали — фокус переходить на початок нового списку
         var top = (promoOn ? promo : grid).getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 80) - 24;
         if (lenis) lenis.scrollTo(top, { duration: 0.8 }); else window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
       }
@@ -665,11 +684,7 @@
       b.addEventListener('click', function () {
         filter = b.getAttribute('data-news-filter');
         page = 1;
-        btns.forEach(function (x) {
-          var on = x === b;
-          x.classList.toggle('is-active', on);
-          x.setAttribute('aria-pressed', String(on));
-        });
+        mark();
         render(false);
       });
     });
@@ -679,8 +694,8 @@
       page = +b.getAttribute('data-page');
       render(true, true);
     });
-    // «Назад» у браузері повертає попередню сторінку новин
-    window.addEventListener('popstate', function () { page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1); render(false); });
+    window.addEventListener('popstate', function (e) { restore(e.state); render(false); }); // «Назад» у браузері повертає попередню сторінку й категорію
+    restore(history.state);
     render(false);
   })();
 
@@ -789,7 +804,7 @@
     dlg.addEventListener('close', function () {
       lockScroll(false); img.removeAttribute('src'); fail.hidden = true;
       // слайдер на сторінці показує той самий кадр, на якому закрили перегляд, і фокус — на ньому
-      var root = opener && opener.closest('[data-slider]'), a = root && root.__show && items[index] && root.__show(items[index].href);
+      var root = opener && opener.closest('[data-slider]'), a = root && root.__show && items[index] && root.__show(items[index].href, opener);
       if (a && a !== opener) a.focus({ preventScroll: true });
     });
     links.forEach(function (a) {
@@ -951,33 +966,39 @@
     var plus = value.lastIndexOf('+');
     if (plus > 0) value = value.slice(plus); // у полі вже стоїть «+38 (0», а вставили повний номер — беремо вставлений
     var d = value.replace(/\D/g, '');
-    if (value.charAt(0) === '+' && value.indexOf('(') < 0 && d.indexOf('380') !== 0) { // номер вводять із самого коду країни, без нашої маски
+    if (value.charAt(0) === '+' && !/^\+38 ?\(/.test(value) && d.indexOf('380') !== 0) { // не наша маска «+38 (0…» і не +380 — номер іншої країни, хоч би з дужками
       if ('380'.indexOf(d) === 0) return { text: '+' + d, digits: '', ok: false }; // «+», «+3», «+38» — ще не видно, яка це країна
-      return { text: '+' + d.slice(0, 15), digits: d, ok: d.length > 7 && d.length < 16, extra: d.length > 15 };
+      return { text: '+' + d.slice(0, 18), digits: d, ok: d.length > 7 && d.length < 16, extra: d.length > 15 };
     }
     if (d.indexOf('380') === 0) d = d.slice(3);
     else if (d.indexOf('38') === 0) d = d.slice(2);
     if (/^00[1-9]/.test(d) && d.length > 10) return formatPhone('+' + d.slice(2)); // міжнародний формат через 00
-    while (d.length > 9 && /^(380|80|0)/.test(d)) d = d.replace(/^(380|80|0)/, ''); // зайві коди: 380…, 80…, 0…
-    if (d.charAt(0) === '0') d = d.slice(1);
-    var extra = d.length > 9; // вставили номер із зайвою цифрою: обрізати мовчки не можна, менеджер подзвонить не туди
-    d = d.slice(0, 9);
+    var full = /^(?:380|80|0)(\d{9,})$/.exec(d); // вставили номер разом із кодом: 380…, 80…, 0…
+    if (full) d = full[1]; else if (d.charAt(0) === '0') d = d.slice(1);
     var out = '+38 (0';
     out += d.slice(0, 2);
     if (d.length >= 2) out += ') ';
     if (d.length > 2) out += d.slice(2, 5);
     if (d.length > 5) out += '-' + d.slice(5, 7);
-    if (d.length > 7) out += '-' + d.slice(7, 9);
-    return { text: out, digits: d, ok: d.length === 9, extra: extra };
+    if (d.length > 7) out += '-' + d.slice(7, 14); // зайві цифри вставленого номера лишаємо на видноті: обрізати мовчки не можна, менеджер подзвонить не туди
+    return { text: out, digits: d, ok: d.length === 9, extra: d.length > 9 };
   }
+  var EXTRA_DIGIT = 'У номері зайва цифра. Перевірте його';
   $$('[data-phone]').forEach(function (input) {
     input.addEventListener('focus', function () { if (!input.value) input.value = '+38 (0'; });
     input.addEventListener('blur', function () { if (formatPhone(input.value).digits.length === 0) input.value = ''; });
+    var was = '', extra = false; // was — що було в полі перед цим натисканням, extra — у вставленому номері забагато цифр
+    input.addEventListener('beforeinput', function () { was = input.value; });
     input.addEventListener('input', function (e) {
-      var raw = input.value, pos = input.selectionStart, end = pos === null || pos >= raw.length;
-      if (/^\+?38 ?\(?$/.test(raw) && /^delete/.test(e.inputType || '')) { input.value = ''; return; } // стерли код України — можна набрати інший
-      var r = formatPhone(raw), pasted = !e.inputType || /Paste|Drop|Replacement/.test(e.inputType);
-      input.__extra = pasted && r.extra;
+      var raw = input.value, pos = input.selectionStart, end = pos === null || pos >= raw.length, type = e.inputType || '';
+      if (/^\+?38 ?\(?$/.test(raw) && /^delete/.test(type)) { input.value = ''; return; } // стерли код України — можна набрати інший
+      // після «+38 (0» набирають номер разом із кодом (380 63…, 80 63…): номерів (038) 0… і (080) 6… не буває, тож це код — прибираємо його
+      if (end && /^insert/.test(type) && /^\+38 \(0(38\) 0|80\) )$/.test(was) && /[1-9]$/.test(raw)) raw = '+38 (0' + raw.slice(-1);
+      var r = formatPhone(raw);
+      if (r.extra && /^insert(Text|CompositionText)$/.test(type)) { // номер уже повний: ще одна цифра зсунула б решту, тому її не приймаємо
+        var w = formatPhone(was);
+        if (w.ok || w.extra) { input.value = was; pos = Math.max(0, (pos || 0) - (raw.length - was.length)); input.setSelectionRange(pos, pos); return; }
+      }
       input.value = r.text;
       pos = pos === null ? 0 : pos;
       if (end) pos = r.text.length;
@@ -986,8 +1007,9 @@
         pos = r.text.indexOf('+38 (0') === 0 ? Math.max(k, 6) : k;
       }
       input.setSelectionRange(pos, pos);
-      if (input.__extra) { clearInvalid(input); markInvalid(input, 'У номері зайва цифра. Перевірте його'); }
-      else if (r.ok) clearInvalid(input);
+      if (r.extra) { clearInvalid(input); markInvalid(input, EXTRA_DIGIT); }
+      else if (r.ok || extra) clearInvalid(input);
+      extra = r.extra;
     });
     input.addEventListener('keydown', function (e) {
       var at = input.selectionStart;
@@ -1020,7 +1042,8 @@
     var phone = form.elements.phone;
     var topic = form.elements.interest;
     if (name && name.value.trim().length < 2) { markInvalid(name); ok = false; }
-    if (phone && phone.__extra) { markInvalid(phone, 'У номері зайва цифра. Перевірте його'); ok = false; } else if (phone && !formatPhone(phone.value).ok) { markInvalid(phone); ok = false; }
+    var num = phone && formatPhone(phone.value);
+    if (num && !num.ok) { markInvalid(phone, num.extra && EXTRA_DIGIT); ok = false; }
     if (topic && !topic.value) { markInvalid(topic); ok = false; }
     var firstBad = $('.is-invalid', form);
     if (firstBad) firstBad.focus();
@@ -1058,7 +1081,8 @@
       try { document.dispatchEvent(new CustomEvent('smarthouse:lead', { detail: { type: type, data: data } })); } catch (err) { /* IE */ }
       if (window.dataLayer) window.dataLayer.push({ event: 'lead_' + type, lead_source: data.source || '' });
     }
-    if (!LEAD_ENDPOINT || !window.fetch) return new Promise(function (resolve) { setTimeout(resolve, 500); }).then(accepted);
+    if (!LEAD_ENDPOINT) return new Promise(function (resolve) { setTimeout(resolve, 500); }).then(accepted); // обробник ще не підключено — лише показуємо, як це виглядатиме
+    if (!window.fetch) return Promise.reject(new Error('fetch'));
     var stop = window.AbortController && new AbortController();
     var timer = setTimeout(function () { if (stop) stop.abort(); }, 20000); // мережа зависла — показуємо повідомлення, а не нескінченне очікування
     return fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, data: data }), signal: stop ? stop.signal : undefined })
@@ -1136,6 +1160,7 @@
       });
     });
   });
+  if (window.shForms) window.shForms.ready();
 
   /* ---------- Поява блоків при прокрутці ---------- */
   if (!reduceMotion && 'IntersectionObserver' in window) {

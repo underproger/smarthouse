@@ -9,9 +9,22 @@
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/data/genplan3d.json?v=9a1ab341" as="fetch" type="application/json" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=af8b41fd">
+  <link rel="stylesheet" href="assets/css/style.css?v=e1ae7045">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
+  </script>
+  <script>/* заявку натиснули раніше, ніж завантажився main.js: порожній POST на цю ж сторінку не відправляємо, а притримуємо форму й віддаємо скрипту, щойно він готовий; не завантажився зовсім — показуємо телефон */
+    (function (d) {
+      var form = null, live = false, dead = false;
+      function call() {
+        form.classList.remove('is-sending');
+        if (!form.querySelector('.lead-form__error')) form.querySelector('.lead-form__submit').insertAdjacentHTML('afterend', '<p class="lead-form__error" role="alert">Не вдалося надіслати заявку. Зателефонуйте нам: <a href="tel:+380631013333">+38&nbsp;063&nbsp;101&nbsp;33&nbsp;33</a></p>');
+      }
+      function fail() { if (live) return; dead = true; if (form) call(); }
+      d.addEventListener('submit', function (e) { if (live) return; e.preventDefault(); form = e.target; if (dead) call(); else form.classList.add('is-sending'); }, true);
+      window.addEventListener('load', fail); // main.js виконується до цієї події; якщо не виконався — вже й не виконається
+      window.shForms = { fail: fail, ready: function () { live = true; if (form) { form.classList.remove('is-sending'); form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); } } };
+    })(document);
   </script>
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -147,7 +160,7 @@
       <div class="container">
         <div class="gp__map" data-gp data-gp-src="assets/data/genplan3d.json?v=9a1ab341">
           <div class="gp__viewport" data-gp-viewport tabindex="0" role="application" aria-roledescription="інтерактивна 3D-карта" aria-label="3D-генплан Smart House. Перетягуйте, щоб рухати карту; плюс і мінус — масштаб." aria-describedby="gp-help">
-            <div class="gp__pins">
+            <div class="gp__pins" inert>
                 <button class="gp-pin gp-pin--built" type="button" data-gp-open="b31" data-status="built" data-x="309.4" data-y="691.6" aria-label="Eco Apartments — Будинок №31"><span class="gp-pin__num">31</span><span class="gp-pin__name" aria-hidden="true">Eco Apartments</span></button>
                 <button class="gp-pin gp-pin--built" type="button" data-gp-open="b33" data-status="built" data-x="559.7" data-y="646.6" aria-label="Eco Apartments — Будинок №33"><span class="gp-pin__num">33</span><span class="gp-pin__name" aria-hidden="true">Eco Apartments</span></button>
                 <button class="gp-pin gp-pin--built" type="button" data-gp-open="b35" data-status="built" data-x="801.8" data-y="603.6" aria-label="Eco Apartments — Будинок №35"><span class="gp-pin__num">35</span><span class="gp-pin__name" aria-hidden="true">Eco Apartments</span></button>
@@ -333,8 +346,8 @@
     </section>
 
   </main>
-  <script>function gpFail(){var m=document.querySelector(".gp__map");m.classList.add("is-nogl");document.querySelectorAll(".gp-obj__btn").forEach(function(b){b.addEventListener("click",function(){location.href="genplan-photo.html#"+b.getAttribute("data-gp-open")})});var f=document.querySelector("[data-gp-filter]");if(f)f.parentNode.hidden=true}</script>
-  <script src="assets/js/genplan3d.js?v=9b690d56" onerror="gpFail()" defer></script>
+  <script>function gpFail(u,c){function all(s,f){document.querySelectorAll(s).forEach(f)}document.querySelector(".gp__map").classList.add(c);all(".gp-switch__btn,.gp__state a",function(a){a.hash=location.hash});all("[data-gp-retry]",function(b){b.onclick=function(){location.reload()}});all(".gp-obj__btn",function(b){b.onclick=function(){location.href=u+"#"+b.getAttribute("data-gp-open")}});var f=document.querySelector("[data-gp-filter]");if(f)f.parentNode.hidden=true}</script>
+  <script src="assets/js/genplan3d.js?v=ff640b4b" onerror="gpFail('genplan-photo.html','is-nogl')" defer></script>
 
   <!-- ===== Футер ===== -->
   <footer class="footer">
@@ -516,7 +529,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=18ddc24d" onerror="document.addEventListener('submit',function(e){e.preventDefault();location.href='tel:+380631013333'},true)" defer></script>
+  <script src="assets/js/main.js?v=f9804046" onerror="shForms.fail()" defer></script>
   <script src="assets/js/fx.js?v=4fd14a51" defer></script>
 </body>
 </html>
