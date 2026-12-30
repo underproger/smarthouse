@@ -368,7 +368,7 @@ body:not(.header-light) .header:not(.is-scrolled) :is(.nav__link:hover, .nav__li
    Переваги
    ========================================================================== */
 .advantages { position: relative; overflow: hidden; padding: 72px 0 76px; background: var(--c-deep); color: var(--c-white); }
-.advantages__bg { position: absolute; top: -6.7%; left: -0.8%; width: 103.4%; height: 89.2%; object-fit: cover; }
+.advantages__bg { position: absolute; top: -6.7%; left: -0.8%; width: 103.4%; max-width: none; height: 89.2%; object-fit: cover; } /* max-width: інакше праворуч лишалась темна смужка */
 .advantages::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
