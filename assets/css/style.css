@@ -1269,6 +1269,8 @@ html.lenis, html.lenis body { height: auto; }
 }
 .gp__state--loading::before { content: ""; flex: none; width: 18px; height: 18px; border: 2px solid rgba(37, 177, 206, .28); border-top-color: var(--c-accent); border-radius: 50%; animation: gp-spin .9s linear infinite; }
 @keyframes gp-spin { to { transform: rotate(1turn); } }
+.gp__slow { display: none; }
+.gp__map.is-slow .gp__slow { display: block; margin-top: 4px; }
 .gp__state a { text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 3px; }
 .gp__state a:hover { color: var(--c-accent); }
 .gp__nowrap { white-space: nowrap; }
@@ -1304,10 +1306,12 @@ html.lenis, html.lenis body { height: auto; }
 .gp-pin:hover .gp-pin__name, .gp-pin.is-hover .gp-pin__name, .gp-pin.is-active .gp-pin__name, .gp-pin:focus-visible .gp-pin__name { max-width: 260px; opacity: 1; margin-left: 8px; }
 .gp-pin--infra:hover, .gp-pin--infra.is-hover, .gp-pin--infra.is-active, .gp-pin--infra:focus-visible { width: auto; padding: 0 12px 0 7px; }
 .gp-pin:focus-visible { outline: 3px solid rgba(37, 177, 206, .45); outline-offset: 2px; }
-/* номер відсунуто від свого будинку — лінія з крапкою показує, чий він (кут і довжину рахує lead() у скриптах карт) */
-.gp-pin.has-lead:not(:hover):not(.is-hover):not(.is-active):not(:focus-visible) { z-index: 0; }
-.gp-pin.has-lead::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--ll); height: 2px; margin-top: -1px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 24, 29, .45); transform-origin: 0 50%; transform: rotate(var(--la)) translateX(var(--l0)); pointer-events: none; }
-.gp-pin.has-lead::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 2px solid #fff; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 .5px rgba(0, 24, 29, .45); transform: translate(var(--lx), var(--ly)); pointer-events: none; }
+/* мітку відсунуто від свого місця — тонка лінія з крапкою показує, чия вона (рахує lead() у скриптах карт); шар лежить під мітками */
+.gp__leads { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.gp__leads path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.gp__leads path:first-child { stroke: rgba(0, 24, 29, .38); stroke-width: 4; }
+.gp__leads path:last-child { fill: var(--c-accent); }
+.gp__map:not(.is-ready) .gp-pin { transition: none; } /* до готовності карти зайві мітки гаснуть одразу, а не на очах */
 .gp__map:not(.is-detail) .gp-pin--infra:not(.is-active) { opacity: 0; visibility: hidden; }
 .gp__map.is-infra:not(.is-detail) .gp-pin--infra:not(.is-active):not(.is-off) { opacity: 1; visibility: visible; } /* фільтр «Інфраструктура» — значки видно на всьому плані */
 .gp-pin.is-dim { opacity: 0; visibility: hidden; }
@@ -1382,6 +1386,8 @@ html.lenis, html.lenis body { height: auto; }
 .gp__hint.is-visible { opacity: 1; transform: translate(-50%, 0); }
 .gp__hint-touch { display: none; }
 @media (hover: none) { .gp__hint-desk { display: none; } .gp__hint-touch { display: inline; } }
+.gp__hint-note, .gp__hint.is-note > span:not(.gp__hint-note) { display: none; }
+.gp__hint.is-note > .gp__hint-note { display: inline; }
 .gp__legend {
   position: absolute; left: 16px; bottom: 16px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px 16px; max-width: calc(100% - 32px);
   padding: 9px 14px; border-radius: 12px; background: rgba(255, 255, 255, .92); box-shadow: 0 4px 14px rgba(0, 24, 29, .08);
@@ -1962,6 +1968,7 @@ html.lenis, html.lenis body { height: auto; }
   .gp-pin { height: 30px; min-width: 30px; font-size: 14px; }
   .gp__map.is-far .gp-pin:not(.gp-pin--ext):not(.is-active) { height: 25px; min-width: 25px; padding: 0 5px; font-size: 12.5px; } /* увесь комплекс у кадрі: номери менші, сусідні не злипаються */
   .gp-pin--infra { width: 30px; }
+  .gp__map.is-small .gp-pin--infra:not(.is-active):not(:hover):not(:focus-visible) { width: 25px; height: 25px; min-width: 25px; } .gp__map.is-small .gp-pin--infra:not(.is-active) > svg { width: 15px; height: 15px; }
   .gp-pin--ext { gap: 6px; height: auto; min-height: 28px; padding: 4px 9px 4px 6px; }
   .gp-pin__label b { font-size: 12px; }
   .gp-pin__label small { font-size: 10px; }
