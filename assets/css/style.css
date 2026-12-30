@@ -1951,7 +1951,7 @@ html.lenis, html.lenis body { height: auto; }
   .gp-pin { height: 30px; min-width: 30px; font-size: 14px; }
   .gp__map.is-far .gp-pin:not(.gp-pin--ext):not(.is-active) { height: 25px; min-width: 25px; padding: 0 5px; font-size: 12.5px; } /* увесь комплекс у кадрі: номери менші, сусідні не злипаються */
   .gp-pin--infra { width: 30px; }
-  .gp-pin--ext { gap: 6px; min-height: 28px; padding: 4px 9px 4px 6px; }
+  .gp-pin--ext { gap: 6px; height: auto; min-height: 28px; padding: 4px 9px 4px 6px; }
   .gp-pin__label b { font-size: 12px; }
   .gp-pin__label small { font-size: 10px; }
   .gp-tag { font-size: 11px; }

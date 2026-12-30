@@ -105,16 +105,22 @@
     // значки, що налізли один на одного (31 і 37 здалеку, заклади в будинку №31, зона біля №43), розсуваємо
     var hs = list.filter(function (p) { return !p.el.classList.contains('gp-pin--ext') && !p.el.classList.contains('is-active') && shown(p.el); });
     hs.forEach(function (p) { box(p.el); p.h = p.el._bh; p.w = p.el._bw; });
+    var act = list.filter(function (p) { return p.el.classList.contains('is-active') && !p.el.classList.contains('gp-pin--ext'); })[0], aw = 0, ah = 0;
+    if (act) {
+      act.el._c = 0; box(act.el); aw = act.el._bw / 2; ah = act.el._bh / 2; // підпис саме розгортається — міряємо щоразу
+      var ex = Math.max(aw + 4, Math.min(vr.width - aw - 4, act.x)); // №45 біля краю карти: підпис зсуваємо, щоб він був видний увесь
+      if (ex !== act.x && act.x > 0 && act.x < vr.width) { act.x = ex; act.el.style.transform = 'translate3d(' + ex.toFixed(1) + 'px,' + act.y.toFixed(1) + 'px,0) translate(-50%,-50%)'; }
+    }
     for (var it = 0, more = true; it < 40 && more; it++) { more = false; hs.forEach(function (a, i) {
       for (var j = i + 1; j < hs.length; j++) { // d — відстань у частках розміру самих міток (показник 2,6 — овал із заокругленими кутами): менше 1 — налазять
         var b = hs[j], gx = b.x - a.x, gy = b.y - a.y, d = Math.pow(Math.pow(Math.abs(gx) * 2 / (a.w + b.w), 2.6) + Math.pow(Math.abs(gy) * 2 / (a.h + b.h), 2.6), 1 / 2.6) || 0.1, need = 1.03 - d; if (need <= 0.02) continue;
         gx *= need / d / 2; gy *= need / d / 2; a.x -= gx; a.y -= gy; b.x += gx; b.y += gy; a.mv = b.mv = 1; more = true;
       }
-    }); }
-    var act = list.filter(function (p) { return p.el.classList.contains('is-active') && !p.el.classList.contains('gp-pin--ext'); })[0];
-    if (act) { // підпис вибраного обʼєкта широкий — сусідні значки відсуваємо вгору або вниз, щоб він їх не закривав
-      box(act.el); var aw = act.el._bw / 2, ah = act.el._bh / 2;
-      hs.forEach(function (p) { var dy = p.y - act.y; if (Math.abs(p.x - act.x) < aw + p.h / 2 - 3 && Math.abs(dy) < ah + p.h / 2) { p.y = act.y + (dy < 0 ? -1 : 1) * (ah + p.h / 2 + 2); p.mv = 1; } });
+    });
+      if (act) hs.forEach(function (p) { // підпис вибраного обʼєкта широкий — сусідні значки відсуваємо вгору або вниз, щоб він їх не закривав
+        var dy = p.y - act.y, lim = ah + p.h / 2 + 2;
+        if (Math.abs(p.x - act.x) < aw + p.w / 2 - 1 && Math.abs(dy) < lim - 1) { p.y = act.y + (dy < 0 ? -1 : 1) * lim; p.mv = 1; more = true; }
+      });
     }
     hs.forEach(function (p) { if (p.mv) p.el.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-50%)'; });
     list.forEach(function (p) {
@@ -285,6 +291,7 @@
   vp.addEventListener('lostpointercapture', function (e) { if (e.target === vp) up(e); }); // захоплення, що перейшло від картинки до карти, — не кінець жесту
   vp.addEventListener('click', function (e) { if (moved > 6) { e.stopPropagation(); e.preventDefault(); } }, true); // після перетягування — не клік
   // Ctrl/⌘ + колесо масштабує карту, де б не був курсор (фото, мітка, кнопки); без Ctrl — гортає сторінку
+  vp.addEventListener('transitionend', function (e) { if (e.propertyName === 'max-width') paint(); }); // підпис вибраної мітки розгорнувся — розставляємо сусідні вже за його справжньою шириною
   vp.addEventListener('scroll', function () { vp.scrollLeft = vp.scrollTop = 0; }); // старі браузери без overflow: clip прокручують вікно карти до мітки у фокусі
   // клавіатура: мітка у фокусі біля краю чи за краєм кадру — підсуваємо карту, щоб її було видно
   vp.addEventListener('focusin', function (e) {
@@ -373,11 +380,14 @@
     }
     return Math.max(0, Math.min(r.height - 90, top + r.height - sheet));
   }
+  // половина ширини мітки з розгорнутим підписом: вибрана мітка має бути видна вся
+  function halfPin(id) { var p = pins.filter(function (q) { return q.getAttribute('data-gp-open') === id; })[0], n = p && p.querySelector('.gp-pin__name'); return Math.max(40, n ? (44 + n.scrollWidth) / 2 + 8 : 0); }
   function ensureVisible(id) { // обʼєкт не має ховатися під карткою
     var b = bbox(id);
     if (!b) return;
     var x = tx + (b.x0 + b.x1) / 2 * s, y = ty + (b.y0 + b.y1) / 2 * s;
-    if (x < 40 || x > vw() - cardSpace() - (cardSpace() ? 90 : 40) || y < 40 || y > vh() - cov - 40) flyTo(id, false);
+    var half = halfPin(id);
+    if (x < half || x > vw() - cardSpace() - Math.max(half, cardSpace() ? 90 : 40) || y < 40 || y > vh() - cov - 40) flyTo(id, false);
   }
   function mark(id, cls, on) {
     zones.concat(pins).forEach(function (el) {
