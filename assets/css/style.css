@@ -1214,6 +1214,9 @@ a.object__media, a.promo__media, .slider__link { display: block; }
 .lightbox__arrow--prev { left: 24px; }
 .lightbox__arrow--next { right: 24px; }
 .lightbox.is-gallery .lightbox__arrow { display: grid; }
+.lightbox__error { position: absolute; left: 50%; top: 50%; width: max-content; max-width: calc(100% - 140px); padding: 14px 20px; border-radius: 22px; background: var(--c-white); color: var(--c-dark); font-size: 15px; line-height: 22px; text-align: center; transform: translate(-50%, -50%); }
+.lightbox__error[hidden] { display: none; }
+.lightbox__error button { text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 3px; }
 .lightbox__count { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, .85); pointer-events: none; }
 .lightbox.is-gallery .lightbox__box { padding: 64px 104px; }
 .lightbox.is-gallery .lightbox__img { max-width: min(1400px, calc(100vw - 208px)); }
@@ -1269,8 +1272,11 @@ html.lenis, html.lenis body { height: auto; }
 .gp__state a { text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 3px; }
 .gp__state a:hover { color: var(--c-accent); }
 .gp__nowrap { white-space: nowrap; }
-.gp__state--nogl, .gp__map.is-ready .gp__state--loading, .gp__map.is-nogl .gp__state--loading { display: none; }
-.gp__map.is-nogl .gp__state--nogl { display: flex; }
+.gp__state--nogl, .gp__state--fail, .gp__map.is-ready .gp__state--loading, .gp__map.is-nogl .gp__state--loading, .gp__map.is-fail .gp__state--loading { display: none; }
+.gp__map.is-nogl .gp__state--nogl, .gp__map.is-fail .gp__state--fail { display: flex; }
+.gp__state button { font: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 3px; cursor: pointer; }
+.gp__state button:hover { color: var(--c-accent); }
+.gp__map:fullscreen .gp__viewport, .gp__map:fullscreen .gp__gl { touch-action: none !important; } /* на весь екран сторінку гортати нікуди — один палець веде карту в будь-який бік */
 .gp__map.is-nogl .gp__controls, .gp__map.is-nogl .gp__hint, .gp__map.is-nogl .gp__legend, .gp__map.is-nogl .gp__pins { display: none; }
 .gp__map:not(.is-ready) .gp__pins, .gp__map:not(.is-ready) .gp__zones, .gp__map:not(.is-ready) .gp__legend { opacity: 0; }
 .gp__viewport:focus-visible { box-shadow: inset 0 0 0 3px var(--c-accent); }
@@ -1335,7 +1341,8 @@ html.lenis, html.lenis body { height: auto; }
 /* will-change лише під час руху (.is-moving): з ним Chrome не перемальовує фото при зміні масштабу — у спокої воно малюється в повній роздільності */
 .gp__canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .gp__canvas.is-moving { will-change: transform; }
-.gp__photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
+.gp__map.is-fail .gp__photo, .gp__map.is-fail .gp__controls, .gp__map.is-fail .gp__hint { visibility: hidden; }
+.gp__photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; color: transparent; pointer-events: none; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
 /* --s — поточний масштаб карти (ставить JS): контури однаково тонкі за будь-якого наближення.
    Без заливки у спокої: вона підфарбовувала дахи, і вони здавалися різного кольору */
 .gp__zones { --w: 2.2px; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 calc(1.5px / var(--s, 1)) rgba(0, 0, 0, .6)); }
