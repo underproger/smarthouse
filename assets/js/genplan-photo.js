@@ -117,6 +117,14 @@
     [leadD[0], leadD[0], leadD[1]].forEach(function (d, i) { if (leadPaths[i]._d !== d) { leadPaths[i]._d = d; leadPaths[i].setAttribute('d', d || 'M0 0'); } });
     leadD = ['', ''];
   }
+  var glideRaf = 0; function glideOn() { if (!glideRaf) glideRaf = requestAnimationFrame(function () { glideRaf = 0; paint(); }); }
+  // мітка пливе до нового місця, а не стрибає на нього; щойно з'явилася — одразу на місці
+  function glide(el, dx, dy) {
+    var c = el._at; if (!c || reduceMotion) return el._at = [dx, dy];
+    var k = 0.25, ex = dx - c[0], ey = dy - c[1];
+    if (Math.hypot(ex, ey) < 0.7) { c[0] = dx; c[1] = dy; } else { c[0] += ex * k; c[1] += ey * k; glideOn(); }
+    return c;
+  }
   var NEAR = []; for (var ox = -42; ox <= 42; ox += 6) for (var oy = -42; oy <= 42; oy += 6) NEAR.push([ox, oy, Math.hypot(ox, oy)]);
   NEAR.sort(function (a, b) { return a[2] - b[2]; });
   // значок закладу чи зони стоїть на своєму місці або на найближчому вільному поруч (лінію до місця малює lead). Вільного немає — зʼявиться після наближення: далеко від свого місця він показував би чуже
@@ -130,12 +138,16 @@
     }
     if (p.x >= 0 && p.x <= vr.width && p.y >= 0 && p.y <= vr.height) for (k = 0; k < NEAR.length && NEAR[k][2] <= p.h * 1.2; k++) if (free(NEAR[k])) { best = NEAR[k]; break; }
     if (best && old && old !== best && old[2] < best[2] + 9 && free(old)) best = old; // під час повороту значок не стрибає між рівноцінними місцями
+    var now = performance.now(); // місце то є, то немає (карту крутять): схований значок повертаємо, лише коли воно вільне хоча б чверть секунди
+    if (!best) el._hid = now; else if (el._hid && now - el._hid < 250) { best = null; glideOn(); }
     el._o = best; p.gone = !best;
     if (el.classList.contains('is-off') !== p.gone) el.classList.toggle('is-off', p.gone);
-    if (p.gone) return;
-    p.x += best[0]; p.y += best[1]; put.push(p);
-    if (best[2]) el.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-50%)';
+    if (p.gone) { el._at = null; return; }
+    var c = glide(el, best[0], best[1]);
+    p.x = p.x0 + c[0]; p.y = p.y0 + c[1];
+    if (c[0] || c[1]) el.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-50%)';
     lead(p);
+    p.x = p.x0 + best[0]; p.y = p.y0 + best[1]; put.push(p); // сусідів розставляємо від остаточного місця
   }
   function declutter(list, vpEl) {
     var vr = vpEl.getBoundingClientRect(), obst = uiBoxes(vr).slice(), ext = [];
@@ -201,7 +213,7 @@
         p.x0 = p.x; p.y0 = p.y; p.gone = false; p.w = aw2 * 2 - 12; p.h = ah2 * 2 - 12; p.x = ax; p.y = ay; lead(p); p.x = p.x0; p.y = p.y0;
         obst.push([ax - aw2, ay - ah2, ax + aw2, ay + ah2]); return;
       }
-      if (!p.alts && !el.classList.contains('gp-pin--far') && (p.x < 0 || p.x > vr.width || p.y < 0 || p.y > vr.height)) { el.classList.add('is-off'); return; } // саме місце за межами кадру
+      if (!p.alts && !el.classList.contains('gp-pin--far') && (p.x < 0 || p.x > vr.width || p.y < 0 || p.y > vr.height)) { el.classList.add('is-off'); el._at = null; return; } // саме місце за межами кадру
       if (!el.classList.contains('is-collapsed')) { box(el); el._w = el._bw; el._h = el._bh; }
       var w = el._w || 120, h = el._h || 36, dx = 0, dy = 0, hit = true;
       for (var k = 0; k < SHIFTS.length && hit; k++) { // спершу пробуємо трохи зсунути підпис убік, і лише потім згортаємо до значка
@@ -221,10 +233,11 @@
         var lim = el.classList.contains('gp-pin--far') ? 210 : 72, fr = SMALL.filter(function (t) { return Math.hypot(t[0], t[1]) <= lim && !sm(t[0], t[1], obst.length); })[0]; // «far» — стрілка напрямку до міста, решта — місця на самій карті
         if (fr) { dx = fr[0]; dy = fr[1]; } else gone = true;
       }
-      el.classList.toggle('is-off', gone); if (gone) return;
+      el.classList.toggle('is-off', gone); if (gone) { el._at = null; return; }
       if (el.classList.contains('is-collapsed') !== hit) el.classList.toggle('is-collapsed', hit);
-      if (dx || dy) el.style.transform = 'translate3d(' + (p.x + dx).toFixed(1) + 'px,' + (p.y + dy).toFixed(1) + 'px,0) translate(-50%,-50%)';
-      p.x0 = p.x; p.y0 = p.y; p.gone = false; p.w = hit ? 34 : w; p.h = hit ? 30 : h; p.x += dx; p.y += dy; lead(p); p.x = p.x0; p.y = p.y0;
+      var c2 = p.alts ? [dx, dy] : glide(el, dx, dy); // «Море» шукає місце на всій воді, а не поруч із точкою
+      if (c2[0] || c2[1]) el.style.transform = 'translate3d(' + (p.x + c2[0]).toFixed(1) + 'px,' + (p.y + c2[1]).toFixed(1) + 'px,0) translate(-50%,-50%)';
+      p.x0 = p.x; p.y0 = p.y; p.gone = false; p.w = hit ? 34 : w; p.h = hit ? 30 : h; p.x += c2[0]; p.y += c2[1]; lead(p); p.x = p.x0; p.y = p.y0;
       var cw = hit ? ch2 * 2 - 2 : w, ch = hit ? 34 : h; obst.push([p.x + dx - cw / 2, p.y + dy - ch / 2, p.x + dx + cw / 2, p.y + dy + ch / 2]);
     });
     drawLeads();
