@@ -659,7 +659,7 @@ body:not(.header-light) .header:not(.is-scrolled) :is(.nav__link:hover, .nav__li
 }
 .chip--done { background: #1f8a5b; border-color: #1f8a5b; color: var(--c-white); }
 .chip--sold { border-color: #c51932; color: #c51932; }
-.chip--plan { border-style: dashed; border-color: var(--c-muted); color: var(--c-muted); }
+.chip--plan { border-style: dashed; border-color: var(--c-muted); color: var(--c-muted-sm); }
 .chip.chip--access { padding-top: 8px; padding-bottom: 8px; }
 .chip--access .icon { flex: none; }
 .object__features { display: flex; flex-wrap: wrap; gap: 16px 33px; margin-top: 26px; }
@@ -835,7 +835,7 @@ body:not(.header-light) .header:not(.is-scrolled) :is(.nav__link:hover, .nav__li
 .stage--work .stage__icon { background: #e9862f; }
 .stage--next .stage__icon { border: 1px dashed var(--c-muted); }
 .stage__name { color: var(--c-dark); }
-.stage__status { color: var(--c-muted); }
+.stage__status { color: var(--c-muted-sm); }
 .stage--done .stage__status { color: #1f8a5b; }
 .stage--work .stage__status { color: var(--c-dark); }
 
@@ -952,7 +952,7 @@ body:not(.header-light) .header:not(.is-scrolled) :is(.nav__link:hover, .nav__li
 .checklist li { display: flex; align-items: flex-start; gap: 9px; color: var(--c-text); }
 .checklist li + li { margin-top: 11px; }
 .checklist svg { flex-shrink: 0; margin-top: 0; color: var(--c-accent); }
-.delivery__note { margin-top: 27px; max-width: 1040px; font-size: 16px; line-height: 24px; color: var(--c-muted); }
+.delivery__note { margin-top: 27px; max-width: 1040px; font-size: 16px; line-height: 24px; color: var(--c-muted-sm); }
 
 .questions { padding: 92px 0 104px; }
 .questions__grid { display: grid; grid-template-columns: minmax(0, calc(460 * var(--px))) minmax(0, calc(770 * var(--px))); justify-content: space-between; align-items: start; gap: 40px; }
@@ -1001,7 +1001,7 @@ body:not(.header-light) .header:not(.is-scrolled) :is(.nav__link:hover, .nav__li
 .terms__item dd { margin-top: 2px; font-size: 30px; line-height: 38px; font-weight: 600; }
 @media (min-width: 1024px) and (max-width: 1179px) { .terms__card .terms__item dd { font-size: 20px; line-height: 28px; } } /* вузький ноутбук: «378 м²» і «5 $/м²» не розриваються */
 .terms__muted { color: var(--c-muted); }
-.terms__note { max-width: 1000px; margin-top: 23px; font-size: 16px; line-height: 24px; color: var(--c-muted); }
+.terms__note { max-width: 1000px; margin-top: 23px; font-size: 16px; line-height: 24px; color: var(--c-muted-sm); }
 
 /* ==========================================================================
    Світла шапка (сторінки без hero: новини, контакти)
@@ -1129,7 +1129,7 @@ a.pagination__item:hover, button.pagination__item:hover { border-color: var(--c-
 .article__content blockquote + * { margin-top: 29px; }
 .article__content figure img, .article__content > img { width: 100%; height: auto; border-radius: var(--radius); }
 .article__content figure, .article__content > img { margin-top: 40px; margin-left: 0; margin-right: 0; }
-.article__content figcaption { margin-top: 10px; font-size: 14px; line-height: 20px; color: var(--c-muted); }
+.article__content figcaption { margin-top: 10px; font-size: 14px; line-height: 20px; color: var(--c-muted-sm); }
 
 /* Інші публікації */
 .related { padding: 79px 0 91px; background: var(--c-bg); }
@@ -1533,13 +1533,13 @@ html.lenis, html.lenis body { height: auto; }
 .lead-form.rq__form { flex: none; width: auto; max-width: none; padding: 34px 44px 26px; border-radius: 0; color: var(--c-text); }
 .rq__step { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; background: rgba(37, 177, 206, .12); color: var(--c-accent-hover); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .rq__title { margin-top: 12px; padding-right: 40px; font-size: 32px; line-height: 36px; font-weight: 600; color: var(--c-dark); }
-.rq__sub { margin-top: 6px; font-size: 16px; line-height: 22px; color: var(--c-muted); }
+.rq__sub { margin-top: 6px; font-size: 16px; line-height: 22px; color: var(--c-muted-sm); }
 .rq__sub b { font-weight: 600; color: var(--c-dark); }
 .rq__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
 .box-field { display: block; margin-top: 14px; }
 .rq__row .box-field { margin-top: 0; }
 .box-field__label { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--c-dark); }
-.box-field__opt { font-size: 13px; font-weight: 400; color: var(--c-muted); }
+.box-field__opt { font-size: 13px; font-weight: 400; color: var(--c-muted-sm); }
 .box-field__input {
   display: block; width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--c-line); border-radius: 12px;
   background: var(--c-bg); color: var(--c-dark); font-size: 16px; line-height: 20px; outline: none;
@@ -1575,9 +1575,9 @@ html.lenis, html.lenis body { height: auto; }
 .method__icon--telegram { background: var(--c-telegram); }
 .method__icon--whatsapp { background: var(--c-whatsapp); }
 .rq .lead-form__submit { margin-top: 20px; height: 54px; }
-.rq .lead-form__note { margin-top: 10px; color: var(--c-muted); }
+.rq .lead-form__note { margin-top: 10px; color: var(--c-muted-sm); }
 .rq .lead-form__success { background: var(--c-white); color: var(--c-dark); }
-.rq .lead-form__success-text { color: var(--c-muted); }
+.rq .lead-form__success-text { color: var(--c-muted-sm); }
 .rq .lead-form__success-text b { color: var(--c-dark); }
 .rq__number { padding: 6px 14px; border-radius: 999px; background: var(--c-bg); font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: .04em; color: var(--c-dark); }
 .rq__number:empty { display: none; }
@@ -1821,7 +1821,7 @@ html.lenis, html.lenis body { height: auto; }
   .delivery__table tbody tr { overflow: hidden; border: 1px solid var(--c-light); border-radius: 16px; background: var(--c-white); }
   .delivery__table tbody th, .delivery__table tbody td, .delivery__table tbody tr > :first-child, .delivery__table tbody tr > :last-child { border: 0; border-radius: 0 !important; padding: 18px 20px; }
   .delivery__table tbody th.delivery__name { min-height: 180px; padding: 22px 20px; }
-  .delivery__table td::before { content: attr(data-label); display: block; margin-bottom: 10px; font-size: 13px; line-height: 16px; font-weight: 400; color: var(--c-muted); }
+  .delivery__table td::before { content: attr(data-label); display: block; margin-bottom: 10px; font-size: 13px; line-height: 16px; font-weight: 400; color: var(--c-muted-sm); }
   .delivery__table tbody td.delivery__price { padding-top: 0; }
   .questions { padding: 64px 0 80px; }
   .questions__list { margin-top: 12px; }
@@ -2347,10 +2347,10 @@ html.lenis, html.lenis body { height: auto; }
   .stats__card--links .stats__value { font-size: 16px; line-height: 22px; font-weight: 600; white-space: normal; }
   .stats__card--links .stats__value b { display: inline; font-size: 18px; line-height: 22px; white-space: nowrap; }
   .stats__pre, .stats__unit { display: inline; }
-  .stats__card--links .stats__label { margin-top: 0; font-size: 12px; line-height: 15px; color: var(--c-muted); }
+  .stats__card--links .stats__label { margin-top: 0; font-size: 12px; line-height: 15px; color: var(--c-muted-sm); }
   /* «Будинок»: підпис («Статус», «Планова здача»…) — під значенням, як на головній */
   .stats__card--house.stats__card--links .stats__item > div { display: flex; flex-direction: column-reverse; }
-  .stats__card--house.stats__card--links .stats__caption { margin-top: 0; font-size: 12px; line-height: 15px; color: var(--c-muted); }
+  .stats__card--house.stats__card--links .stats__caption { margin-top: 0; font-size: 12px; line-height: 15px; color: var(--c-muted-sm); }
   .stats__card--house.stats__card--links .stats__big, .stats__card--house.stats__card--links .stats__value, .stats__card--house.stats__card--links .stats__value b {
     margin-top: 0; font-size: 17px; line-height: 22px; font-weight: 600; white-space: normal;
   }

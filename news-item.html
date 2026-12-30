@@ -8,8 +8,8 @@
   <script>if (/\.github\.io$/.test(location.hostname)) document.write('<meta name="robots" content="noindex">'); /* тестова копія не потрапляє в пошук; на домені сайту цей рядок нічого не робить */</script>
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/news/pool-terrace-smart-43.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css?v=79f94357">
+  <link rel="preload" href="assets/img/news/pool-terrace-smart-43.webp" as="image" imagesrcset="assets/img/news/pool-terrace-smart-43-m.webp 1280w, assets/img/news/pool-terrace-smart-43.webp 1672w" imagesizes="(max-width: 767px) 419px, 150vw" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/style.css?v=548a3020">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -121,7 +121,7 @@
           <li><svg width="21" height="21" aria-hidden="true"><use href="#i-clock"/></svg>3 хв читання</li>
         </ul>
         <p class="article__lead">Відкрито продаж апартаментів у будинку Smart-43 з власним басейном, терасами та Cafe 43 — за 5 хвилин від моря у м. Південне.</p>
-        <a class="zoom article__zoom" href="assets/img/news/pool-terrace-smart-43.webp" data-lightbox aria-label="Збільшити фото: Будинок Smart-43 у комплексі Pool &amp; Terrace серед зелені"><img class="article__cover" src="assets/img/news/pool-terrace-smart-43.webp" width="1672" height="730" alt="Будинок Smart-43 у комплексі Pool &amp; Terrace серед зелені" fetchpriority="high"></a>
+        <a class="zoom article__zoom" href="assets/img/news/pool-terrace-smart-43.webp" data-lightbox aria-label="Збільшити фото: Будинок Smart-43 у комплексі Pool &amp; Terrace серед зелені"><img class="article__cover" src="assets/img/news/pool-terrace-smart-43.webp" srcset="assets/img/news/pool-terrace-smart-43-m.webp 1280w, assets/img/news/pool-terrace-smart-43.webp 1672w" sizes="(max-width: 767px) 419px, 150vw" width="1672" height="730" alt="Будинок Smart-43 у комплексі Pool &amp; Terrace серед зелені" fetchpriority="high"></a>
 
         <!-- Текст публікації: звичайні теги з редактора CMS (p, h2, h3, ol, ul, blockquote, figure) — стилі вже задані для .article__content -->
         <div class="article__content">
@@ -327,7 +327,7 @@
     <div class="rq">
       <button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>
       <div class="rq__aside">
-        <img class="rq__img" src="assets/img/hero/slide-3.webp" width="1669" height="942" alt="" loading="lazy" decoding="async">
+        <img class="rq__img" src="assets/img/hero/slide-3.webp" srcset="assets/img/hero/slide-3-m.webp 1280w, assets/img/hero/slide-3.webp 1669w" sizes="(max-width: 767px) 419px, 150vw" width="1669" height="942" alt="" loading="lazy" decoding="async">
         <div class="rq__aside-body">
           <p class="rq__kicker">Smart House · відділ продажу</p>
           <p class="rq__lead">Підберемо апартаменти саме під ваш запит</p>
@@ -410,7 +410,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=43c22fcf" defer></script>
+  <script src="assets/js/main.js?v=8e15b038" defer></script>
   <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>

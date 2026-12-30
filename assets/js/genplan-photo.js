@@ -85,15 +85,26 @@
   })();
   // чи видно мітку — за станом карти, а не за CSS: під час появи значків (фільтр) обчислений стиль ще «hidden»
   function shown(el) { var c = el.classList, r = root.classList; return !c.contains('gp-pin--infra') || c.contains('is-active') || r.contains('is-detail') || r.contains('is-infra'); }
+  // розміри міток і кнопок памʼятаємо чверть секунди: вимірювання сорока елементів у кожному кадрі змушувало браузер щоразу перераховувати розкладку
+  function box(el) {
+    var t = performance.now(), c = el.className;
+    if (el._c !== c || !(t - el._t < 250)) { el._bw = el.offsetWidth; el._bh = el.offsetHeight; el._c = c; el._t = t; }
+    return el;
+  }
+  var uiT = 0, uiR = [];
+  function uiBoxes(vr) {
+    if (performance.now() - uiT > 250) {
+      uiR = []; uiT = performance.now();
+      $$('.gp__controls, .gp__legend, .gp-switch', root).forEach(function (c) { var r = c.getBoundingClientRect(); if (r.width) uiR.push([r.left - vr.left, r.top - vr.top, r.right - vr.left, r.bottom - vr.top]); });
+    }
+    return uiR;
+  }
   function declutter(list, vpEl) {
-    var vr = vpEl.getBoundingClientRect(), obst = [], ext = [];
-    $$('.gp__controls, .gp__legend, .gp-switch', root).forEach(function (c) {
-      var r = c.getBoundingClientRect(); if (r.width) obst.push([r.left - vr.left, r.top - vr.top, r.right - vr.left, r.bottom - vr.top]);
-    });
+    var vr = vpEl.getBoundingClientRect(), obst = uiBoxes(vr).slice(), ext = [];
     var ui = obst.length;
     // значки, що налізли один на одного (31 і 37 здалеку, заклади в будинку №31, зона біля №43), розсуваємо
     var hs = list.filter(function (p) { return !p.el.classList.contains('gp-pin--ext') && !p.el.classList.contains('is-active') && shown(p.el); });
-    hs.forEach(function (p) { p.h = p.el.offsetHeight; p.w = p.el.offsetWidth; });
+    hs.forEach(function (p) { box(p.el); p.h = p.el._bh; p.w = p.el._bw; });
     for (var it = 0, more = true; it < 40 && more; it++) { more = false; hs.forEach(function (a, i) {
       for (var j = i + 1; j < hs.length; j++) { // d — відстань у частках розміру самих міток (показник 2,6 — овал із заокругленими кутами): менше 1 — налазять
         var b = hs[j], gx = b.x - a.x, gy = b.y - a.y, d = Math.pow(Math.pow(Math.abs(gx) * 2 / (a.w + b.w), 2.6) + Math.pow(Math.abs(gy) * 2 / (a.h + b.h), 2.6), 1 / 2.6) || 0.1, need = 1.03 - d; if (need <= 0.02) continue;
@@ -102,14 +113,14 @@
     }); }
     var act = list.filter(function (p) { return p.el.classList.contains('is-active') && !p.el.classList.contains('gp-pin--ext'); })[0];
     if (act) { // підпис вибраного обʼєкта широкий — сусідні значки відсуваємо вгору або вниз, щоб він їх не закривав
-      var aw = act.el.offsetWidth / 2, ah = act.el.offsetHeight / 2;
+      box(act.el); var aw = act.el._bw / 2, ah = act.el._bh / 2;
       hs.forEach(function (p) { var dy = p.y - act.y; if (Math.abs(p.x - act.x) < aw + p.h / 2 - 3 && Math.abs(dy) < ah + p.h / 2) { p.y = act.y + (dy < 0 ? -1 : 1) * (ah + p.h / 2 + 2); p.mv = 1; } });
     }
     hs.forEach(function (p) { if (p.mv) p.el.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-50%)'; });
     list.forEach(function (p) {
       if (p.el.classList.contains('gp-pin--ext')) { ext.push(p); return; }
       if (!shown(p.el)) return;
-      var w = p.el.offsetWidth, h = p.el.offsetHeight; obst.push([p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2]);
+      box(p.el); var w = p.el._bw, h = p.el._bh; obst.push([p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2]);
     });
     var act2 = function (p) { return p.el.classList.contains('is-active') ? 0 : 1; };
     ext.sort(function (a, b) { return act2(a) - act2(b) || EXT_PRIO.indexOf(a.el.getAttribute('data-gp-open')) - EXT_PRIO.indexOf(b.el.getAttribute('data-gp-open')); });
@@ -117,12 +128,12 @@
       var el = p.el;
       if (!act2(p)) { // вибране місце: підпис завжди видно цілим — у межах карти й не під кнопками
         el.classList.remove('is-off', 'is-collapsed');
-        var aw2 = el.offsetWidth / 2 + 6, ah2 = el.offsetHeight / 2 + 6, ax = Math.max(aw2, Math.min(vr.width - aw2, p.x)), ay = Math.max(ah2, Math.min(vr.height - ah2, p.y));
+        box(el); var aw2 = el._bw / 2 + 6, ah2 = el._bh / 2 + 6, ax = Math.max(aw2, Math.min(vr.width - aw2, p.x)), ay = Math.max(ah2, Math.min(vr.height - ah2, p.y));
         obst.slice(0, ui).forEach(function (q) { if (ax - aw2 < q[2] && ax + aw2 > q[0] && ay - ah2 < q[3] && ay + ah2 > q[1]) { if (q[2] < vr.width / 2 && q[2] - q[0] < 80) ax = q[2] + aw2; else ay = q[1] < vr.height / 2 ? q[3] + ah2 : q[1] - ah2; } });
         el.style.transform = 'translate3d(' + ax.toFixed(1) + 'px,' + ay.toFixed(1) + 'px,0) translate(-50%,-50%)';
         obst.push([ax - aw2, ay - ah2, ax + aw2, ay + ah2]); return;
       }
-      if (!el.classList.contains('is-collapsed')) { el._w = el.offsetWidth; el._h = el.offsetHeight; }
+      if (!el.classList.contains('is-collapsed')) { box(el); el._w = el._bw; el._h = el._bh; }
       var w = el._w || 120, h = el._h || 36, dx = 0, dy = 0, hit = true;
       for (var k = 0; k < SHIFTS.length && hit; k++) { // спершу пробуємо трохи зсунути підпис убік, і лише потім згортаємо до значка
         dx = SHIFTS[k][0] * w; dy = SHIFTS[k][1];

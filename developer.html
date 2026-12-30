@@ -8,8 +8,8 @@
   <script>if (/\.github\.io$/.test(location.hostname)) document.write('<meta name="robots" content="noindex">'); /* тестова копія не потрапляє в пошук; на домені сайту цей рядок нічого не робить */</script>
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/developer/hero.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css?v=79f94357">
+  <link rel="preload" href="assets/img/developer/hero.webp" as="image" imagesrcset="assets/img/developer/hero-m.webp 1280w, assets/img/developer/hero.webp 1707w" imagesizes="(max-width: 767px) 419px, 150vw" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/style.css?v=548a3020">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -112,16 +112,16 @@
     <section class="hero hero--dev" data-hero aria-roledescription="carousel" aria-label="Про забудовника">
       <div class="hero__slides">
         <div class="hero__slide is-active" data-hero-slide>
-          <img class="hero__img" src="assets/img/developer/hero.webp" width="1707" height="921" alt="Житловий будинок Smart House, збудований групою «Пальмира»" fetchpriority="high">
+          <img class="hero__img" src="assets/img/developer/hero.webp" srcset="assets/img/developer/hero-m.webp 1280w, assets/img/developer/hero.webp 1707w" sizes="(max-width: 767px) 419px, 150vw" width="1707" height="921" alt="Житловий будинок Smart House, збудований групою «Пальмира»" fetchpriority="high">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--2" src="assets/img/hero/slide-2.webp" width="1440" height="960" alt="Дитячий майданчик і зона відпочинку на території комплексу" loading="lazy">
+          <img class="hero__img hero__img--2" src="assets/img/hero/slide-2.webp" srcset="assets/img/hero/slide-2-m.webp 1120w, assets/img/hero/slide-2.webp 1440w" sizes="(max-width: 767px) 367px, 150vw" width="1440" height="960" alt="Дитячий майданчик і зона відпочинку на території комплексу" loading="lazy" fetchpriority="low">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--6" src="assets/img/hero/slide-6.webp" srcset="assets/img/hero/slide-6-1280.webp 1280w, assets/img/hero/slide-6-1920.webp 1920w, assets/img/hero/slide-6.webp 2160w" sizes="(max-width: 767px) 150vw, 100vw" width="2160" height="2880" alt="Озеленення між будинками комплексу" loading="lazy">
+          <img class="hero__img hero__img--6" src="assets/img/hero/slide-6.webp" srcset="assets/img/hero/slide-6-1280.webp 1280w, assets/img/hero/slide-6-1920.webp 1920w, assets/img/hero/slide-6.webp 2160w" sizes="(max-width: 767px) 420px, 100vw" width="2160" height="2880" alt="Озеленення між будинками комплексу" loading="lazy" fetchpriority="low">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--5" src="assets/img/hero/slide-5.webp" srcset="assets/img/hero/slide-5-1280.webp 1280w, assets/img/hero/slide-5-1920.webp 1920w, assets/img/hero/slide-5.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1920" alt="Будинок комплексу з магазином на першому поверсі" loading="lazy">
+          <img class="hero__img hero__img--5" src="assets/img/hero/slide-5.webp" srcset="assets/img/hero/slide-5-1280.webp 1280w, assets/img/hero/slide-5-1920.webp 1920w, assets/img/hero/slide-5.webp 2560w" sizes="(max-width: 767px) 420px, 100vw" width="2560" height="1920" alt="Будинок комплексу з магазином на першому поверсі" loading="lazy" fetchpriority="low">
         </div>
         <button class="hero__arrow hero__arrow--prev" type="button" data-hero-prev aria-label="Попередній слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
         <button class="hero__arrow hero__arrow--next" type="button" data-hero-next aria-label="Наступний слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
@@ -205,7 +205,7 @@
 
     <!-- ===== Чому нам довіряють ===== -->
     <section class="advantages advantages--trust" id="trust">
-      <img class="advantages__bg" src="assets/img/advantages/bg.webp" width="1938" height="812" alt="" loading="lazy">
+      <img class="advantages__bg" src="assets/img/advantages/bg.webp" srcset="assets/img/advantages/bg-m.webp 960w, assets/img/advantages/bg.webp 1938w" sizes="(max-width: 767px) 314px, 150vw" width="1938" height="812" alt="" loading="lazy">
       <div class="container advantages__inner">
         <div class="advantages__head">
           <h2 class="title title--light">Чому нам <span class="title__accent">довіряють</span></h2>
@@ -263,7 +263,7 @@
           <p class="section-head__text team__intro">За кожним проєктом — команда фахівців: девелопери, проєктувальники, будівельні спеціалісти, юристи та відділ продажу.</p>
         </div>
         <figure class="team__photo">
-          <a class="zoom" href="assets/img/developer/team.webp" data-lightbox aria-label="Збільшити фото: Команда Smart House"><img src="assets/img/developer/team.webp" width="2580" height="1348" alt="Команда Smart House" loading="lazy"></a>
+          <a class="zoom" href="assets/img/developer/team.webp" data-lightbox aria-label="Збільшити фото: Команда Smart House"><img src="assets/img/developer/team.webp" srcset="assets/img/developer/team-m.webp 1120w, assets/img/developer/team.webp 2580w" sizes="(max-width: 767px) 367px, 150vw" width="2580" height="1348" alt="Команда Smart House" loading="lazy"></a>
         </figure>
 
         <div class="carousel team__carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Команда Smart House">
@@ -568,7 +568,7 @@
     <div class="rq">
       <button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>
       <div class="rq__aside">
-        <img class="rq__img" src="assets/img/hero/slide-3.webp" width="1669" height="942" alt="" loading="lazy" decoding="async">
+        <img class="rq__img" src="assets/img/hero/slide-3.webp" srcset="assets/img/hero/slide-3-m.webp 1280w, assets/img/hero/slide-3.webp 1669w" sizes="(max-width: 767px) 419px, 150vw" width="1669" height="942" alt="" loading="lazy" decoding="async">
         <div class="rq__aside-body">
           <p class="rq__kicker">Smart House · відділ продажу</p>
           <p class="rq__lead">Підберемо апартаменти саме під ваш запит</p>
@@ -651,7 +651,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=43c22fcf" defer></script>
+  <script src="assets/js/main.js?v=8e15b038" defer></script>
   <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
   <script>if (/\.github\.io$/.test(location.hostname)) document.write('<meta name="robots" content="noindex">'); /* тестова копія не потрапляє в пошук; на домені сайту цей рядок нічого не робить */</script>
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/complex/hero.webp" as="image" imagesrcset="assets/img/complex/hero-1280.webp 1280w, assets/img/complex/hero-1920.webp 1920w, assets/img/complex/hero.webp 2560w" imagesizes="(max-width: 767px) 150vw, 100vw" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css?v=79f94357">
+  <link rel="preload" href="assets/img/complex/hero.webp" as="image" imagesrcset="assets/img/complex/hero-1280.webp 1280w, assets/img/complex/hero-1920.webp 1920w, assets/img/complex/hero.webp 2560w" imagesizes="(max-width: 767px) 420px, 100vw" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/style.css?v=548a3020">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -105,16 +105,16 @@
     <section class="hero hero--complex" data-hero aria-roledescription="carousel" aria-label="Про комплекс">
       <div class="hero__slides">
         <div class="hero__slide is-active" data-hero-slide>
-          <img class="hero__img" src="assets/img/complex/hero.webp" srcset="assets/img/complex/hero-1280.webp 1280w, assets/img/complex/hero-1920.webp 1920w, assets/img/complex/hero.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1920" alt="Будинки Smart House з озелененою вулицею" fetchpriority="high">
+          <img class="hero__img" src="assets/img/complex/hero.webp" srcset="assets/img/complex/hero-1280.webp 1280w, assets/img/complex/hero-1920.webp 1920w, assets/img/complex/hero.webp 2560w" sizes="(max-width: 767px) 420px, 100vw" width="2560" height="1920" alt="Будинки Smart House з озелененою вулицею" fetchpriority="high">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--2" src="assets/img/hero/slide-2.webp" width="1440" height="960" alt="Дитячий майданчик і зона відпочинку на території комплексу" loading="lazy">
+          <img class="hero__img hero__img--2" src="assets/img/hero/slide-2.webp" srcset="assets/img/hero/slide-2-m.webp 1120w, assets/img/hero/slide-2.webp 1440w" sizes="(max-width: 767px) 367px, 150vw" width="1440" height="960" alt="Дитячий майданчик і зона відпочинку на території комплексу" loading="lazy" fetchpriority="low">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--6" src="assets/img/hero/slide-6.webp" srcset="assets/img/hero/slide-6-1280.webp 1280w, assets/img/hero/slide-6-1920.webp 1920w, assets/img/hero/slide-6.webp 2160w" sizes="(max-width: 767px) 150vw, 100vw" width="2160" height="2880" alt="Озеленення між будинками комплексу" loading="lazy">
+          <img class="hero__img hero__img--6" src="assets/img/hero/slide-6.webp" srcset="assets/img/hero/slide-6-1280.webp 1280w, assets/img/hero/slide-6-1920.webp 1920w, assets/img/hero/slide-6.webp 2160w" sizes="(max-width: 767px) 420px, 100vw" width="2160" height="2880" alt="Озеленення між будинками комплексу" loading="lazy" fetchpriority="low">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img hero__img--5" src="assets/img/hero/slide-5.webp" srcset="assets/img/hero/slide-5-1280.webp 1280w, assets/img/hero/slide-5-1920.webp 1920w, assets/img/hero/slide-5.webp 2560w" sizes="(max-width: 767px) 150vw, 100vw" width="2560" height="1920" alt="Будинок комплексу з магазином на першому поверсі" loading="lazy">
+          <img class="hero__img hero__img--5" src="assets/img/hero/slide-5.webp" srcset="assets/img/hero/slide-5-1280.webp 1280w, assets/img/hero/slide-5-1920.webp 1920w, assets/img/hero/slide-5.webp 2560w" sizes="(max-width: 767px) 420px, 100vw" width="2560" height="1920" alt="Будинок комплексу з магазином на першому поверсі" loading="lazy" fetchpriority="low">
         </div>
         <button class="hero__arrow hero__arrow--prev" type="button" data-hero-prev aria-label="Попередній слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
         <button class="hero__arrow hero__arrow--next" type="button" data-hero-next aria-label="Наступний слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
@@ -191,7 +191,7 @@
       <div class="container">
           <article class="object" id="eco" data-format="Smart House Eco Apartments">
             <a class="object__media" href="house.html" tabindex="-1" aria-hidden="true">
-              <img src="assets/img/complex/eco.webp" width="1258" height="958" alt="Smart House Eco Apartments — житловий будинок з комерцією на першому поверсі" loading="lazy">
+              <img src="assets/img/complex/eco.webp" srcset="assets/img/complex/eco-m.webp 960w, assets/img/complex/eco.webp 1258w" sizes="(max-width: 767px) 314px, 150vw" width="1258" height="958" alt="Smart House Eco Apartments — житловий будинок з комерцією на першому поверсі" loading="lazy">
               <span class="object__num" aria-hidden="true">01</span>
             </a>
             <div class="object__body">
@@ -216,7 +216,7 @@
 
           <article class="object" id="lowcost" data-format="Smart House Low Cost">
             <a class="object__media" href="house.html" tabindex="-1" aria-hidden="true">
-              <img class="object__img--right" src="assets/img/complex/lowcost.webp" width="1233" height="941" alt="Smart House Low Cost — будинок з магазином на першому поверсі" loading="lazy">
+              <img class="object__img--right" src="assets/img/complex/lowcost.webp" srcset="assets/img/complex/lowcost-m.webp 960w, assets/img/complex/lowcost.webp 1233w" sizes="(max-width: 767px) 314px, 150vw" width="1233" height="941" alt="Smart House Low Cost — будинок з магазином на першому поверсі" loading="lazy">
               <span class="object__num" aria-hidden="true">02</span>
             </a>
             <div class="object__body">
@@ -267,7 +267,7 @@
 
           <article class="object" id="smart-45" data-format="Smart-45">
             <a class="object__media" href="planning.html" tabindex="-1" aria-hidden="true">
-              <img src="assets/img/complex/smart-45.webp" width="1233" height="941" alt="Smart-45 — трисекційний пʼятиповерховий будинок" loading="lazy">
+              <img src="assets/img/complex/smart-45.webp" srcset="assets/img/complex/smart-45-m.webp 960w, assets/img/complex/smart-45.webp 1233w" sizes="(max-width: 767px) 314px, 150vw" width="1233" height="941" alt="Smart-45 — трисекційний пʼятиповерховий будинок" loading="lazy">
               <span class="object__num" aria-hidden="true">04</span>
             </a>
             <div class="object__body">
@@ -294,7 +294,7 @@
 
           <article class="object" id="townhouse" data-format="TownHouse">
             <div class="object__media">
-              <img src="assets/img/complex/townhouse.webp" width="1258" height="958" alt="TownHouse — таунхауси з власними гаражами й територією" loading="lazy">
+              <img src="assets/img/complex/townhouse.webp" srcset="assets/img/complex/townhouse-m.webp 960w, assets/img/complex/townhouse.webp 1258w" sizes="(max-width: 767px) 314px, 150vw" width="1258" height="958" alt="TownHouse — таунхауси з власними гаражами й територією" loading="lazy">
               <span class="object__num" aria-hidden="true">05</span>
             </div>
             <div class="object__body">
@@ -318,7 +318,7 @@
 
           <article class="object" id="cottages" data-format="Cottages">
             <div class="object__media">
-              <img src="assets/img/complex/cottages.webp" width="1258" height="959" alt="Cottages — заміський будинок з власною територією" loading="lazy">
+              <img src="assets/img/complex/cottages.webp" srcset="assets/img/complex/cottages-m.webp 960w, assets/img/complex/cottages.webp 1258w" sizes="(max-width: 767px) 314px, 150vw" width="1258" height="959" alt="Cottages — заміський будинок з власною територією" loading="lazy">
               <span class="object__num" aria-hidden="true">06</span>
             </div>
             <div class="object__body">
@@ -345,7 +345,7 @@
 
     <!-- ===== Порівняння ===== -->
     <section class="compare" id="compare">
-      <img class="compare__bg" src="assets/img/complex/compare-bg.webp" width="1448" height="1086" alt="" loading="lazy">
+      <img class="compare__bg" src="assets/img/complex/compare-bg.webp" srcset="assets/img/complex/compare-bg-m.webp 880w, assets/img/complex/compare-bg.webp 1448w" sizes="(max-width: 767px) 288px, 150vw" width="1448" height="1086" alt="" loading="lazy">
       <div class="container compare__inner">
         <h2 class="title title--light compare__title"><span class="compare__accent">Чим відрізняються</span> обʼєкти?</h2>
         <p class="compare__text">Кожен обʼєкт Smart House має свої переваги. Таким чином ви можете обрати не просто апартаменти, а саме той формат, який найкраще відповідає вашим побажанням.</p>
@@ -546,7 +546,7 @@
     <div class="rq">
       <button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>
       <div class="rq__aside">
-        <img class="rq__img" src="assets/img/hero/slide-3.webp" width="1669" height="942" alt="" loading="lazy" decoding="async">
+        <img class="rq__img" src="assets/img/hero/slide-3.webp" srcset="assets/img/hero/slide-3-m.webp 1280w, assets/img/hero/slide-3.webp 1669w" sizes="(max-width: 767px) 419px, 150vw" width="1669" height="942" alt="" loading="lazy" decoding="async">
         <div class="rq__aside-body">
           <p class="rq__kicker">Smart House · відділ продажу</p>
           <p class="rq__lead">Підберемо апартаменти саме під ваш запит</p>
@@ -629,7 +629,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=43c22fcf" defer></script>
+  <script src="assets/js/main.js?v=8e15b038" defer></script>
   <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>

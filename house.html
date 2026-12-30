@@ -8,8 +8,8 @@
   <script>if (/\.github\.io$/.test(location.hostname)) document.write('<meta name="robots" content="noindex">'); /* тестова копія не потрапляє в пошук; на домені сайту цей рядок нічого не робить */</script>
   <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/hero/slide-1.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/style.css?v=79f94357">
+  <link rel="preload" href="assets/img/hero/slide-1.webp" as="image" imagesrcset="assets/img/hero/slide-1-m.webp 1280w, assets/img/hero/slide-1.webp 1670w" imagesizes="(max-width: 767px) 419px, 150vw" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/style.css?v=548a3020">
   <script>/* заставка — лише при першому відкритті сайту за сесію і якщо не вимкнено анімації (див. html.intro у style.css) */
     try { if (!sessionStorage.getItem('sh-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('intro'); sessionStorage.setItem('sh-intro', '1'); } } catch (e) {}
   </script>
@@ -104,17 +104,17 @@
     <section class="hero hero--house" data-hero aria-roledescription="carousel" aria-label="Smart-43">
       <div class="hero__slides">
         <div class="hero__slide is-active" data-hero-slide>
-          <img class="hero__img" src="assets/img/hero/slide-1.webp" width="1670" height="942" alt="Басейн і зона відпочинку комплексу Pool &amp; Terrace" fetchpriority="high">
+          <img class="hero__img" src="assets/img/hero/slide-1.webp" srcset="assets/img/hero/slide-1-m.webp 1280w, assets/img/hero/slide-1.webp 1670w" sizes="(max-width: 767px) 419px, 150vw" width="1670" height="942" alt="Басейн і зона відпочинку комплексу Pool &amp; Terrace" fetchpriority="high">
         </div>
         <!-- TODO: слайди 2–4 — інші візуалізації Pool &amp; Terrace з макетів, замінити на потрібні -->
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img" src="assets/img/house/view-1.webp" width="1672" height="941" alt="Візуалізація будинку Smart-43" loading="lazy">
+          <img class="hero__img" src="assets/img/house/view-1.webp" srcset="assets/img/house/view-1-m.webp 1280w, assets/img/house/view-1.webp 1672w" sizes="(max-width: 767px) 419px, 150vw" width="1672" height="941" alt="Візуалізація будинку Smart-43" loading="lazy" fetchpriority="low">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img" src="assets/img/complex/pool-terrace.webp" width="1232" height="941" alt="Будинок Smart-43 з боку вулиці" loading="lazy">
+          <img class="hero__img" src="assets/img/complex/pool-terrace.webp" width="1232" height="941" alt="Будинок Smart-43 з боку вулиці" loading="lazy" fetchpriority="low">
         </div>
         <div class="hero__slide" data-hero-slide>
-          <img class="hero__img" src="assets/img/hero/slide-3.webp" width="1669" height="942" alt="Вечірній басейн і Cafe 43" loading="lazy">
+          <img class="hero__img" src="assets/img/hero/slide-3.webp" srcset="assets/img/hero/slide-3-m.webp 1280w, assets/img/hero/slide-3.webp 1669w" sizes="(max-width: 767px) 419px, 150vw" width="1669" height="942" alt="Вечірній басейн і Cafe 43" loading="lazy" fetchpriority="low">
         </div>
         <button class="hero__arrow hero__arrow--prev" type="button" data-hero-prev aria-label="Попередній слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
         <button class="hero__arrow hero__arrow--next" type="button" data-hero-next aria-label="Наступний слайд"><svg width="22" height="11" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
@@ -189,10 +189,10 @@
         <div class="slider view__slider" data-slider role="region" aria-roledescription="carousel" aria-label="Візуалізації будинку">
           <div class="slider__viewport">
             <div class="slider__track" data-slider-track>
-              <div class="slider__slide"><a class="zoom" href="assets/img/house/view-1.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: вигляд з боку вулиці"><img src="assets/img/house/view-1.webp" width="1672" height="941" alt="Smart-43: вигляд з боку вулиці" loading="lazy"></a></div>
-              <div class="slider__slide"><a class="zoom" href="assets/img/house/view-2.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: вигляд із двору"><img src="assets/img/house/view-2.webp" width="1672" height="940" alt="Smart-43: вигляд із двору" loading="lazy"></a></div>
-              <div class="slider__slide"><a class="zoom" href="assets/img/house/view-3.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: басейн, дитячий майданчик і Cafe 43 згори"><img src="assets/img/house/view-3.webp" width="1672" height="940" alt="Smart-43: басейн, дитячий майданчик і Cafe 43 згори" loading="lazy"></a></div>
-              <div class="slider__slide"><a class="zoom" href="assets/img/house/view-4.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: Cafe 43 із літньою терасою"><img src="assets/img/house/view-4.webp" width="1672" height="940" alt="Smart-43: Cafe 43 із літньою терасою" loading="lazy"></a></div>
+              <div class="slider__slide"><a class="zoom" href="assets/img/house/view-1.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: вигляд з боку вулиці"><img src="assets/img/house/view-1.webp" srcset="assets/img/house/view-1-m.webp 1280w, assets/img/house/view-1.webp 1672w" sizes="(max-width: 767px) 419px, 150vw" width="1672" height="941" alt="Smart-43: вигляд з боку вулиці" loading="lazy"></a></div>
+              <div class="slider__slide"><a class="zoom" href="assets/img/house/view-2.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: вигляд із двору"><img src="assets/img/house/view-2.webp" srcset="assets/img/house/view-2-m.webp 1120w, assets/img/house/view-2.webp 1672w" sizes="(max-width: 767px) 367px, 150vw" width="1672" height="940" alt="Smart-43: вигляд із двору" loading="lazy"></a></div>
+              <div class="slider__slide"><a class="zoom" href="assets/img/house/view-3.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: басейн, дитячий майданчик і Cafe 43 згори"><img src="assets/img/house/view-3.webp" srcset="assets/img/house/view-3-m.webp 1120w, assets/img/house/view-3.webp 1672w" sizes="(max-width: 767px) 367px, 150vw" width="1672" height="940" alt="Smart-43: басейн, дитячий майданчик і Cafe 43 згори" loading="lazy"></a></div>
+              <div class="slider__slide"><a class="zoom" href="assets/img/house/view-4.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: Cafe 43 із літньою терасою"><img src="assets/img/house/view-4.webp" srcset="assets/img/house/view-4-m.webp 1120w, assets/img/house/view-4.webp 1672w" sizes="(max-width: 767px) 367px, 150vw" width="1672" height="940" alt="Smart-43: Cafe 43 із літньою терасою" loading="lazy"></a></div>
               <div class="slider__slide"><a class="zoom" href="assets/img/complex/pool-terrace.webp" data-lightbox="gallery-1" aria-label="Збільшити фото: Smart-43: фасад і паркінг"><img src="assets/img/complex/pool-terrace.webp" width="1232" height="941" alt="Smart-43: фасад і паркінг" loading="lazy"></a></div>
             </div>
           </div>
@@ -283,7 +283,7 @@
               </div>
             </li>
             <li class="format-card" data-format="Smart-43 · Базові апартаменти">
-              <a class="format-card__media" href="planning.html#base" aria-label="Планування: Базові апартаменти"><img class="format-card__img" src="assets/img/formats/base.webp?v=a0f7cb50" width="1280" height="960" alt="Базові апартаменти" loading="lazy"></a>
+              <a class="format-card__media" href="planning.html#base" aria-label="Планування: Базові апартаменти"><img class="format-card__img" src="assets/img/formats/base.webp?v=a0f7cb50" srcset="assets/img/formats/base-m.webp?v=1ee0f896 960w, assets/img/formats/base.webp?v=a0f7cb50 1280w" sizes="(max-width: 767px) 314px, 150vw" width="1280" height="960" alt="Базові апартаменти" loading="lazy"></a>
               <div class="format-card__body">
                 <h3 class="format-card__title"><a href="planning.html#base">Базові апартаменти</a></h3>
                 <ul class="chips format-card__chips"><li class="chip">від 24 м²</li><li class="chip">від 20 499 $</li></ul>
@@ -301,7 +301,7 @@
               </div>
             </li>
             <li class="format-card" data-format="Smart-43 · Smart-конструктор">
-              <a class="format-card__media" href="planning.html#constructor" aria-label="Планування: Smart-конструктор"><img class="format-card__img format-card__img--smart" src="assets/img/formats/constructor.webp?v=40f42d48" width="1140" height="1500" alt="Smart-конструктор" loading="lazy"></a>
+              <a class="format-card__media" href="planning.html#constructor" aria-label="Планування: Smart-конструктор"><img class="format-card__img format-card__img--smart" src="assets/img/formats/constructor.webp?v=40f42d48" srcset="assets/img/formats/constructor-m.webp?v=1c0e75ba 960w, assets/img/formats/constructor.webp?v=40f42d48 1140w" sizes="(max-width: 767px) 314px, 150vw" width="1140" height="1500" alt="Smart-конструктор" loading="lazy"></a>
               <div class="format-card__body">
                 <h3 class="format-card__title"><a href="planning.html#constructor">Smart-конструктор</a></h3>
                 <ul class="chips format-card__chips"><li class="chip">від 45 м²</li><li class="chip">від 38 499 $</li></ul>
@@ -404,7 +404,7 @@
           <a class="btn btn--primary btn--lg on-plan__btn" href="genplan.html#b43">Відкрити генплан <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
         </div>
         <a class="on-plan__img" href="genplan.html#b43" aria-label="Відкрити генплан комплексу">
-          <img src="assets/img/house/genplan.webp?v=60ba2a3e" width="1666" height="960" alt="Генплан комплексу Smart House" loading="lazy">
+          <img src="assets/img/house/genplan.webp?v=60ba2a3e" srcset="assets/img/house/genplan-m.webp?v=7174c89f 960w, assets/img/house/genplan.webp?v=60ba2a3e 1666w" sizes="(max-width: 767px) 314px, 150vw" width="1666" height="960" alt="Генплан комплексу Smart House" loading="lazy">
         </a>
       </div>
     </section>
@@ -594,7 +594,7 @@
     <div class="rq">
       <button class="modal__close" type="button" aria-label="Закрити" data-modal-close></button>
       <div class="rq__aside">
-        <img class="rq__img" src="assets/img/hero/slide-3.webp" width="1669" height="942" alt="" loading="lazy" decoding="async">
+        <img class="rq__img" src="assets/img/hero/slide-3.webp" srcset="assets/img/hero/slide-3-m.webp 1280w, assets/img/hero/slide-3.webp 1669w" sizes="(max-width: 767px) 419px, 150vw" width="1669" height="942" alt="" loading="lazy" decoding="async">
         <div class="rq__aside-body">
           <p class="rq__kicker">Smart House · відділ продажу</p>
           <p class="rq__lead">Підберемо апартаменти саме під ваш запит</p>
@@ -677,7 +677,7 @@
   </button>
 
   <script src="assets/js/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=43c22fcf" defer></script>
+  <script src="assets/js/main.js?v=8e15b038" defer></script>
   <script src="assets/js/fx.js?v=3337ceb5" defer></script>
 </body>
 </html>

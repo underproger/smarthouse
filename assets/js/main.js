@@ -227,11 +227,21 @@
         var shown = k >= current && k < current + per;
         s.setAttribute('aria-hidden', String(!shown));
         s.inert = !shown; // приховані слайди не потрапляють у фокус
-        var img = $('img', s);
-        if (img && k >= current - 1 && k <= current + per) img.loading = 'eager';
       });
+      warm();
       render(0);
     }
+    // сусідні кадри вантажимо наперед, але лише коли слайдер уже близько до екрана: інакше сторінка одразу тягнула б фото всіх блоків і прихованих вкладок
+    var near = false;
+    function warm() {
+      if (near) slides.forEach(function (s, k) { var img = $('img', s); if (img && k >= current - 1 && k <= current + per) img.loading = 'eager'; });
+    }
+    if ('IntersectionObserver' in window) {
+      var seen = new IntersectionObserver(function (list) {
+        if (list.some(function (x) { return x.isIntersecting; })) { near = true; seen.disconnect(); warm(); }
+      }, { rootMargin: '900px 0px' });
+      seen.observe(root);
+    } else near = true;
     $('[data-slider-prev]', root).addEventListener('click', function () { go(current - 1); });
     $('[data-slider-next]', root).addEventListener('click', function () { go(current + 1); });
     root.addEventListener('keydown', function (e) {
