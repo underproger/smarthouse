@@ -208,7 +208,7 @@
     set({ s: ns, tx: cx - (cx - g.tx) * ns / g.s, ty: cy - (cy - g.ty) * ns / g.s }, true);
   }
   function panBy(dx, dy) { var g = goal(); set({ s: g.s, tx: g.tx + dx, ty: g.ty + dy }, true); }
-  function overview(animate) { minS = minScale(); set({ s: minS, tx: vw() / 2 - (ALL.x0 + ALL.x1) / 2 * minS, ty: (vh() - H * minS) / 2 }, animate); }
+  function overview(animate) { minS = minScale(); set({ s: minS, tx: (vw() - cardSpace()) / 2 - (ALL.x0 + ALL.x1) / 2 * minS, ty: (vh() - H * minS) / 2 }, animate); }
   function startView() {
     minS = minScale();
     // телефон: фото ширше за екран — стартуємо з будинків Eco й котеджів так, щоб ліворуч лишалося море (п. 4.3, 7.1)
@@ -225,7 +225,8 @@
   // ---- кнопки ----
   zoomIn.addEventListener('click', function () { zoomBy(1.5); });
   zoomOut.addEventListener('click', function () { zoomBy(1 / 1.5); });
-  $('[data-gp-zoom="fit"]', root).addEventListener('click', function () { overview(true); });
+  function showAll() { closeCard(); overview(true); } // «Показати весь генплан»: картка закриває частину карти, тому прибираємо і її
+  $('[data-gp-zoom="fit"]', root).addEventListener('click', showAll);
   var fsBtn = $('[data-gp-fullscreen]', root);
   if (fsBtn && document.fullscreenEnabled && root.requestFullscreen) {
     fsBtn.hidden = false;
@@ -284,6 +285,13 @@
   vp.addEventListener('lostpointercapture', function (e) { if (e.target === vp) up(e); }); // захоплення, що перейшло від картинки до карти, — не кінець жесту
   vp.addEventListener('click', function (e) { if (moved > 6) { e.stopPropagation(); e.preventDefault(); } }, true); // після перетягування — не клік
   // Ctrl/⌘ + колесо масштабує карту, де б не був курсор (фото, мітка, кнопки); без Ctrl — гортає сторінку
+  vp.addEventListener('scroll', function () { vp.scrollLeft = vp.scrollTop = 0; }); // старі браузери без overflow: clip прокручують вікно карти до мітки у фокусі
+  // клавіатура: мітка у фокусі біля краю чи за краєм кадру — підсуваємо карту, щоб її було видно
+  vp.addEventListener('focusin', function (e) {
+    var p = e.target.closest('.gp-pin'); if (!p || !p.matches(':focus-visible')) return;
+    var i = pins.indexOf(p), g = goal(), x = g.tx + pinPos[i][0] * g.s, y = g.ty + pinPos[i][1] * g.s, half = Math.min(vw() / 2 - 40, Math.max(p.offsetWidth / 2 + 16, 116)), r = vw() - cardSpace() - half, b = vh() - cov - 40;
+    panBy(x < half + 40 ? half + 40 - x : x > r ? r - x : 0, y < 60 ? 60 - y : y > b ? b - y : 0);
+  });
   root.addEventListener('wheel', function (e) {
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
@@ -303,7 +311,7 @@
     else if (e.key === 'ArrowDown') panBy(0, -step);
     else if (e.key === '+' || e.key === '=') zoomBy(1.4);
     else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.4);
-    else if (e.key === '0') overview(true);
+    else if (e.key === '0') showAll();
     else return;
     e.preventDefault();
   });

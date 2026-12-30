@@ -370,6 +370,14 @@
     });
     track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    // клавіатура: картка з фокусом, яка сховалась за краєм, гортається в кадр (сам браузер через scroll-snap її не показує)
+    track.addEventListener('focusin', function (e) {
+      if (!e.target.matches(':focus-visible')) return;
+      var i = cards.findIndex(function (c) { return c.contains(e.target); });
+      if (i < 0) return;
+      var c = cards[i].getBoundingClientRect(), t = track.getBoundingClientRect();
+      if (c.left < t.left - 4) go(i); else if (c.right > t.right + 4) go(i - Math.max(1, Math.round(t.width / step)) + 1);
+    });
 
     measure();
     window.addEventListener('resize', measure);
@@ -484,6 +492,11 @@
         if (e.key === 'End') next = tabs[tabs.length - 1];
         if (next) { e.preventDefault(); go(next, true); }
       });
+    });
+    // клавіатура: браузер прокручує сторінку до кнопки у фокусі, а прокрутка перемикає вкладки, і фокус губився — повертаємо картку на крок активної вкладки
+    root.addEventListener('focusin', function (e) {
+      var tab = $('.is-active', list);
+      if (pinned && tab && e.target.matches(':focus-visible')) go(tab);
     });
     moveBar();
     window.addEventListener('resize', function () {
