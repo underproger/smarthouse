@@ -166,16 +166,20 @@
       b.style.display = 'inline-block';
       b.style.minWidth = Math.ceil(b.getBoundingClientRect().width) + 'px';
     }
-    b.textContent = pre + fmt(0) + post;
+    // число «біжить» лише для очей: зчитувач екрана й пошуковик одразу бачать справжнє значення, а не 0
+    var real = doc.createElement('span'), view = doc.createElement('span');
+    real.className = 'visually-hidden'; real.textContent = txt;
+    view.setAttribute('aria-hidden', 'true'); view.textContent = pre + fmt(0) + post;
+    b.textContent = ''; b.appendChild(real); b.appendChild(view);
     whenSeen(b, function () {
       var t0 = null, dur = target > 999 ? 1800 : 1300;
       function step(t) {
         if (t0 === null) t0 = t;
         var k = clamp((t - t0) / dur, 0, 1);
         var e = 1 - Math.pow(1 - k, 4);
-        b.textContent = pre + fmt(Math.round(target * e)) + post;
+        view.textContent = pre + fmt(Math.round(target * e)) + post;
         if (k < 1) requestAnimationFrame(step);
-        else { b.style.display = ''; b.style.minWidth = ''; }
+        else { b.textContent = txt; b.style.display = ''; b.style.minWidth = ''; }
       }
       setTimeout(function () { requestAnimationFrame(step); }, 250);
     });
