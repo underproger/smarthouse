@@ -151,11 +151,15 @@
     if (!hero) return;
     var slides = $$('[data-hero-slide]', hero);
     var dots = $$('.dots__btn', $('[data-hero-dots]', hero));
-    var current = 0, timer = null, DELAY = 6500, manual = false, hover = false, focus = false, wait = -1, auto = false;
-    slides.forEach(function (s) { // фото, яке не завантажилось, з показу пропускаємо
+    var current = 0, timer = null, DELAY = 6500, manual = false, hover = false, focus = false, wait = -1, waitBack = false, auto = false; // wait — фото, на завантаження якого чекаємо
+    slides.forEach(function (s, i) { // фото, яке не завантажилось, з показу пропускаємо
       var m = $('img', s); if (!m) return;
       if (m.complete && !m.naturalWidth && m.loading !== 'lazy') m.__bad = true;
-      m.addEventListener('error', function () { m.__bad = true; }); m.addEventListener('load', function () { m.__bad = false; });
+      m.addEventListener('error', function () {
+        m.__bad = true;
+        if (wait !== i) return; // саме на нього чекали — показуємо наступне в тому ж напрямку
+        var a = auto; go(step(waitBack ? -1 : 1), waitBack); auto = a && wait >= 0;
+      }); m.addEventListener('load', function () { m.__bad = false; });
     });
     function broken(i) { var m = $('img', slides[i]); return !!m && m.__bad; }
 
@@ -167,7 +171,7 @@
       if (img && img.loading === 'lazy') img.loading = 'eager';
       if (img && !(img.complete && img.naturalWidth)) { // фото ще в дорозі: лишаємо попереднє і перемикаємо, щойно завантажиться
         if (broken(i)) return;
-        wait = i;
+        wait = i; waitBack = !!back;
         img.addEventListener('load', function () { if (wait === i) go(i, back); }, { once: true });
         return;
       }
@@ -194,7 +198,10 @@
     }
     function hush() { slides.forEach(function (s, k) { s.setAttribute('aria-hidden', String(k !== current)); }); } // зчитувач екрана чує лише фото, яке видно
     // наступне (d = 1) чи попереднє (d = -1) фото; ті, що не завантажились, пропускаємо
-    function step(d) { for (var k = 1; k < slides.length; k++) { var i = (current + d * k + slides.length) % slides.length; if (!broken(i)) return i; } return current; }
+    function step(d) { // якщо одне фото вже чекаємо — рахуємо від нього
+      for (var k = 1, from = wait >= 0 ? wait : current; k < slides.length; k++) { var i = (from + d * k + slides.length) % slides.length; if (!broken(i)) return i; }
+      return current;
+    }
     // автопрокрутка: пауза, поки на перший екран перейшли клавіатурою чи навели мишу на смужки; вибрали фото самі — більше не перемикаємо
     function next() { go(step(1)); auto = wait >= 0; }
     function play() { stop(); if (!reduceMotion && !manual && !hover && !focus) timer = setInterval(next, DELAY); }
@@ -962,7 +969,7 @@
 
   /* ---------- Форми заявок ---------- */
   // Маска телефону: +38 (0XX) XXX-XX-XX. Номер іншої країни (починається з «+» і не з +380) лишається як є: «+40721234567», «+385911234567»
-  function formatPhone(value) {
+  function formatPhone(value, keep) { // keep — номер уже набрано і в ньому щось стирають: нуль на початку — це цифра номера, а не зайвий код
     var plus = value.lastIndexOf('+');
     if (plus > 0) value = value.slice(plus); // у полі вже стоїть «+38 (0», а вставили повний номер — беремо вставлений
     var d = value.replace(/\D/g, '');
@@ -974,27 +981,29 @@
     else if (d.indexOf('38') === 0) d = d.slice(2);
     if (/^00[1-9]/.test(d) && d.length > 10) return formatPhone('+' + d.slice(2)); // міжнародний формат через 00
     var full = /^(?:380|80|0)(\d{9,})$/.exec(d); // вставили номер разом із кодом: 380…, 80…, 0…
-    if (full) d = full[1]; else if (d.charAt(0) === '0') d = d.slice(1);
+    if (keep) { /* цифри лишаються як є */ } else if (full) d = full[1]; else if (d.charAt(0) === '0') d = d.slice(1);
     var out = '+38 (0';
     out += d.slice(0, 2);
     if (d.length >= 2) out += ') ';
     if (d.length > 2) out += d.slice(2, 5);
     if (d.length > 5) out += '-' + d.slice(5, 7);
     if (d.length > 7) out += '-' + d.slice(7, 14); // зайві цифри вставленого номера лишаємо на видноті: обрізати мовчки не можна, менеджер подзвонить не туди
-    return { text: out, digits: d, ok: d.length === 9, extra: d.length > 9 };
+    return { text: out, digits: d, ok: d.length === 9 && d.charAt(0) !== '0', extra: d.length > 9 };
   }
   var EXTRA_DIGIT = 'У номері зайва цифра. Перевірте його';
   $$('[data-phone]').forEach(function (input) {
     input.addEventListener('focus', function () { if (!input.value) input.value = '+38 (0'; });
     input.addEventListener('blur', function () { if (formatPhone(input.value).digits.length === 0) input.value = ''; });
-    var was = '', extra = false; // was — що було в полі перед цим натисканням, extra — у вставленому номері забагато цифр
+    var was = '', extra = false, keys = ''; // keys — цифри, набрані підряд у кінці поля (разом із нулями, які маска не показує); was — що було в полі перед цим натисканням, extra — у вставленому номері забагато цифр
     input.addEventListener('beforeinput', function () { was = input.value; });
     input.addEventListener('input', function (e) {
       var raw = input.value, pos = input.selectionStart, end = pos === null || pos >= raw.length, type = e.inputType || '';
       if (/^\+?38 ?\(?$/.test(raw) && /^delete/.test(type)) { input.value = ''; return; } // стерли код України — можна набрати інший
       // після «+38 (0» набирають номер разом із кодом (380 63…, 80 63…): номерів (038) 0… і (080) 6… не буває, тож це код — прибираємо його
       if (end && /^insert/.test(type) && /^\+38 \(0(38\) 0|80\) )$/.test(was) && /[1-9]$/.test(raw)) raw = '+38 (0' + raw.slice(-1);
-      var r = formatPhone(raw);
+      keys = end && /^insert(Text|CompositionText)$/.test(type) && /\d$/.test(raw) ? (was.length > 6 && !keys ? '-' : keys) + raw.slice(-1) : '';
+      var r = formatPhone(raw, /^\+38 \(0/.test(was) && (/^delete/.test(type) || /^\+38 \(00/.test(was)));
+      if (r.extra && /^00[1-9]/.test(keys)) r = formatPhone('+' + keys.slice(2)); // набирали міжнародний номер через 00 (0048 512…): стало видно, щойно цифр більше, ніж в українському
       if (r.extra && /^insert(Text|CompositionText)$/.test(type)) { // номер уже повний: ще одна цифра зсунула б решту, тому її не приймаємо
         var w = formatPhone(was);
         if (w.ok || w.extra) { input.value = was; pos = Math.max(0, (pos || 0) - (raw.length - was.length)); input.setSelectionRange(pos, pos); return; }

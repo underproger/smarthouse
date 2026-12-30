@@ -70,7 +70,7 @@
   // Під час руху — окремий шар (translate3d + will-change), плавно; через 200 мс після зупинки — звичайний 2D-transform без will-change:
   // браузер перемальовує фото в поточному масштабі з найдетальнішої версії, без розмиття від розтягнутого шару.
   var moving = false, idleTimer;
-  var whole = false, keep = null; // whole — на карті зараз увесь план; keep — вигляд до повороту телефона: повернули назад — він той самий
+  var whole = false, sifted = false, keep = null; // sifted — вигляд підібрав фільтр; whole — на карті зараз увесь план; keep — вигляд до повороту телефона: повернули назад — він той самий
   function settle() { moving = false; canvas.classList.remove('is-moving'); paint(); }
   function touch() {
     if (!moving) { moving = true; canvas.classList.add('is-moving'); }
@@ -209,7 +209,7 @@
     upgrade();
   }
   function set(v, animate) {
-    whole = false; keep = null;
+    whole = sifted = false; keep = null;
     v = clampView(v);
     if (tween) { cancelAnimationFrame(tween.raf); tween = null; }
     touch();
@@ -252,7 +252,7 @@
   // ---- кнопки ----
   zoomIn.addEventListener('click', function () { zoomBy(1.5); });
   zoomOut.addEventListener('click', function () { zoomBy(1 / 1.5); });
-  function showAll() { closeCard(); overview(true); } // «Показати весь генплан»: картка закриває частину карти, тому прибираємо і її
+  function showAll() { closeCard({ fit: true }); overview(true); } // «Показати весь генплан»: картка закриває частину карти, тому прибираємо і її
   $('[data-gp-zoom="fit"]', root).addEventListener('click', showAll);
   var fsBtn = $('[data-gp-fullscreen]', root);
   if (fsBtn && document.fullscreenEnabled && root.requestFullscreen) {
@@ -378,7 +378,7 @@
     set({ s: ns, tx: x, ty: seen / 2 - cy * ns }, true);
   }
   // фільтр: усе знайдене — в кадрі (на телефоні інакше можна побачити порожню карту)
-  function fitTo(ids) {
+  function fitTo(ids, quick) {
     var B = null, visible = 0;
     ids.forEach(function (id) {
       var b = bbox(id); if (!b) return;
@@ -386,12 +386,14 @@
       var x = tx + (b.x0 + b.x1) / 2 * s, y = ty + (b.y0 + b.y1) / 2 * s;
       if (x > 20 && x < vw() - cardSpace() - 20 && y > 20 && y < vh() - 20) visible++;
     });
+    sifted = true;
     if (!B || visible === ids.length) return;
     var fit = Math.min((vw() - cardSpace()) * 0.86 / (B.x1 - B.x0), vh() * 0.6 / (B.y1 - B.y0));
-    if (fit < minS && minS < base && B.x0 >= ALL.x0 && B.x1 <= ALL.x1) { overview(true); return; } // телефон: будинки в різних кінцях комплексу — показуємо його весь
+    if (fit < minS && minS < base && B.x0 >= ALL.x0 - 10 && B.x1 <= ALL.x1 + 10) { overview(!quick); sifted = true; return; } // телефон: будинки в різних кінцях комплексу — показуємо його весь
     if (fit < minS && visible) return; // усі разом не вміщуються, а частину вже видно
     var ns = Math.max(minS, Math.min(MAX, 1.6, fit)), one = fit < minS ? bbox(ids[0]) : B;
-    set({ s: ns, tx: (vw() - cardSpace()) / 2 - (one.x0 + one.x1) / 2 * ns, ty: vh() / 2 - (one.y0 + one.y1) / 2 * ns }, true);
+    set({ s: ns, tx: (vw() - cardSpace()) / 2 - (one.x0 + one.x1) / 2 * ns, ty: vh() / 2 - (one.y0 + one.y1) / 2 * ns }, !quick);
+    sifted = true;
   }
   // телефон: картка — шторка знизу. Сторінка підʼїжджає так, щоб над шторкою лишалася карта з вибраним обʼєктом;
   // повертає, скільки пікселів карти знизу шторка закриє
@@ -457,12 +459,13 @@
     var id = activeId;
     activeId = null;
     var inside = card.contains(document.activeElement) || document.activeElement === document.body;
-    var back = opener || (isPhone.matches || byKey) && $('.gp-obj[data-gp-obj="' + id + '"] .gp-obj__btn'); // зчитувач екрана натискає кнопку без фокуса на ній — opener порожній
+    var fit = e && e.fit; // закрили кнопкою «Показати весь генплан»: людина лишається біля карти
+    var back = fit ? $('[data-gp-zoom="fit"]', root) : opener || (isPhone.matches || byKey) && $('.gp-obj[data-gp-obj="' + id + '"] .gp-obj__btn'); // зчитувач екрана натискає кнопку без фокуса на ній — opener порожній
     opener = null;
     cov = 0;
     card.hidden = true;
     if (e && e.key === 'Escape' && byMouse && back === document.activeElement) back.blur(); // відкрили мишею, закрили Esc — підпис мітки не лишається розгорнутим поверх сусідніх
-    else if (inside && back) back.focus({ preventScroll: !byKey });
+    else if (inside && back) back.focus({ preventScroll: fit || !byKey });
     linkViews();
     set({ s: s, tx: tx, ty: ty }, true); // повертаємо фото з-під картки
     setTimeout(paint, 340);
@@ -511,7 +514,14 @@
       paint();
       if (!activeId) fitFilter();
   }
-  function fitFilter() { if (filter !== 'all' && filter !== 'infra') fitTo(items.filter(function (it) { return !it.classList.contains('is-dim'); }).map(function (it) { return it.getAttribute('data-gp-obj'); })); }
+  function lost() { // фільтр увімкнено, а жодного знайденого будинку не видно
+    if (filter === 'all' || filter === 'infra') return false;
+    return !items.some(function (it) {
+      var b = !it.classList.contains('is-dim') && bbox(it.getAttribute('data-gp-obj')); if (!b) return false;
+      var x = tx + (b.x0 + b.x1) / 2 * s, y = ty + (b.y0 + b.y1) / 2 * s; return x > 0 && x < vw() && y > 0 && y < vh();
+    });
+  }
+  function fitFilter(quick) { if (filter !== 'all' && filter !== 'infra') fitTo(items.filter(function (it) { return !it.classList.contains('is-dim'); }).map(function (it) { return it.getAttribute('data-gp-obj'); }), quick); }
   filterBtns.forEach(function (b) { b.addEventListener('click', function () { setFilter(b.getAttribute('data-gp-filter')); }); });
 
   linkViews();
@@ -541,11 +551,12 @@
   var rw = vw(), rh = vh(), turnTimer;
   function onResize() {
     if (vw() === rw && vh() === rh) return;
-    var wasBase = Math.abs(s - base) < 1e-3, k = keep || { whole: whole || s <= minS + 1e-3 && !wasBase, base: wasBase, s: s, cx: (rw / 2 - tx) / s, cy: (rh / 2 - ty) / s };
+    var wasBase = Math.abs(s - base) < 1e-3, k = keep || { sifted: sifted, whole: whole || s <= minS + 1e-3 && !wasBase, base: wasBase, s: s, cx: (rw / 2 - tx) / s, cy: (rh / 2 - ty) / s };
     rw = vw(); rh = vh();
     minS = minScale();
     var ns = k.base ? base : k.s;
     if (k.whole) overview(false); else set({ s: ns, tx: rw / 2 - k.cx * ns, ty: rh / 2 - k.cy * ns }, false);
+    if (!activeId && (k.sifted || lost())) fitFilter(true); // фільтр «Будуються» і поворот телефона: знайдені будинки лишаються в кадрі
     keep = k;
     clearTimeout(turnTimer);
     turnTimer = setTimeout(function () { if (activeId) { cov = dock(); ensureVisible(activeId); } }, 250); // повернули телефон з відкритою карткою — вибраний обʼєкт лишається на видному місці
